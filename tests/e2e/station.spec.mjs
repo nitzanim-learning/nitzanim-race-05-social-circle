@@ -81,7 +81,7 @@ test('RTL map, storage isolation, accessible controls and opt-in audio', async (
 test('guide long press and wrong/right code, offline refresh with full content', async ({page,context}) => {
   await open(page);
   await page.waitForFunction(async () => {
-    return Boolean(navigator.serviceWorker.controller && document.querySelector('#connection-status')?.textContent.includes('ומוכנה'));
+    return Boolean(navigator.serviceWorker.controller && await caches.match('./data/social-circle.json'));
   });
   await context.setOffline(true);
   await page.reload();
@@ -180,7 +180,7 @@ test('eight unique peer cards, distinct insights, timer, rotation and normal fin
 test('V5 offline mystery storyteller, mobile swipe, no persistent answers', async ({page,context}) => {
   await open(page);
   test.skip(!await page.locator('#mystery-dialog').count(), 'V5 assets staged only');
-  await page.waitForFunction(() => document.querySelector('#connection-status')?.textContent.includes('ומוכנה'));
+  await page.waitForFunction(async () => Boolean(navigator.serviceWorker.controller && await caches.match('./data/social-circle.json')));
   await context.setOffline(true);
   await page.reload();
   const staged = await page.locator('#open-wrapup').count();
@@ -306,7 +306,10 @@ test('UX keeps two options above the fold and shows only the selected round', as
   await expect(architect).toContainText('צריך דף ועט');
   await expect(circle).toContainText('צריך רק טלפון');
   await expect(page.locator('#roles')).toBeHidden();
-  await expect(page.locator('#offline-help')).toBeVisible();
+  if (await page.locator('script[src="js/station-main.js"]').count()) {
+    await expect(page.locator('#offline-help')).toHaveCount(0);
+    await expect(page.getByText(/אין קליטה|בלי קליטה|מצב טיסה/)).toHaveCount(0);
+  }
   await circle.click();
   await expect(page.locator('#roles-heading')).toBeFocused();
   await expect(page.locator('#selected-route')).toContainText('נבחר');
