@@ -1,0 +1,400 @@
+import { GATE_MS, DURATIONS, startTimer, elapsed, checkpoint, clockText } from './timer.js';
+import { KEY_PREFIX, readyForPass, bindGatekeeper, showPass } from './gatekeeper.js';
+import { setupV4, markStationComplete, cue, toast, celebrate, transition } from './v4.js?v=5';
+
+const $ = id => document.getElementById(id);
+const buttons = [...document.querySelectorAll('[data-mode]')];
+const checks = [...document.querySelectorAll('[data-check]')];
+const roles = [...document.querySelectorAll('.role-grid details')];
+const diagram = $('diagram');
+const hasRounds = Boolean($('round-label'));
+const ROTATE_MS = 30_000;
+const teamPattern = /^[A-Z0-9]{3,12}$/;
+const validTeam = team => typeof team === 'string' && teamPattern.test(team);
+function storageFailure() {
+  if ($('storage-status')?.hidden) {
+    $('storage-status').hidden = false;
+    $('offline-help').open = true;
+  }
+}
+const read = key => { try { return localStorage.getItem(KEY_PREFIX + key); } catch { storageFailure(); return null; } };
+const write = (key, value) => { try { localStorage.setItem(KEY_PREFIX + key, value); } catch { storageFailure(); } };
+const newId = () => {
+  let id;
+  do { id = Array.from({length:6}, () => 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'[Math.floor(Math.random() * 32)]).join(''); } while (read(`team_${id}`));
+  return id;
+};
+const initial = () => ({ mode:null, timer:null, checks:[false,false,false], pass:null, roles:[false,false,false], layout:null, deck:[], card:null, round:1 });
+const requestedId = new URLSearchParams(location.search).get('teamId')?.toUpperCase();
+const previousId = read('active_team');
+let team = validTeam(requestedId) ? requestedId : validTeam(previousId) ? previousId : newId();
+let state = readTeam(team);
+const peerEnabled = Boolean($('peer-discovery'));
+const peerPrompts = Object.freeze([
+  'מצאו מישהי בצוות שפתרה חידת היגיון. מה עזר לה להתקדם?',
+  'גלו תחביב משותף מחוץ לטכנולוגיה. מה כל אחת אוהבת בו?',
+  'מי למדה פעם משהו שנראה קשה בהתחלה? שתפו דרך אחת שעזרה לכן ללמוד.',
+  'גלו כישרון שימושי שלא הייתן מנחשות שיש למישהי בצוות.',
+  'גלו דבר אחד שכל אחת אוהבת לעשות בדרך שונה. מה אפשר ללמוד מהדרכים השונות?',
+  'מצאו מישהי שהפכה טעות לרעיון. מה היא שינתה בעקבות הטעות?',
+  'גלו דרך אחת שבה מישהי בצוות אוהבת לעזור לאחרות ללמוד.',
+  'אם הייתן בונות משהו ביחד, איזו יכולת לא צפויה כל אחת הייתה מביאה לפרויקט?'
+]);
+const insightInputs = [...document.querySelectorAll('[data-insight-input]')];
+const insightToggles = [...document.querySelectorAll('[data-insight-toggle]')];
+const insightLimit = 140;
+const validPeerIndex = n => Number.isInteger(n) && n >= 0 && n < peerPrompts.length;
+const defaultPeer = () => ({ remaining: [], card: null, insights: ['', '', ''], open: [false, false, false] });
+function readPeer(id) {
+  try {
+    const saved = JSON.parse(read(`peer_${id}`));
+    if (!saved || typeof saved !== 'object') return defaultPeer();
+    const card = validPeerIndex(saved.card) ? saved.card : null;
+    return {
+      card,
+      remaining: Array.isArray(saved.remaining) ? [...new Set(saved.remaining.filter(n => validPeerIndex(n) && n !== card))] : [],
+      insights: Array.from({length:3}, (_, i) => typeof saved.insights?.[i] === 'string' ? saved.insights[i].slice(0, insightLimit) : ''),
+      open: Array.from({length:3}, (_, i) => saved.open?.[i] === true)
+    };
+  } catch { return defaultPeer(); }
+}
+let peer = peerEnabled ? readPeer(team) : defaultPeer();
+function savePeer() { write(`peer_${team}`, JSON.stringify(peer)); }
+function insightKey(value) { return value.normalize('NFKC').toLowerCase().replace(/[^\p{L}\p{N}]/gu, ''); }
+function insightSummary() {
+  const seen = new Set();
+  const errors = peer.insights.map(value => {
+    const key = insightKey(value);
+    if (!value.trim()) return '';
+    if ([...key.matchAll(/\p{L}/gu)].length < 3) return 'כתבו תובנה במילים, לא רק סימן או מספר.';
+    if (seen.has(key)) return 'התובנה הזו כבר מופיעה בכרטיס אחר. נסו תובנה שונה.';
+    seen.add(key);
+    return '';
+  });
+  return { count: seen.size, errors };
+}
+function dealPeerCard() {
+  if (!peer.remaining.length) {
+    peer.remaining = shuffle(peerPrompts.map((_, i) => i));
+    if (peer.remaining.at(-1) === peer.card) peer.remaining.unshift(peer.remaining.pop());
+  }
+  peer.card = peer.remaining.pop();
+  savePeer();
+  renderPeer();
+  cue();
+}
+function renderPeer() {
+  if (!peerEnabled) return;
+  text('peer-prompt', peerPrompts[peer.card] ?? 'איזו הפתעה מסתתרת בקלף הראשון?');
+  text('peer-draw', peer.card === null ? 'שליפת קלף גילוי' : 'שליפת קלף נוסף');
+  const {count, errors} = insightSummary();
+  $('peer-discovery').toggleAttribute('data-core-ready', count === 3);
+  text('synergy-count', `${count} מתוך 3`);
+  const missing = count === 2 ? 'נשארה תובנה אחת.' : count === 1 ? 'נשארו שתי תובנות.' : 'הליבה תיפתח אחרי שלוש תובנות שונות.';
+  text('synergy-feedback', count === 3 ? 'הליבה פתוחה. המשיכו לשאלת השיח ולאישורי הסיום.' : missing);
+  insightInputs.forEach((input, i) => {
+    const toggle = insightToggles[i];
+    const error = $(`insight-error-${i + 1}`);
+    const open = peer.open[i];
+    $(toggle.getAttribute('aria-controls')).hidden = !open;
+    toggle.setAttribute('aria-expanded', String(open));
+    toggle.querySelector('[data-insight-state]').textContent = open ? 'לסגור' : errors[i] ? 'לבדוק' : peer.insights[i].trim() ? 'נכתבה' : 'להפוך';
+    if (input.value !== peer.insights[i]) input.value = peer.insights[i];
+    input.readOnly = Boolean(state.pass);
+    input.setAttribute('aria-invalid', String(Boolean(errors[i])));
+    error.hidden = !errors[i];
+    if (error.textContent !== errors[i]) error.textContent = errors[i];
+  });
+}
+let diagramVisible = false;
+let lastCheckpoint = 0;
+
+function readTeam(id) {
+  try {
+    const saved = JSON.parse(read(`team_${id}`));
+    if (!saved || typeof saved !== 'object') return initial();
+    const mode = Object.prototype.hasOwnProperty.call(DURATIONS, saved.mode) ? saved.mode : null;
+    const flags = arr => Array.from({length:3}, (_, i) => arr?.[i] === true);
+    return { ...initial(), mode, timer: mode && Number.isFinite(saved.timer?.startedAt) ? saved.timer : null,
+      checks:flags(saved.checks), roles:flags(saved.roles), pass:['staff','activity'].includes(saved.pass) ? saved.pass : null,
+      layout:Array.isArray(saved.layout) && saved.layout.length === 6 ? saved.layout : null,
+      deck:Array.isArray(saved.deck) ? saved.deck.filter(n => Number.isInteger(n) && n >= 0 && n < 8) : [],
+      card:Number.isInteger(saved.card) && saved.card >= -1 && saved.card < 8 ? saved.card : null,
+      round: saved.round === 2 ? 2 : 1 };
+  } catch { return initial(); }
+}
+function save() { state.timer = checkpoint(state.timer); write(`team_${team}`, JSON.stringify(state)); }
+function setActive() { write('active_team', team); save(); }
+function shuffle(values) {
+  const copy = [...values];
+  for (let i=copy.length-1; i>0; i--) { const j = Math.floor(Math.random()*(i+1)); [copy[i],copy[j]] = [copy[j],copy[i]]; }
+  return copy;
+}
+const shapes = ['circle','triangle','square','diamond','bar','arch'];
+const shapeNames = {circle:'עיגול',triangle:'משולש',square:'ריבוע',diamond:'מעוין',bar:'מלבן צר',arch:'קשת'};
+const colors = ['#8f402e','#3f533d','#80581f','#6d5475','#305971','#8c5238'];
+const colorNames = ['אדמדם','ירוק כהה','חום זהוב','סגול','כחול','חום נחושת'];
+const forms = [
+  [[65,58],[181,48],[290,61],[65,177],[181,190],[292,171]],
+  [[72,59],[185,52],[283,72],[72,166],[185,182],[279,163]],
+  [[75,70],[179,48],[286,64],[75,176],[179,197],[286,180]],
+  [[71,55],[177,72],[286,55],[71,164],[177,187],[286,164]]
+];
+const backupCard = {
+  tag:'כרטיס גיבוי', title:'לא מספיק מחשבים',
+  prompt:'לארבע נערות יש שני מחשבים. איך תחלקו את הזמן כדי שכולן יכתבו קוד?',
+  twist:'אחת הנערות צריכה לעזוב בעוד עשר דקות.'
+};
+const backupRounds = {
+  architect:['רק האדריכלית רואה את התרשים. היא מתארת בקול, והשאר מציירות ומזהות הוראה שלא הייתה ברורה.', 'העבירו תפקידים. הבונות חוזרות על הוראה במילים שלהן ומבקשות הבהרה לפני שינוי הציור. בסוף השוו לתרשים.'],
+  circle:['כל אחת מציעה צעד או בוחרת לעבור. גבשו הצעה ראשונה בלי לשתף מידע אישי.', 'העבירו תפקידים וקראו את הטוויסט. בדקו למי הפתרון לא נותן מענה ושפרו אותו.']
+};
+let content = null;
+let deckStatus = 'loading';
+const isText = value => typeof value === 'string' && value.trim().length > 0;
+async function loadContent() {
+  const controller = new AbortController();
+  const timeout = setTimeout(() => controller.abort(), 2500);
+  try {
+    const response = await fetch('./data/social-circle.json', {signal:controller.signal});
+    if (!response.ok) throw new Error('content unavailable');
+    const candidate = await response.json();
+    if (candidate.version !== 2 || !Array.isArray(candidate.dilemmas) || candidate.dilemmas.length !== 8 ||
+      !candidate.dilemmas.every(card => card && ['title','prompt','tag','twist'].every(key => isText(card[key]))) ||
+      !['architect','circle'].every(mode => Array.isArray(candidate.rounds?.[mode]) && candidate.rounds[mode].length === 2 && candidate.rounds[mode].every(isText))) {
+      throw new Error('invalid content');
+    }
+    content = candidate;
+    deckStatus = 'full';
+  } catch {
+    deckStatus = 'fallback';
+  } finally {
+    clearTimeout(timeout);
+    if ($('data-fallback')) $('data-fallback').hidden = deckStatus === 'full';
+    if ($('data-loading')) $('data-loading').hidden = true;
+    updateCard(); updateClock();
+  }
+}
+
+function makeLayout() {
+  const points = forms[Math.floor(Math.random()*forms.length)];
+  const palette = shuffle(colors);
+  const prior = state.layout?.map(row => row[0]).join();
+  let order;
+  do { order = shuffle(shapes); } while (prior === order.join());
+  return order.map((shape,i) => [shape, ...points[i], palette[i], Math.random() < .5 ? -18 : 18]);
+}
+function svgNode(tag, attrs) {
+  const node = document.createElementNS('http://www.w3.org/2000/svg',tag);
+  for (const [k,v] of Object.entries(attrs)) node.setAttribute(k,v);
+  return node;
+}
+function drawDiagram() {
+  const description = svgNode('desc',{id:'diagram-description'});
+  const positions = [];
+  diagram.replaceChildren(description, svgNode('rect',{x:9,y:9,width:342,height:227,rx:14,fill:'#fbf4da',stroke:'#b3a479','stroke-width':2}));
+  diagram.append(svgNode('path',{d:'M123 22v199m114-199v199M22 121h316',stroke:'#cbbb93','stroke-dasharray':'3 6',fill:'none'}));
+  const shapesByTag = {
+    circle:['circle',{cx:0,cy:0,r:23}], triangle:['path',{d:'m0-29 28 51h-56Z'}], square:['rect',{x:-23,y:-23,width:46,height:46,rx:2}],
+    diamond:['path',{d:'m0-32 26 32-26 32-26-32Z'}], bar:['rect',{x:-34,y:-12,width:68,height:24,rx:3}], arch:['path',{d:'M-26 24V2a26 26 0 0 1 52 0v22Z'}]
+  };
+  for (const item of state.layout ?? []) {
+    if (!Array.isArray(item)) continue;
+    const [shape,x,y,color,angle] = item;
+    if (!shapes.includes(shape) || !colors.includes(color) || ![x,y,angle].every(Number.isFinite)) continue;
+    const [tag,attr] = shapesByTag[shape];
+    const column = x < 123 ? 'משמאל' : x < 237 ? 'במרכז' : 'מימין';
+    const row = y < 121 ? 'בשורה העליונה' : 'בשורה התחתונה';
+    const tilt = shape === 'bar' ? `, הקצה הימני ${angle < 0 ? 'גבוה' : 'נמוך'} יותר` : '';
+    positions.push(`${row} ${column}: ${shapeNames[shape]} בצבע ${colorNames[colors.indexOf(color)]}${tilt}`);
+    diagram.append(svgNode(tag,{...attr,transform:`translate(${x} ${y}) rotate(${shape === 'bar' ? angle : 0})`,fill:color,'fill-opacity':'.16',stroke:color,'stroke-width':'4','stroke-linejoin':'round'}));
+  }
+  description.textContent = `גריד של שתי שורות ושלושה טורים. ${positions.join('. ')}.`;
+}
+function updateDiagram() {
+  diagram.toggleAttribute('hidden', !diagramVisible);
+  $('diagram-note').hidden = diagramVisible;
+  $('diagram-toggle').textContent = diagramVisible ? 'הסתרת תרשים' : 'הצגת תרשים';
+  $('diagram-toggle').setAttribute('aria-expanded', String(diagramVisible));
+  if (diagramVisible) {
+    diagram.setAttribute('aria-describedby', 'diagram-description');
+    drawDiagram();
+  } else {
+    diagram.removeAttribute('aria-describedby');
+    diagram.replaceChildren();
+  }
+}
+function currentCard() {
+  if (state.card === null) return null;
+  return content?.dilemmas[state.card] ?? backupCard;
+}
+function dealCard() {
+  if (!content) { state.card = -1; return; }
+  if (!state.deck.length) {
+    state.deck = shuffle(content.dilemmas.map((_,i)=>i));
+    if (state.deck.at(-1) === state.card) state.deck.unshift(state.deck.pop());
+  }
+  state.card = state.deck.pop();
+}
+function updateCard() {
+  const card = currentCard();
+  $('dilemma-tag').textContent = card?.tag ?? 'חפיסת החלטות';
+  $('dilemma-title').textContent = card?.title ?? 'שלפו כרטיס ראשון';
+  $('dilemma-prompt').textContent = card?.prompt ?? 'שתי הקפות, דילמה אחת.';
+  $('draw').textContent = card ? 'שליפת כרטיס נוסף' : 'שליפת כרטיס';
+  $('draw').disabled = deckStatus === 'loading' || (hasRounds && Boolean(state.timer || state.pass)) || (deckStatus === 'fallback' && Boolean(card));
+  if ($('twist')) {
+    $('twist').hidden = state.round !== 2 || !card;
+    $('twist-text').textContent = state.round === 2 ? card?.twist ?? '' : '';
+  }
+}
+function updateRound(time, duration) {
+  if (!hasRounds || !state.mode) return;
+  const second = state.round === 2;
+  const button = $('rotate-roles');
+  text('round-label', second ? 'סבב שני: מקשיבות אחרת' : 'סבב ראשון: מקשיבות');
+  text('round-instruction', (content?.rounds ?? backupRounds)[state.mode][state.round - 1]);
+  button.hidden = second || Boolean(state.pass);
+  button.disabled = !state.timer || time < ROTATE_MS;
+  text('rotate-note', second ? 'התפקידים הועברו. המשיכו עם ההצעה או עם הבנייה מהסבב הראשון.' : !state.timer ? 'הפעילו את הטיימר בתחתית המסלול. אחרי 30 שניות ניתן להחליף תפקידים.' : time < ROTATE_MS ? 'עשו קודם את הסבב הראשון. ההחלפה זמינה אחרי 30 שניות.' : time < duration / 2 ? 'כשתסיימו את הסבב הראשון, העבירו כל תפקיד לחברה אחרת והמשיכו.' : 'זה הזמן להעביר כל תפקיד לחברה אחרת ולעבור לסבב השני.');
+}
+function text(id, value) { if ($(id).textContent !== value) $(id).textContent = value; }
+function updateClock() {
+  const duration = DURATIONS[state.mode] || 0;
+  const time = elapsed(state.timer);
+  text('clock', clockText(duration - time));
+  const activityStarted = Boolean(state.timer);
+  $('start').hidden = !state.mode || activityStarted || Boolean(state.pass);
+  $('start').disabled = state.mode === 'circle' && deckStatus === 'loading';
+  text('clock-status', !activityStarted ? ($('start').disabled ? 'טוענות את כרטיסי ההחלטות…' : 'כשתהיו מוכנות, התחילו את הפעילות.') : time < duration ? (state.mode === 'architect' && state.round === 2 && (duration - time) <= 60_000 ? 'דקה אחרונה. פתחו והשוו לתרשים.' : hasRounds && state.round === 1 && time >= duration / 2 ? 'עברה מחצית הזמן. העבירו תפקידים והתחילו סבב שני.' : 'הפעילות בעיצומה. הטלפון יכול לנוח.') : 'הזמן נגמר. סגרו את הפעילות יחד.');
+  updateRound(time, duration);
+  $('checklist').disabled = !activityStarted || Boolean(state.pass);
+  $('unlock').hidden = Boolean(state.pass);
+  const coreReady = !peerEnabled || insightSummary().count === 3;
+  $('unlock').disabled = Boolean(state.pass) || !coreReady || !readyForPass(time, state.checks, GATE_MS);
+  const waiting = peerEnabled ? 'הקוד נפתח אחרי דקה לפחות, אחרי פתיחת הליבה וסימון שלושת האישורים.' : 'הקוד נפתח אחרי דקה לפחות, ורק כששלושת האישורים מסומנים.';
+  const ready = peerEnabled ? 'הליבה פתוחה ושלושת האישורים מסומנים. אפשר לפתוח את הקוד.' : 'שלושת האישורים מסומנים. אפשר לפתוח את הקוד.';
+  text('finish-note', state.pass ? 'קוד המעבר מוכן.' : !activityStarted ? 'בחרו פעילות והפעילו את הטיימר כדי להתחיל.' : time < GATE_MS ? waiting : !coreReady ? 'כתבו שלוש תובנות שונות בליבת הסינרגיה כדי לפתוח את הקוד.' : state.checks.every(Boolean) ? ready : 'עברה דקה. סמנו את כל שלושת האישורים כשהפעילות הושלמה.');
+  if (activityStarted && performance.now() - lastCheckpoint >= 5000) { lastCheckpoint = performance.now(); save(); }
+}
+function render() {
+  $('team-label').textContent = `צוות ${team}`;
+  buttons.forEach(btn => {
+    const selected = btn.dataset.mode === state.mode;
+    btn.setAttribute('aria-pressed', String(selected));
+    btn.disabled = Boolean(state.timer || state.pass) && !selected;
+  });
+  roles.forEach((role,i) => { role.open = state.roles[i]; });
+  checks.forEach((check,i) => { check.checked = state.checks[i]; });
+  $('activity').hidden = !state.mode;
+  $('diagram-new').disabled = hasRounds && Boolean(state.timer || state.pass);
+  ['architect','circle'].forEach(id => { $(id).hidden = state.mode !== id; });
+  updateDiagram(); updateCard(); renderPeer(); updateClock(); renderPass();
+}
+function renderPass(focus = false) {
+  showPass({result:$('result'),code:$('pass-code'),message:$('result-message'),method:state.pass,focus});
+}
+function pass(method) {
+  // Both the participant path and the existing guide bypass mark real completion.
+  markStationComplete(storageFailure);
+  if (state.pass) return renderPass(true);
+  state.pass = method; save(); render(); renderPass(true);
+  cue('success');
+  celebrate();
+  toast(method === 'staff' ? 'המדריכה אישרה את המעבר.' : 'תחנה 05 הושלמה. קוד המעבר מוכן.');
+}
+buttons.forEach(btn => btn.addEventListener('click', () => {
+  if (state.mode === btn.dataset.mode || state.timer || state.pass) return;
+  state.mode = btn.dataset.mode; diagramVisible = false; save(); transition(render); cue();
+}));
+roles.forEach((role,i) => role.addEventListener('toggle', () => {
+  if (state.roles[i] !== role.open) { state.roles[i] = role.open; save(); }
+}));
+checks.forEach((check,i) => check.addEventListener('change', () => { state.checks[i]=check.checked; save(); updateClock(); }));
+$('start').addEventListener('click', () => {
+  if (!state.mode || state.timer || state.pass || (state.mode === 'circle' && deckStatus === 'loading')) return;
+  if (state.mode === 'circle' && !currentCard()) dealCard();
+  state.timer = startTimer(); save(); render(); cue(); toast('הטיימר התחיל.');
+});
+$('rotate-roles')?.addEventListener('click', () => {
+  if (!state.timer || state.round !== 1 || state.pass || elapsed(state.timer) < ROTATE_MS) return;
+  state.round = 2;
+  diagramVisible = false;
+  save(); render(); $('round-label').focus(); cue(); toast('התפקידים הוחלפו. סבב שני התחיל.');
+});
+$('diagram-toggle').addEventListener('click', () => {
+  if (!state.layout) { state.layout = makeLayout(); save(); }
+  diagramVisible = !diagramVisible; updateDiagram();
+});
+$('diagram-new').addEventListener('click', () => {
+  if (hasRounds && (state.timer || state.pass)) return;
+  state.layout = makeLayout(); save(); updateDiagram();
+});
+$('draw').addEventListener('click', () => {
+  if ($('draw').disabled) return;
+  dealCard(); save(); updateCard(); cue();
+});
+$('peer-draw')?.addEventListener('click', dealPeerCard);
+insightToggles.forEach((toggle, i) => toggle.addEventListener('click', () => {
+  peer.open[i] = !peer.open[i]; savePeer(); renderPeer();
+  if (peer.open[i] && !state.pass) insightInputs[i].focus();
+}));
+insightInputs.forEach((input, i) => input.addEventListener('input', () => {
+  if (state.pass) return;
+  peer.insights[i] = input.value.slice(0, insightLimit);
+  savePeer(); renderPeer(); updateClock();
+}));
+$('unlock').addEventListener('click', () => {
+  if ((!peerEnabled || insightSummary().count === 3) && readyForPass(elapsed(state.timer), state.checks, GATE_MS)) pass('activity');
+});
+bindGatekeeper({logo:$('staff-logo'),dialog:$('staff-dialog'),form:$('staff-form'),input:$('staff-pin'),error:$('staff-error'),close:$('staff-close'),onStaffPass:()=>pass('staff')});
+function switchTeam(id) {
+  save(); team = id; state = readTeam(team); peer = peerEnabled ? readPeer(team) : defaultPeer(); diagramVisible = false;
+  const url = new URL(location.href); url.searchParams.set('teamId', team); history.replaceState(null, '', url);
+  setActive(); $('team-dialog').close(); render(); $('page-title').scrollIntoView({block:'start'});
+}
+$('change-team').addEventListener('click', () => { $('team-input').value = ''; $('team-input').setCustomValidity(''); $('team-dialog').showModal(); });
+$('close-team').addEventListener('click', () => $('team-dialog').close());
+$('new-team').addEventListener('click', () => switchTeam(newId()));
+$('team-input').addEventListener('input', e => e.target.setCustomValidity(''));
+$('team-form').addEventListener('submit', e => {
+  e.preventDefault();
+  const input = $('team-input'); const id = input.value.trim().toUpperCase();
+  if (validTeam(id) && read(`team_${id}`)) switchTeam(id);
+  else { input.setCustomValidity('לא נמצא צוות עם המזהה הזה במכשיר.'); input.reportValidity(); }
+});
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden && diagramVisible) { diagramVisible = false; updateDiagram(); }
+  save(); updateClock();
+});
+window.addEventListener('pagehide', save);
+setupV4();
+setActive(); render(); setInterval(updateClock, 250);
+loadContent();
+let cached = false;
+function updateConnection() {
+  if (!$('connection-status')) return;
+  const status = !navigator.onLine ? (cached ? 'אין רשת. התחנה פועלת מהעותק שנשמר במכשיר.' : 'אין רשת. השאירו את הדף פתוח; אל תרעננו אם העותק המקומי עדיין לא נשמר.') : cached ? 'התחנה נשמרה במכשיר ומוכנה לעבודה בלי קליטה.' : 'העותק המקומי עדיין לא מוכן. השאירו את הדף פתוח עד שיופיע חיווי שהוא נשמר.';
+  text('connection-status', status);
+  if (!navigator.onLine) $('offline-help').open = true;
+}
+const findCache = async () => {
+  try {
+    const cacheName = 'nitzanim_v1_station05_shell_v5';
+    const resources = ['./index.html', './style.css?v=5', './css/tokens.css?v=5', './js/app-v4.js?v=5', './js/v4.js?v=5', './js/gatekeeper.js', './js/timer.js', './data/social-circle.json'];
+    cached = 'serviceWorker' in navigator && Boolean(navigator.serviceWorker.controller) &&
+      typeof caches !== 'undefined' && await caches.has(cacheName) &&
+      (await Promise.all(resources.map(path => caches.match(path, {cacheName})))).every(Boolean);
+  }
+  catch { cached = false; }
+  updateConnection();
+};
+window.addEventListener('offline', updateConnection);
+window.addEventListener('online', updateConnection);
+updateConnection();
+if ('serviceWorker' in navigator) {
+  navigator.serviceWorker.addEventListener('controllerchange', findCache);
+  navigator.serviceWorker.register('./sw.js').then(findCache).catch(() => {
+    if ($('connection-status')) text('connection-status','הדפדפן לא הצליח לשמור את התחנה לעבודה בלי רשת. השאירו את הדף פתוח והיעזרו בכרטיס המודפס אם צריך.');
+  });
+} else if ($('connection-status')) text('connection-status','הדפדפן לא תומך בשמירת התחנה לעבודה בלי רשת. השאירו את הדף פתוח והיעזרו בכרטיס המודפס אם צריך.');
