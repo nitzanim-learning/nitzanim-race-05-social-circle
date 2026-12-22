@@ -18,9 +18,25 @@ jobs:
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - uses: actions/checkout@v4
+      - name: Stage the station independently of optional optimization
+        run: |
+          mkdir -p _site
+          cp -R index.html style.css sw.js css js assets data _site/
+      - uses: actions/setup-node@v4
+        id: node
+        continue-on-error: true
+        with:
+          node-version: '22'
+      - name: Optimize the station SVGs
+        if: steps.node.outcome == 'success'
+        continue-on-error: true
+        run: |
+          npm ci --ignore-scripts
+          npm run build
+          cp -R dist/. _site/
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:
-          path: .
+          path: _site
       - uses: actions/deploy-pages@v4
         id: deployment
