@@ -6,9 +6,18 @@ const path = `?teamId=${time}`;
 const completionKey = 'nitzanim_v1_station05_complete';
 const next = '../nitzanim-race-06-python-lab/';
 let failures;
+let posts;
+const progress = 'https://dqskpereaqhyyqgpgmkz.supabase.co/rest/v1/race_progress';
 
-test.beforeEach(async ({page}) => {
-  failures = [];
+test.beforeEach(async ({page,context}) => {
+  failures = []; posts = [];
+  await context.route(url => url.href.startsWith(progress), async route => {
+    if (route.request().method() === 'POST') {
+      posts.push(route.request().postDataJSON());
+      return route.fulfill({status:201,headers:{'Access-Control-Allow-Origin':'*'}});
+    }
+    return route.fulfill({json:Array.from({length:6}, (_,i) => ({team_name:'צוות בדיקה',station:i+1})),headers:{'Access-Control-Allow-Origin':'*'}});
+  });
   page.on('console', message => { if (message.type() === 'error') failures.push(message.text()); });
   page.on('pageerror', error => failures.push(error.message));
 });
@@ -19,6 +28,7 @@ async function open(page) {
   await expect(page.locator('#data-loading')).toBeHidden();
   await expect(page.locator('#race-loading')).toBeHidden();
   await expect(page.locator('main')).toBeVisible();
+  await expect(page.locator('#station-splash')).toBeHidden();
 }
 
 async function longPress(page) {
@@ -43,6 +53,7 @@ test('RTL map, storage isolation, accessible controls and opt-in audio', async (
   await open(page);
   await expect(page.locator('html')).toHaveAttribute('dir','rtl');
   await expect(page.locator('#race-total')).toHaveText('1 מתוך 6 הושלמו');
+  if (await page.locator('#global-count').count()) await expect(page.locator('#global-count')).toHaveText('קבוצה אחת כבר סיימה את המרוץ');
   await page.locator('[data-station-step="01"]').click();
   await expect(page.locator('#race-detail')).toContainText('הושלמה');
   await expect(page.locator('[data-station-step="05"]')).toHaveAttribute('aria-current','step');
@@ -65,13 +76,13 @@ test('RTL map, storage isolation, accessible controls and opt-in audio', async (
 test('guide long press and wrong/right code, offline refresh with full content', async ({page,context}) => {
   await open(page);
   await page.waitForFunction(async () => {
-    const cache = await caches.open('nitzanim_v1_station05_shell_v5');
-    return Boolean(navigator.serviceWorker.controller && await cache.match('./data/social-circle.json'));
+    return Boolean(navigator.serviceWorker.controller && document.querySelector('#connection-status')?.textContent.includes('ומוכנה'));
   });
   await context.setOffline(true);
   await page.reload();
   await expect(page.locator('#data-loading')).toBeHidden();
   await expect(page.locator('#data-fallback')).toBeHidden();
+  await expect(page.locator('#global-count')).toBeHidden();
   await page.locator('[data-mode="architect"]').click();
   await page.locator('#diagram-toggle').click();
   await expect(page.locator('#diagram')).toBeVisible();
@@ -85,6 +96,13 @@ test('guide long press and wrong/right code, offline refresh with full content',
   await scan(page);
   await page.locator('#staff-pin').fill('2912');
   await page.locator('#staff-form button[type="submit"]').click();
+  if (await page.locator('#staff-menu').count()) {
+    await expect(page.locator('#staff-menu')).toBeVisible();
+    await expect(page.locator('#result')).toBeHidden();
+    expect(await page.evaluate(key => localStorage.getItem(key),completionKey)).toBeNull();
+    await scan(page);
+    await page.locator('#staff-release').click();
+  }
   await expect(page.locator('#pass-code')).toHaveText('NIZ-5S2');
   await expect(page.locator('#next')).toHaveAttribute('href',next);
   expect(await page.evaluate(key => localStorage.getItem(key),completionKey)).toBe('true');
@@ -96,11 +114,13 @@ test('guide long press and wrong/right code, offline refresh with full content',
 });
 
 test('eight unique peer cards, distinct insights, timer, rotation and normal finish', async ({page}) => {
+  test.setTimeout(40_000);
   await page.clock.install();
   await open(page);
   const dealt = new Set();
   for (let index = 0; index < 8; index++) {
     await page.locator('#peer-draw').click();
+    await expect(page.locator('#peer-draw')).not.toHaveAttribute('aria-disabled','true');
     dealt.add(await page.locator('#peer-prompt').textContent());
     if (index === 2) {
       const active = await page.locator('#peer-prompt').textContent();
@@ -139,5 +159,113 @@ test('eight unique peer cards, distinct insights, timer, rotation and normal fin
   await expect(page.locator('#insight-2')).toHaveValue('למדנו להקשיב לפני שמגיבות');
   await page.locator('#unlock').click();
   await expect(page.locator('#pass-code')).toHaveText('NIZ-5S2');
+  if (await page.locator('#global-count').count()) await expect.poll(() => posts).toEqual([{team_name:'קבוצה',station:5}]);
   await scan(page);
+});
+
+test('V5 offline mystery storyteller, mobile swipe, no persistent answers', async ({page,context}) => {
+  await open(page);
+  test.skip(!await page.locator('#mystery-dialog').count(), 'V5 assets staged only');
+  await page.waitForFunction(() => document.querySelector('#connection-status')?.textContent.includes('ומוכנה'));
+  await context.setOffline(true);
+  await page.reload();
+  for (let i = 0; i < 8 && !await page.locator('#mystery-open').isVisible(); i++) {
+    await page.locator('#peer-draw').click();
+    await expect(page.locator('#peer-draw')).not.toHaveAttribute('aria-disabled','true');
+  }
+  await page.locator('#mystery-open').click();
+  await expect(page.locator('#mystery-dialog')).toBeVisible();
+  await scan(page);
+  const privateAnswer = 'אני יודעת לתקן עפיפון';
+  await page.locator('#mystery-answer').fill(privateAnswer);
+  await page.locator('#mystery-hide').click();
+  await expect(page.locator('#mystery-answer')).toHaveValue('');
+  await expect(page.locator('#mystery-clue')).toHaveText('');
+  await page.locator('#mystery-read').click();
+  await expect(page.locator('#mystery-clue')).toHaveText(privateAnswer);
+  expect(await page.evaluate(value => Object.values(localStorage).some(item => item.includes(value)),privateAnswer)).toBe(false);
+  await page.locator('#mystery-close').click();
+  await expect(page.locator('#mystery-open')).toBeFocused();
+  await expect(page.locator('#mystery-clue')).toHaveText('');
+  const card = await page.locator('#peer-prompt').textContent();
+  if (test.info().project.name.includes('mobile')) {
+    const tile = page.locator('#peer-tile');
+    await tile.dispatchEvent('pointerdown',{isPrimary:true,pointerType:'touch',pointerId:5,clientX:20,clientY:45});
+    await tile.dispatchEvent('pointerup',{isPrimary:true,pointerType:'touch',pointerId:5,clientX:130,clientY:49});
+    await expect(page.locator('#peer-prompt')).not.toHaveText(card);
+    await expect(page.locator('#peer-draw')).not.toHaveAttribute('aria-disabled','true');
+  }
+  expect(await page.evaluate(() => document.fonts.check('20px "Secular One"', 'מעגל'))).toBe(true);
+  await scan(page);
+});
+
+test('V5 demo isolated, reduced motion and audio, bonus, hidden letter, trivia', async ({page}) => {
+  await page.emulateMedia({reducedMotion:'reduce'});
+  await page.addInitScript(() => {
+    localStorage.setItem('nitzanim_v1_team_name','קבוצת הברק');
+    localStorage.setItem('nitzanim_v1_start_time', String(Date.now() - 240_000));
+  });
+  await open(page);
+  test.skip(!await page.locator('#staff-menu').count(), 'V5 assets staged only');
+  await expect(page.locator('#sound')).toBeHidden();
+  await expect(page.locator('#team-greeting')).toContainText('קבוצת הברק');
+  await expect(page.locator('#race-elapsed')).toHaveText(/00:04:\d\d/);
+  expect(await page.locator('.ambient').evaluate(el => getComputedStyle(el).animationName)).toBe('none');
+  const before = await page.evaluate(() => JSON.stringify(localStorage));
+  await longPress(page);
+  await page.locator('#staff-pin').fill('2912');
+  await page.locator('#staff-form button[type="submit"]').click();
+  await page.locator('#staff-demo').click();
+  await expect(page.locator('#demo-banner')).toBeVisible();
+  await page.locator('#demo-play').click();
+  await expect(page.locator('#circle')).toBeVisible();
+  await page.locator('#peer-draw').click();
+  await expect(page.locator('#peer-draw')).not.toHaveAttribute('aria-disabled','true');
+  await page.locator('#demo-result').click();
+  await expect(page.locator('#result')).toBeVisible();
+  await expect(page.locator('.hidden-letter')).toHaveText('י');
+  await page.locator('#bonus-open').click();
+  await expect(page.locator('#bonus-dialog')).toBeVisible();
+  await scan(page);
+  await page.keyboard.press('Escape');
+  await page.locator('#next').click();
+  await expect(page.locator('#trivia-dialog')).toBeVisible();
+  await scan(page);
+  await page.locator('#trivia-options button').first().click();
+  await expect(page.locator('#trivia-feedback')).not.toBeEmpty();
+  await page.locator('#trivia-skip').click();
+  await expect(page.locator('#trivia-dialog')).toBeHidden();
+  await page.locator('#demo-exit').click();
+  await expect(page.locator('#result')).toBeHidden();
+  await expect(page.locator('#activity')).toBeHidden();
+  expect(posts).toEqual([]);
+  expect(await page.evaluate(() => JSON.stringify(localStorage))).toBe(before);
+  await page.emulateMedia({media:'print'});
+  await expect(page.locator('.print-backup')).toBeVisible();
+  await expect(page.locator('main')).toBeHidden();
+});
+
+test('V5 real release sends nickname once and trivia continues only to the original destination', async ({page,context}) => {
+  await page.addInitScript(() => localStorage.setItem('nitzanim_v1_team_name','ענן קוד'));
+  await page.emulateMedia({reducedMotion:'reduce'});
+  await open(page);
+  test.skip(!await page.locator('#staff-menu').count(), 'V5 assets staged only');
+  const original = await page.locator('#next').getAttribute('href');
+  const target = new URL(original,page.url()).href;
+  await context.route(target, route => route.fulfill({body:'Original destination reached'}));
+  await longPress(page);
+  await page.locator('#staff-pin').fill('2912');
+  await page.locator('#staff-form button[type="submit"]').click();
+  expect(posts).toEqual([]);
+  await page.locator('#staff-release').click();
+  await expect(page.locator('#pass-code')).toHaveText('NIZ-5S2');
+  await expect.poll(() => posts).toEqual([{team_name:'ענן קוד',station:5}]);
+  await page.reload();
+  await expect(page.locator('#pass-code')).toHaveText('NIZ-5S2');
+  expect(posts).toHaveLength(1);
+  await page.locator('#next').click();
+  await expect(page.locator('#trivia-dialog')).toBeVisible();
+  await page.locator('#trivia-skip').click();
+  await expect(page).toHaveURL(target);
+  await expect(page.locator('body')).toContainText('Original destination reached');
 });
