@@ -6,16 +6,24 @@ const buttons = [...document.querySelectorAll('[data-mode]')];
 const checks = [...document.querySelectorAll('[data-check]')];
 const roles = [...document.querySelectorAll('.role-grid details')];
 const diagram = $('diagram');
+const hasRounds = Boolean($('round-label'));
+const ROTATE_MS = 30_000;
 const teamPattern = /^[A-Z0-9]{3,12}$/;
 const validTeam = team => typeof team === 'string' && teamPattern.test(team);
-const read = key => { try { return localStorage.getItem(KEY_PREFIX + key); } catch { return null; } };
-const write = (key, value) => { try { localStorage.setItem(KEY_PREFIX + key, value); } catch {} };
+function storageFailure() {
+  if ($('storage-status')?.hidden) {
+    $('storage-status').hidden = false;
+    $('offline-help').open = true;
+  }
+}
+const read = key => { try { return localStorage.getItem(KEY_PREFIX + key); } catch { storageFailure(); return null; } };
+const write = (key, value) => { try { localStorage.setItem(KEY_PREFIX + key, value); } catch { storageFailure(); } };
 const newId = () => {
   let id;
   do { id = Array.from({length:6}, () => 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'[Math.floor(Math.random() * 32)]).join(''); } while (read(`team_${id}`));
   return id;
 };
-const initial = () => ({ mode:null, timer:null, checks:[false,false,false], pass:null, roles:[false,false,false], layout:null, deck:[], card:null });
+const initial = () => ({ mode:null, timer:null, checks:[false,false,false], pass:null, roles:[false,false,false], layout:null, deck:[], card:null, round:1 });
 const requestedId = new URLSearchParams(location.search).get('teamId')?.toUpperCase();
 const previousId = read('active_team');
 let team = validTeam(requestedId) ? requestedId : validTeam(previousId) ? previousId : newId();
@@ -33,7 +41,8 @@ function readTeam(id) {
       checks:flags(saved.checks), roles:flags(saved.roles), pass:['staff','activity'].includes(saved.pass) ? saved.pass : null,
       layout:Array.isArray(saved.layout) && saved.layout.length === 6 ? saved.layout : null,
       deck:Array.isArray(saved.deck) ? saved.deck.filter(n => Number.isInteger(n) && n >= 0 && n < 8) : [],
-      card:Number.isInteger(saved.card) && saved.card >= 0 && saved.card < 8 ? saved.card : null };
+      card:Number.isInteger(saved.card) && saved.card >= -1 && saved.card < 8 ? saved.card : null,
+      round: saved.round === 2 ? 2 : 1 };
   } catch { return initial(); }
 }
 function save() { state.timer = checkpoint(state.timer); write(`team_${team}`, JSON.stringify(state)); }
@@ -51,16 +60,41 @@ const forms = [
   [[75,70],[179,48],[286,64],[75,176],[179,197],[286,180]],
   [[71,55],[177,72],[286,55],[71,164],[177,187],[286,164]]
 ];
-const puzzles = [
-  ['יוזמה','ערכת חירום ליום עמוס','במועדון הטכנולוגיה אין מספיק עמדות מחשב לכולן. מהו הצעד הראשון שתציעו כדי שכולן יתנסו?'],
-  ['חלוקת תפקידים','לא אותה משימה שוב','בפרויקט דמיוני, אותה נערה תמיד כותבת קוד ואחרת תמיד רושמת. איך תציעו לחלק מחדש את התפקידים?'],
-  ['הקשבה','הצעה שנבלעה ברעש','שתי חברות התחילו לדבר יחד, והצעה אחת לא נשמעה. איזה משפט קצר יחזיר לה מקום בשיחה?'],
-  ['ניסוי','שתי דרכים, מעט זמן','חצי מהצוות רוצה לבנות אבטיפוס מנייר וחצי רוצה להתחיל על המחשב. איך אפשר לבדוק את שתי הדרכים במהירות?'],
-  ['מנהיגות','ההדגמה לא עובדת','בדיוק לפני הדגמה לצוות אחר, משהו מפסיק לעבוד. מה תציעו לעשות כדי שהקבוצה תוכל להמשיך יחד?'],
-  ['הזמנה','חברה חדשה במעגל','חברה חדשה מגיעה באמצע משימה ואינה מכירה את הכללים. איך תכניסו אותה למשחק בלי להתחיל הכול מהתחלה?'],
-  ['בקשת עזרה','נתקענו על באג','הקוד לא עובד, ואף אחת לא בטוחה למה. איזו שאלה תנסחו כדי שאפשר יהיה לעזור לכן בלי לפתור במקומכן?'],
-  ['שיתוף','אין דרך אחת להציג','הצוות רוצה לשתף רעיון, אבל לא כולן רוצות לדבר מול קהל. איזו חלוקת תפקידים תאפשר לכולן לתרום?']
-];
+const backupCard = {
+  tag:'כרטיס גיבוי', title:'לא מספיק מחשבים',
+  prompt:'לארבע נערות יש שני מחשבים. איך תחלקו את הזמן כדי שכולן יכתבו קוד?',
+  twist:'אחת הנערות צריכה לעזוב בעוד עשר דקות.'
+};
+const backupRounds = {
+  architect:['רק האדריכלית רואה את התרשים. היא מתארת בקול, והשאר מציירות ומזהות הוראה שלא הייתה ברורה.', 'העבירו תפקידים. הבונות חוזרות על הוראה במילים שלהן ומבקשות הבהרה לפני שינוי הציור. בסוף השוו לתרשים.'],
+  circle:['כל אחת מציעה צעד או בוחרת לעבור. גבשו הצעה ראשונה בלי לשתף מידע אישי.', 'העבירו תפקידים וקראו את הטוויסט. בדקו למי הפתרון לא נותן מענה ושפרו אותו.']
+};
+let content = null;
+let deckStatus = 'loading';
+const isText = value => typeof value === 'string' && value.trim().length > 0;
+async function loadContent() {
+  const controller = new AbortController();
+  const timeout = setTimeout(() => controller.abort(), 2500);
+  try {
+    const response = await fetch('./data/social-circle.json', {signal:controller.signal});
+    if (!response.ok) throw new Error('content unavailable');
+    const candidate = await response.json();
+    if (candidate.version !== 2 || !Array.isArray(candidate.dilemmas) || candidate.dilemmas.length !== 8 ||
+      !candidate.dilemmas.every(card => card && ['title','prompt','tag','twist'].every(key => isText(card[key]))) ||
+      !['architect','circle'].every(mode => Array.isArray(candidate.rounds?.[mode]) && candidate.rounds[mode].length === 2 && candidate.rounds[mode].every(isText))) {
+      throw new Error('invalid content');
+    }
+    content = candidate;
+    deckStatus = 'full';
+  } catch {
+    deckStatus = 'fallback';
+  } finally {
+    clearTimeout(timeout);
+    if ($('data-fallback')) $('data-fallback').hidden = deckStatus === 'full';
+    if ($('data-loading')) $('data-loading').hidden = true;
+    updateCard(); updateClock();
+  }
+}
 
 function makeLayout() {
   const points = forms[Math.floor(Math.random()*forms.length)];
@@ -93,16 +127,43 @@ function drawDiagram() {
 function updateDiagram() {
   diagram.toggleAttribute('hidden', !diagramVisible);
   $('diagram-note').hidden = diagramVisible;
-  $('diagram-toggle').textContent = diagramVisible ? 'הסתר מסך' : 'הצגת תרשים';
+  $('diagram-toggle').textContent = diagramVisible ? 'הסתרת תרשים' : 'הצגת תרשים';
   $('diagram-toggle').setAttribute('aria-expanded', String(diagramVisible));
   if (diagramVisible) drawDiagram(); else diagram.replaceChildren();
 }
+function currentCard() {
+  if (state.card === null) return null;
+  return content?.dilemmas[state.card] ?? backupCard;
+}
+function dealCard() {
+  if (!content) { state.card = -1; return; }
+  if (!state.deck.length) {
+    state.deck = shuffle(content.dilemmas.map((_,i)=>i));
+    if (state.deck.at(-1) === state.card) state.deck.unshift(state.deck.pop());
+  }
+  state.card = state.deck.pop();
+}
 function updateCard() {
-  const p = puzzles[state.card];
-  $('dilemma-tag').textContent = p?.[0] ?? 'חפיסת החלטות';
-  $('dilemma-title').textContent = p?.[1] ?? 'שלפו כרטיס ראשון';
-  $('dilemma-prompt').textContent = p?.[2] ?? 'אפשר להשתמש באותה דילמה לסבב שלם או לשלוף שוב.';
-  $('draw').textContent = p ? 'שליפת כרטיס נוסף' : 'שליפת כרטיס';
+  const card = currentCard();
+  $('dilemma-tag').textContent = card?.tag ?? 'חפיסת החלטות';
+  $('dilemma-title').textContent = card?.title ?? 'שלפו כרטיס ראשון';
+  $('dilemma-prompt').textContent = card?.prompt ?? 'שתי הקפות, דילמה אחת.';
+  $('draw').textContent = card ? 'שליפת כרטיס נוסף' : 'שליפת כרטיס';
+  $('draw').disabled = deckStatus === 'loading' || (hasRounds && Boolean(state.timer || state.pass)) || (deckStatus === 'fallback' && Boolean(card));
+  if ($('twist')) {
+    $('twist').hidden = state.round !== 2 || !card;
+    $('twist-text').textContent = state.round === 2 ? card?.twist ?? '' : '';
+  }
+}
+function updateRound(time, duration) {
+  if (!hasRounds || !state.mode) return;
+  const second = state.round === 2;
+  const button = $('rotate-roles');
+  text('round-label', second ? 'סבב שני: מקשיבות אחרת' : 'סבב ראשון: מקשיבות');
+  text('round-instruction', (content?.rounds ?? backupRounds)[state.mode][state.round - 1]);
+  button.hidden = second || Boolean(state.pass);
+  button.disabled = !state.timer || time < ROTATE_MS;
+  text('rotate-note', second ? 'התפקידים הועברו. המשיכו עם ההצעה או עם הבנייה מהסבב הראשון.' : !state.timer ? 'הפעילו את הטיימר בתחתית המסלול. אחרי 30 שניות ניתן להחליף תפקידים.' : time < ROTATE_MS ? 'עשו קודם את הסבב הראשון. ההחלפה זמינה אחרי 30 שניות.' : time < duration / 2 ? 'כשתסיימו את הסבב הראשון, העבירו כל תפקיד לחברה אחרת והמשיכו.' : 'זה הזמן להעביר כל תפקיד לחברה אחרת ולעבור לסבב השני.');
 }
 function text(id, value) { if ($(id).textContent !== value) $(id).textContent = value; }
 function updateClock() {
@@ -111,7 +172,9 @@ function updateClock() {
   text('clock', clockText(duration - time));
   const activityStarted = Boolean(state.timer);
   $('start').hidden = !state.mode || activityStarted || Boolean(state.pass);
-  text('clock-status', !activityStarted ? 'כשתהיו מוכנות, התחילו את הפעילות.' : time < duration ? (state.mode === 'architect' && (duration - time) <= 60_000 ? 'דקה אחרונה. פתחו והשוו לתרשים.' : 'הפעילות בעיצומה. הטלפון יכול לנוח.') : 'הזמן נגמר. סגרו את הפעילות יחד.');
+  $('start').disabled = state.mode === 'circle' && deckStatus === 'loading';
+  text('clock-status', !activityStarted ? ($('start').disabled ? 'טוענות את כרטיסי ההחלטות…' : 'כשתהיו מוכנות, התחילו את הפעילות.') : time < duration ? (state.mode === 'architect' && state.round === 2 && (duration - time) <= 60_000 ? 'דקה אחרונה. פתחו והשוו לתרשים.' : hasRounds && state.round === 1 && time >= duration / 2 ? 'עברה מחצית הזמן. העבירו תפקידים והתחילו סבב שני.' : 'הפעילות בעיצומה. הטלפון יכול לנוח.') : 'הזמן נגמר. סגרו את הפעילות יחד.');
+  updateRound(time, duration);
   $('checklist').disabled = !activityStarted || Boolean(state.pass);
   $('unlock').hidden = Boolean(state.pass);
   $('unlock').disabled = Boolean(state.pass) || !readyForPass(time, state.checks, GATE_MS);
@@ -128,6 +191,7 @@ function render() {
   roles.forEach((role,i) => { role.open = state.roles[i]; });
   checks.forEach((check,i) => { check.checked = state.checks[i]; });
   $('activity').hidden = !state.mode;
+  $('diagram-new').disabled = hasRounds && Boolean(state.timer || state.pass);
   ['architect','circle'].forEach(id => { $(id).hidden = state.mode !== id; });
   updateDiagram(); updateCard(); updateClock(); renderPass();
 }
@@ -146,18 +210,28 @@ roles.forEach((role,i) => role.addEventListener('toggle', () => {
   if (state.roles[i] !== role.open) { state.roles[i] = role.open; save(); }
 }));
 checks.forEach((check,i) => check.addEventListener('change', () => { state.checks[i]=check.checked; save(); updateClock(); }));
-$('start').addEventListener('click', () => { if (!state.mode || state.timer || state.pass) return; state.timer = startTimer(); save(); render(); });
+$('start').addEventListener('click', () => {
+  if (!state.mode || state.timer || state.pass || (state.mode === 'circle' && deckStatus === 'loading')) return;
+  if (state.mode === 'circle' && !currentCard()) dealCard();
+  state.timer = startTimer(); save(); render();
+});
+$('rotate-roles')?.addEventListener('click', () => {
+  if (!state.timer || state.round !== 1 || state.pass || elapsed(state.timer) < ROTATE_MS) return;
+  state.round = 2;
+  diagramVisible = false;
+  save(); render(); $('round-label').focus();
+});
 $('diagram-toggle').addEventListener('click', () => {
   if (!state.layout) { state.layout = makeLayout(); save(); }
   diagramVisible = !diagramVisible; updateDiagram();
 });
-$('diagram-new').addEventListener('click', () => { state.layout = makeLayout(); save(); updateDiagram(); });
+$('diagram-new').addEventListener('click', () => {
+  if (hasRounds && (state.timer || state.pass)) return;
+  state.layout = makeLayout(); save(); updateDiagram();
+});
 $('draw').addEventListener('click', () => {
-  if (!state.deck.length) {
-    state.deck = shuffle(puzzles.map((_,i)=>i));
-    if (state.deck[state.deck.length-1] === state.card) state.deck.unshift(state.deck.pop());
-  }
-  state.card = state.deck.pop(); save(); updateCard();
+  if ($('draw').disabled) return;
+  dealCard(); save(); updateCard();
 });
 $('unlock').addEventListener('click', () => { if (readyForPass(elapsed(state.timer), state.checks, GATE_MS)) pass('activity'); });
 bindGatekeeper({logo:$('staff-logo'),dialog:$('staff-dialog'),form:$('staff-form'),input:$('staff-pin'),error:$('staff-error'),close:$('staff-close'),onStaffPass:()=>pass('staff')});
@@ -182,4 +256,31 @@ document.addEventListener('visibilitychange', () => {
 });
 window.addEventListener('pagehide', save);
 setActive(); render(); setInterval(updateClock, 250);
-if ('serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js').catch(() => {});
+loadContent();
+let cached = false;
+function updateConnection() {
+  if (!$('connection-status')) return;
+  const status = !navigator.onLine ? (cached ? 'אין רשת. התחנה פועלת מהעותק שנשמר במכשיר.' : 'אין רשת. השאירו את הדף פתוח; אל תרעננו אם העותק המקומי עדיין לא נשמר.') : cached ? 'התחנה נשמרה במכשיר ומוכנה לעבודה בלי קליטה.' : 'העותק המקומי עדיין לא מוכן. השאירו את הדף פתוח עד שיופיע חיווי שהוא נשמר.';
+  text('connection-status', status);
+  if (!navigator.onLine) $('offline-help').open = true;
+}
+const findCache = async () => {
+  try {
+    const cacheName = 'nitzanim_v1_station05_shell_v2';
+    const resources = ['./index.html','./style.css','./js/app.js','./js/gatekeeper.js','./js/timer.js'];
+    cached = 'serviceWorker' in navigator && Boolean(navigator.serviceWorker.controller) &&
+      typeof caches !== 'undefined' && await caches.has(cacheName) &&
+      (await Promise.all(resources.map(path => caches.match(path, {cacheName})))).every(Boolean);
+  }
+  catch { cached = false; }
+  updateConnection();
+};
+window.addEventListener('offline', updateConnection);
+window.addEventListener('online', updateConnection);
+updateConnection();
+if ('serviceWorker' in navigator) {
+  navigator.serviceWorker.addEventListener('controllerchange', findCache);
+  navigator.serviceWorker.register('./sw.js').then(findCache).catch(() => {
+    if ($('connection-status')) text('connection-status','הדפדפן לא הצליח לשמור את התחנה לעבודה בלי רשת. השאירו את הדף פתוח והיעזרו בכרטיס המודפס אם צריך.');
+  });
+} else if ($('connection-status')) text('connection-status','הדפדפן לא תומך בשמירת התחנה לעבודה בלי רשת. השאירו את הדף פתוח והיעזרו בכרטיס המודפס אם צריך.');
