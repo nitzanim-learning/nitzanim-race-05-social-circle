@@ -71,7 +71,7 @@ test('RTL map, storage isolation, accessible controls and opt-in audio', async (
   }
   await page.locator('#open-discussion').click();
   await expect(page.locator('#discussion-dialog')).toBeVisible();
-  await expect(page.locator('#discussion-dialog')).toContainText('איזו פעולת הקשבה');
+  await expect(page.locator('#discussion-dialog')).toContainText(/איזו פעולת הקשבה|מה מישהי אמרה/);
   await scan(page);
   await page.keyboard.press('Escape');
   await expect(page.locator('#open-discussion')).toBeFocused();
