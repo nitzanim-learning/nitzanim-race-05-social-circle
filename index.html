@@ -8,6 +8,8 @@
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%233c4932'/%3E%3Cpath d='M16 25V14m0 2c-6 0-9-4-9-8 5 0 9 3 9 8Zm0 1c0-6 4-9 9-9 0 5-3 9-9 9Z' stroke='%23fff1d2' stroke-width='2' fill='none'/%3E%3C/svg%3E">
 <title>מעגל האמון והקול · מרוץ יום הנערה · ניצנים</title>
 <link rel="stylesheet" href="./css/race-assist.css">
+<link rel="stylesheet" href="./css/race-practice.css">
+<script src="./js/race-practice.js" defer></script>
 <script src="./js/race-assist.js"></script>
 <link rel="stylesheet" href="css/tokens.css?v=5">
 <link rel="stylesheet" href="style.css?v=7">
@@ -187,7 +189,19 @@
       <li><div class="victory-note"><img src="assets/nitzi.svg" alt="" width="48" height="48"><p>שמרו את האות לסוף</p><span class="hidden-letter" aria-label="האות הנסתרת: יוד">י</span></div></li>
     </ul>
     <a id="next" class="button" href="https://nitzanim-learning.github.io/nitzanim-race-hub/" data-race-next>למפת המרוץ <span aria-hidden="true">←</span></a> <a class="race-finish-link" href="https://nitzanim-learning.github.io/nitzanim-race-hub/">למפת המרוץ בלי טריוויה</a>
-    <details class="more-panel" id="finish-more"><summary>עוד: בונוס</summary><button type="button" id="bonus-open" class="button outline" aria-haspopup="dialog">אתגר בונוס</button></details>
+
+<details class="race-practice" id="practice-05" data-station-practice="5" hidden>
+  <summary>בונוס לתרגול בלבד (רשות): תור להקשיב</summary>
+  <div class="race-practice-body">
+    <p class="race-practice-note">אפשר לדלג. התרגול לא משנה את זמן המרוץ ולא נרשם בלוח התוצאות.</p>
+    <p>התרגיל משתמש בסיפור דמיוני בלבד. אחת מקריאה משפט, והשנייה מחזירה את שלושת הפרטים ששמעה. אפשר לקרוא בדממה ולענות בכתב על נייר. לא מספרים על עצמכן.</p>
+    <dl class="race-practice-items"><div><dt>כרטיס להקראה</dt><dd>ביום שלישי הכיתה נפגשת בספרייה ומביאה שלושה טושים.</dd></div><div><dt>אחרי ההקשבה</dt><dd>החליפו תפקידים: הקוראת שואלת מה היה היום, איפה נפגשים ומה מביאים.</dd></div></dl>
+    <p>שמרו על תור הדיבור. החזירו את הפרטים בקול או על נייר, בלי להעלות דבר.</p>
+    
+    <button type="button" data-practice-skip>סגרו את התרגול</button>
+  </div>
+</details>
+<details class="more-panel" id="finish-more"><summary>עוד: בונוס</summary><button type="button" id="bonus-open" class="button outline" aria-haspopup="dialog">אתגר בונוס</button></details>
   </section>
   <details class="more-panel station-more" id="station-more"><summary>עוד: מפת המסלול ועל התחנה</summary>
   <section class="sheet race-map" aria-labelledby="race-map-title">
