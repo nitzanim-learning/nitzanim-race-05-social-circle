@@ -1,0 +1,185 @@
+import { GATE_MS, DURATIONS, startTimer, elapsed, checkpoint, clockText } from './timer.js';
+import { KEY_PREFIX, readyForPass, bindGatekeeper, showPass } from './gatekeeper.js';
+
+const $ = id => document.getElementById(id);
+const buttons = [...document.querySelectorAll('[data-mode]')];
+const checks = [...document.querySelectorAll('[data-check]')];
+const roles = [...document.querySelectorAll('.role-grid details')];
+const diagram = $('diagram');
+const teamPattern = /^[A-Z0-9]{3,12}$/;
+const validTeam = team => typeof team === 'string' && teamPattern.test(team);
+const read = key => { try { return localStorage.getItem(KEY_PREFIX + key); } catch { return null; } };
+const write = (key, value) => { try { localStorage.setItem(KEY_PREFIX + key, value); } catch {} };
+const newId = () => {
+  let id;
+  do { id = Array.from({length:6}, () => 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'[Math.floor(Math.random() * 32)]).join(''); } while (read(`team_${id}`));
+  return id;
+};
+const initial = () => ({ mode:null, timer:null, checks:[false,false,false], pass:null, roles:[false,false,false], layout:null, deck:[], card:null });
+const requestedId = new URLSearchParams(location.search).get('teamId')?.toUpperCase();
+const previousId = read('active_team');
+let team = validTeam(requestedId) ? requestedId : validTeam(previousId) ? previousId : newId();
+let state = readTeam(team);
+let diagramVisible = false;
+let lastCheckpoint = 0;
+
+function readTeam(id) {
+  try {
+    const saved = JSON.parse(read(`team_${id}`));
+    if (!saved || typeof saved !== 'object') return initial();
+    const mode = Object.prototype.hasOwnProperty.call(DURATIONS, saved.mode) ? saved.mode : null;
+    const flags = arr => Array.from({length:3}, (_, i) => arr?.[i] === true);
+    return { ...initial(), mode, timer: mode && Number.isFinite(saved.timer?.startedAt) ? saved.timer : null,
+      checks:flags(saved.checks), roles:flags(saved.roles), pass:['staff','activity'].includes(saved.pass) ? saved.pass : null,
+      layout:Array.isArray(saved.layout) && saved.layout.length === 6 ? saved.layout : null,
+      deck:Array.isArray(saved.deck) ? saved.deck.filter(n => Number.isInteger(n) && n >= 0 && n < 8) : [],
+      card:Number.isInteger(saved.card) && saved.card >= 0 && saved.card < 8 ? saved.card : null };
+  } catch { return initial(); }
+}
+function save() { state.timer = checkpoint(state.timer); write(`team_${team}`, JSON.stringify(state)); }
+function setActive() { write('active_team', team); save(); }
+function shuffle(values) {
+  const copy = [...values];
+  for (let i=copy.length-1; i>0; i--) { const j = Math.floor(Math.random()*(i+1)); [copy[i],copy[j]] = [copy[j],copy[i]]; }
+  return copy;
+}
+const shapes = ['circle','triangle','square','diamond','bar','arch'];
+const colors = ['#8f402e','#3f533d','#80581f','#6d5475','#305971','#8c5238'];
+const forms = [
+  [[65,58],[181,48],[290,61],[65,177],[181,190],[292,171]],
+  [[72,59],[185,52],[283,72],[72,166],[185,182],[279,163]],
+  [[75,70],[179,48],[286,64],[75,176],[179,197],[286,180]],
+  [[71,55],[177,72],[286,55],[71,164],[177,187],[286,164]]
+];
+const puzzles = [
+  ['יוזמה','ערכת חירום ליום עמוס','במועדון הטכנולוגיה אין מספיק עמדות מחשב לכולן. מהו הצעד הראשון שתציעו כדי שכולן יתנסו?'],
+  ['חלוקת תפקידים','לא אותה משימה שוב','בפרויקט דמיוני, אותה נערה תמיד כותבת קוד ואחרת תמיד רושמת. איך תציעו לחלק מחדש את התפקידים?'],
+  ['הקשבה','הצעה שנבלעה ברעש','שתי חברות התחילו לדבר יחד, והצעה אחת לא נשמעה. איזה משפט קצר יחזיר לה מקום בשיחה?'],
+  ['ניסוי','שתי דרכים, מעט זמן','חצי מהצוות רוצה לבנות אבטיפוס מנייר וחצי רוצה להתחיל על המחשב. איך אפשר לבדוק את שתי הדרכים במהירות?'],
+  ['מנהיגות','ההדגמה לא עובדת','בדיוק לפני הדגמה לצוות אחר, משהו מפסיק לעבוד. מה תציעו לעשות כדי שהקבוצה תוכל להמשיך יחד?'],
+  ['הזמנה','חברה חדשה במעגל','חברה חדשה מגיעה באמצע משימה ואינה מכירה את הכללים. איך תכניסו אותה למשחק בלי להתחיל הכול מהתחלה?'],
+  ['בקשת עזרה','נתקענו על באג','הקוד לא עובד, ואף אחת לא בטוחה למה. איזו שאלה תנסחו כדי שאפשר יהיה לעזור לכן בלי לפתור במקומכן?'],
+  ['שיתוף','אין דרך אחת להציג','הצוות רוצה לשתף רעיון, אבל לא כולן רוצות לדבר מול קהל. איזו חלוקת תפקידים תאפשר לכולן לתרום?']
+];
+
+function makeLayout() {
+  const points = forms[Math.floor(Math.random()*forms.length)];
+  const palette = shuffle(colors);
+  const prior = state.layout?.map(row => row[0]).join();
+  let order;
+  do { order = shuffle(shapes); } while (prior === order.join());
+  return order.map((shape,i) => [shape, ...points[i], palette[i], Math.random() < .5 ? -18 : 18]);
+}
+function svgNode(tag, attrs) {
+  const node = document.createElementNS('http://www.w3.org/2000/svg',tag);
+  for (const [k,v] of Object.entries(attrs)) node.setAttribute(k,v);
+  return node;
+}
+function drawDiagram() {
+  diagram.replaceChildren(svgNode('rect',{x:9,y:9,width:342,height:227,rx:14,fill:'#fbf4da',stroke:'#b3a479','stroke-width':2}));
+  diagram.append(svgNode('path',{d:'M123 22v199m114-199v199M22 121h316',stroke:'#cbbb93','stroke-dasharray':'3 6',fill:'none'}));
+  const shapesByTag = {
+    circle:['circle',{cx:0,cy:0,r:23}], triangle:['path',{d:'m0-29 28 51h-56Z'}], square:['rect',{x:-23,y:-23,width:46,height:46,rx:2}],
+    diamond:['path',{d:'m0-32 26 32-26 32-26-32Z'}], bar:['rect',{x:-34,y:-12,width:68,height:24,rx:3}], arch:['path',{d:'M-26 24V2a26 26 0 0 1 52 0v22Z'}]
+  };
+  for (const item of state.layout ?? []) {
+    if (!Array.isArray(item)) continue;
+    const [shape,x,y,color,angle] = item;
+    if (!shapes.includes(shape) || !colors.includes(color) || ![x,y,angle].every(Number.isFinite)) continue;
+    const [tag,attr] = shapesByTag[shape];
+    diagram.append(svgNode(tag,{...attr,transform:`translate(${x} ${y}) rotate(${shape === 'bar' ? angle : 0})`,fill:color,'fill-opacity':'.16',stroke:color,'stroke-width':'4','stroke-linejoin':'round'}));
+  }
+}
+function updateDiagram() {
+  diagram.toggleAttribute('hidden', !diagramVisible);
+  $('diagram-note').hidden = diagramVisible;
+  $('diagram-toggle').textContent = diagramVisible ? 'הסתר מסך' : 'הצגת תרשים';
+  $('diagram-toggle').setAttribute('aria-expanded', String(diagramVisible));
+  if (diagramVisible) drawDiagram(); else diagram.replaceChildren();
+}
+function updateCard() {
+  const p = puzzles[state.card];
+  $('dilemma-tag').textContent = p?.[0] ?? 'חפיסת החלטות';
+  $('dilemma-title').textContent = p?.[1] ?? 'שלפו כרטיס ראשון';
+  $('dilemma-prompt').textContent = p?.[2] ?? 'אפשר להשתמש באותה דילמה לסבב שלם או לשלוף שוב.';
+  $('draw').textContent = p ? 'שליפת כרטיס נוסף' : 'שליפת כרטיס';
+}
+function text(id, value) { if ($(id).textContent !== value) $(id).textContent = value; }
+function updateClock() {
+  const duration = DURATIONS[state.mode] || 0;
+  const time = elapsed(state.timer);
+  text('clock', clockText(duration - time));
+  const activityStarted = Boolean(state.timer);
+  $('start').hidden = !state.mode || activityStarted || Boolean(state.pass);
+  text('clock-status', !activityStarted ? 'כשתהיו מוכנות, התחילו את הפעילות.' : time < duration ? (state.mode === 'architect' && (duration - time) <= 60_000 ? 'דקה אחרונה. פתחו והשוו לתרשים.' : 'הפעילות בעיצומה. הטלפון יכול לנוח.') : 'הזמן נגמר. סגרו את הפעילות יחד.');
+  $('checklist').disabled = !activityStarted || Boolean(state.pass);
+  $('unlock').hidden = Boolean(state.pass);
+  $('unlock').disabled = Boolean(state.pass) || !readyForPass(time, state.checks, GATE_MS);
+  text('finish-note', state.pass ? 'קוד המעבר מוכן.' : !activityStarted ? 'בחרו פעילות והפעילו את הטיימר כדי להתחיל.' : time < GATE_MS ? 'הקוד נפתח אחרי דקה לפחות, ורק כששלושת האישורים מסומנים.' : state.checks.every(Boolean) ? 'שלושת האישורים מסומנים. אפשר לפתוח את הקוד.' : 'עברה דקה. סמנו את כל שלושת האישורים כשהפעילות הושלמה.');
+  if (activityStarted && performance.now() - lastCheckpoint >= 5000) { lastCheckpoint = performance.now(); save(); }
+}
+function render() {
+  $('team-label').textContent = `צוות ${team}`;
+  buttons.forEach(btn => {
+    const selected = btn.dataset.mode === state.mode;
+    btn.setAttribute('aria-pressed', String(selected));
+    btn.disabled = Boolean(state.timer || state.pass) && !selected;
+  });
+  roles.forEach((role,i) => { role.open = state.roles[i]; });
+  checks.forEach((check,i) => { check.checked = state.checks[i]; });
+  $('activity').hidden = !state.mode;
+  ['architect','circle'].forEach(id => { $(id).hidden = state.mode !== id; });
+  updateDiagram(); updateCard(); updateClock(); renderPass();
+}
+function renderPass(focus = false) {
+  showPass({result:$('result'),code:$('pass-code'),message:$('result-message'),method:state.pass,focus});
+}
+function pass(method) {
+  if (state.pass) return renderPass(true);
+  state.pass = method; save(); render(); renderPass(true);
+}
+buttons.forEach(btn => btn.addEventListener('click', () => {
+  if (state.mode === btn.dataset.mode || state.timer || state.pass) return;
+  state.mode = btn.dataset.mode; diagramVisible = false; save(); render();
+}));
+roles.forEach((role,i) => role.addEventListener('toggle', () => {
+  if (state.roles[i] !== role.open) { state.roles[i] = role.open; save(); }
+}));
+checks.forEach((check,i) => check.addEventListener('change', () => { state.checks[i]=check.checked; save(); updateClock(); }));
+$('start').addEventListener('click', () => { if (!state.mode || state.timer || state.pass) return; state.timer = startTimer(); save(); render(); });
+$('diagram-toggle').addEventListener('click', () => {
+  if (!state.layout) { state.layout = makeLayout(); save(); }
+  diagramVisible = !diagramVisible; updateDiagram();
+});
+$('diagram-new').addEventListener('click', () => { state.layout = makeLayout(); save(); updateDiagram(); });
+$('draw').addEventListener('click', () => {
+  if (!state.deck.length) {
+    state.deck = shuffle(puzzles.map((_,i)=>i));
+    if (state.deck[state.deck.length-1] === state.card) state.deck.unshift(state.deck.pop());
+  }
+  state.card = state.deck.pop(); save(); updateCard();
+});
+$('unlock').addEventListener('click', () => { if (readyForPass(elapsed(state.timer), state.checks, GATE_MS)) pass('activity'); });
+bindGatekeeper({logo:$('staff-logo'),dialog:$('staff-dialog'),form:$('staff-form'),input:$('staff-pin'),error:$('staff-error'),close:$('staff-close'),onStaffPass:()=>pass('staff')});
+function switchTeam(id) {
+  save(); team = id; state = readTeam(team); diagramVisible = false;
+  const url = new URL(location.href); url.searchParams.set('teamId', team); history.replaceState(null, '', url);
+  setActive(); $('team-dialog').close(); render(); $('page-title').scrollIntoView({block:'start'});
+}
+$('change-team').addEventListener('click', () => { $('team-input').value = ''; $('team-input').setCustomValidity(''); $('team-dialog').showModal(); });
+$('close-team').addEventListener('click', () => $('team-dialog').close());
+$('new-team').addEventListener('click', () => switchTeam(newId()));
+$('team-input').addEventListener('input', e => e.target.setCustomValidity(''));
+$('team-form').addEventListener('submit', e => {
+  e.preventDefault();
+  const input = $('team-input'); const id = input.value.trim().toUpperCase();
+  if (validTeam(id) && read(`team_${id}`)) switchTeam(id);
+  else { input.setCustomValidity('לא נמצא צוות עם המזהה הזה במכשיר.'); input.reportValidity(); }
+});
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden && diagramVisible) { diagramVisible = false; updateDiagram(); }
+  save(); updateClock();
+});
+window.addEventListener('pagehide', save);
+setActive(); render(); setInterval(updateClock, 250);
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js').catch(() => {});
