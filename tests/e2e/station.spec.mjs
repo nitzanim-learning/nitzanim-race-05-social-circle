@@ -331,7 +331,8 @@ test('inactivity hints change when the team chooses an activity', async ({page})
   await page.emulateMedia({reducedMotion:'reduce'});
   await page.clock.install();
   await open(page);
-  const hint = page.locator('#station-hint');
+  const hint = page.locator('#choice #station-hint');
+  await expect(hint).toBeAttached();
   await expect(hint).toBeHidden();
   await page.clock.fastForward(181000);
   await hint.locator('button').click();
@@ -339,8 +340,10 @@ test('inactivity hints change when the team chooses an activity', async ({page})
   await hint.locator('button').click();
   await expect(hint.locator('[role=status]')).toContainText('תפקידים');
   await page.locator('[data-mode=circle]').click();
-  await expect(hint).toBeHidden();
+  const playHint = page.locator('#play #station-hint');
+  await expect(playHint).toBeAttached();
+  await expect(playHint).toBeHidden();
   await page.clock.fastForward(181000);
-  await hint.locator('button').click();
-  await expect(page.locator('#play #station-hint [role=status]')).toContainText('תור');
+  await playHint.locator('button').click();
+  await expect(playHint.locator('[role=status]')).toContainText('תור');
 });
