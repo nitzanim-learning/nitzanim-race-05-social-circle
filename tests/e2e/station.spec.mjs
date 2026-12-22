@@ -54,6 +54,7 @@ test('RTL map, storage isolation, accessible controls and opt-in audio', async (
   await expect(page.locator('html')).toHaveAttribute('dir','rtl');
   await expect(page.locator('#race-total')).toHaveText('1 מתוך 6 הושלמו');
   if (await page.locator('#global-count').count()) await expect(page.locator('#global-count')).toHaveText('קבוצה אחת כבר סיימה את המרוץ');
+  if (await page.locator("#station-more").count()) await page.locator("#station-more summary").click();
   await page.locator('[data-station-step="01"]').click();
   await expect(page.locator('#race-detail')).toContainText('הושלמה');
   await expect(page.locator('[data-station-step="05"]')).toHaveAttribute('aria-current','step');
@@ -64,6 +65,10 @@ test('RTL map, storage isolation, accessible controls and opt-in audio', async (
   await page.locator('#sound').click();
   await expect(page.locator('#sound')).toHaveAttribute('aria-pressed','false');
   await scan(page);
+  if (await page.locator('#open-wrapup').count()) {
+    await page.locator('[data-mode="circle"]').click();
+    await page.locator('#open-wrapup').click();
+  }
   await page.locator('#open-discussion').click();
   await expect(page.locator('#discussion-dialog')).toBeVisible();
   await expect(page.locator('#discussion-dialog')).toContainText('איזו פעולת הקשבה');
@@ -117,6 +122,11 @@ test('eight unique peer cards, distinct insights, timer, rotation and normal fin
   test.setTimeout(40_000);
   await page.clock.install();
   await open(page);
+  const staged = await page.locator('#open-wrapup').count();
+  if (staged) {
+    await page.locator('[data-mode="circle"]').click();
+    await page.locator('#open-wrapup').click();
+  }
   const dealt = new Set();
   for (let index = 0; index < 8; index++) {
     await page.locator('#peer-draw').click();
@@ -125,6 +135,7 @@ test('eight unique peer cards, distinct insights, timer, rotation and normal fin
     if (index === 2) {
       const active = await page.locator('#peer-prompt').textContent();
       await page.reload();
+      if (staged) await page.locator('#open-wrapup').click();
       await expect(page.locator('#peer-prompt')).toHaveText(active);
     }
   }
@@ -137,7 +148,8 @@ test('eight unique peer cards, distinct insights, timer, rotation and normal fin
   await page.locator('#insight-2').fill('מצאנו תחביב משותף!');
   await expect(page.locator('#insight-error-2')).toBeVisible();
   await page.locator('#insight-3').fill('יש לנו סבלנות');
-  await page.locator('[data-mode="circle"]').click();
+  if (staged) await page.locator('#back-to-round').click();
+  else await page.locator('[data-mode="circle"]').click();
   await page.locator('#draw').click();
   const dilemma = await page.locator('#dilemma-title').textContent();
   await page.locator('#start').click();
@@ -149,6 +161,7 @@ test('eight unique peer cards, distinct insights, timer, rotation and normal fin
   await expect(page.locator('#round-label')).toContainText('סבב שני');
   await expect(page.locator('#dilemma-title')).toHaveText(dilemma);
   await expect(page.locator('#twist')).toBeVisible();
+  if (staged) await page.locator('#open-wrapup').click();
   for (const box of await page.locator('[data-check]').all()) await box.check();
   await expect(page.locator('#unlock')).toBeDisabled();
   await page.locator('#insight-2').fill('למדנו להקשיב לפני שמגיבות');
@@ -156,6 +169,7 @@ test('eight unique peer cards, distinct insights, timer, rotation and normal fin
   await page.reload();
   await expect(page.locator('#clock')).toHaveText(/0[12]:\d\d/);
   await expect(page.locator('#twist')).toBeVisible();
+  if (staged) await page.locator('#open-wrapup').click();
   await expect(page.locator('#insight-2')).toHaveValue('למדנו להקשיב לפני שמגיבות');
   await page.locator('#unlock').click();
   await expect(page.locator('#pass-code')).toHaveText('NIZ-5S2');
@@ -169,10 +183,16 @@ test('V5 offline mystery storyteller, mobile swipe, no persistent answers', asyn
   await page.waitForFunction(() => document.querySelector('#connection-status')?.textContent.includes('ומוכנה'));
   await context.setOffline(true);
   await page.reload();
-  for (let i = 0; i < 8 && !await page.locator('#mystery-open').isVisible(); i++) {
+  const staged = await page.locator('#open-wrapup').count();
+  if (staged) {
+    await page.locator('[data-mode="circle"]').click();
+    await page.locator('#open-wrapup').click();
+  }
+  for (let i = 0; i < 8 && !await page.locator(staged ? '#mystery-more' : '#mystery-open').isVisible(); i++) {
     await page.locator('#peer-draw').click();
     await expect(page.locator('#peer-draw')).not.toHaveAttribute('aria-disabled','true');
   }
+  if (staged) await page.locator('#mystery-more summary').click();
   await page.locator('#mystery-open').click();
   await expect(page.locator('#mystery-dialog')).toBeVisible();
   await scan(page);
@@ -219,11 +239,13 @@ test('V5 demo isolated, reduced motion and audio, bonus, hidden letter, trivia',
   await expect(page.locator('#demo-banner')).toBeVisible();
   await page.locator('#demo-play').click();
   await expect(page.locator('#circle')).toBeVisible();
+  if (await page.locator('#open-wrapup').count()) await page.locator('#open-wrapup').click();
   await page.locator('#peer-draw').click();
   await expect(page.locator('#peer-draw')).not.toHaveAttribute('aria-disabled','true');
   await page.locator('#demo-result').click();
   await expect(page.locator('#result')).toBeVisible();
   await expect(page.locator('.hidden-letter')).toHaveText('י');
+  if (await page.locator('#finish-more').count()) await page.locator('#finish-more summary').click();
   await page.locator('#bonus-open').click();
   await expect(page.locator('#bonus-dialog')).toBeVisible();
   await scan(page);
@@ -268,4 +290,35 @@ test('V5 real release sends nickname once and trivia continues only to the origi
   await page.locator('#trivia-skip').click();
   await expect(page).toHaveURL(target);
   await expect(page.locator('body')).toContainText('Original destination reached');
+});
+
+test('UX keeps two options above the fold and shows only the selected round', async ({page}) => {
+  await page.emulateMedia({reducedMotion:'reduce'});
+  await open(page);
+  test.skip(!await page.locator('#choice').count(), 'Simplified entry not activated yet');
+  const architect = page.locator('[data-mode="architect"]');
+  const circle = page.locator('[data-mode="circle"]');
+  for (const button of [architect, circle]) {
+    const {y,height,width} = await button.boundingBox();
+    expect(y + height).toBeLessThanOrEqual(page.viewportSize().height);
+    expect(Math.min(height,width)).toBeGreaterThanOrEqual(44);
+  }
+  await expect(architect).toContainText('צריך דף ועט');
+  await expect(circle).toContainText('צריך רק טלפון');
+  await expect(page.locator('#roles')).toBeHidden();
+  await expect(page.locator('#offline-help')).toBeVisible();
+  await circle.click();
+  await expect(page.locator('#roles-heading')).toBeFocused();
+  await expect(page.locator('#selected-route')).toContainText('נבחר');
+  await expect(page.locator('#circle')).toBeVisible();
+  await expect(page.locator('#architect')).toBeHidden();
+  await expect(page.locator('#wrapup')).toBeHidden();
+  await expect(page.locator('#rotate-note')).toContainText('הפעילו את הטיימר');
+  await scan(page);
+  await page.locator('#switch-activity').click();
+  await architect.click();
+  await expect(page.locator('#architect .safety-note')).toContainText('לא מכסות עיניים');
+  await expect(page.locator('#circle')).toBeHidden();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(page.viewportSize().width);
+  await scan(page);
 });
