@@ -1,4 +1,4 @@
-const CACHE = 'nitzanim_v1_station05_shell_v2';
+const CACHE = 'nitzanim_v1_station05_shell_v3';
 const SHELL = ['./', './index.html', './style.css', './js/app.js', './js/gatekeeper.js', './js/timer.js'];
 const CONTENT = './data/social-circle.json';
 self.addEventListener('install', event => {
