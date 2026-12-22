@@ -9,18 +9,23 @@
 <title>מעגל האמון והקול · מרוץ יום הנערה · ניצנים</title>
 <link rel="stylesheet" href="css/tokens.css?v=5">
 <link rel="stylesheet" href="style.css?v=5">
-<script type="module" src="js/app-v4.js?v=5"></script>
+<link rel="stylesheet" href="css/v5.css">
+<script type="module" src="js/app-v5.js"></script>
 </head>
 <body>
+<div class="ambient" aria-hidden="true"></div>
+<button class="station-splash" id="station-splash" type="button" aria-label="דילוג על מסך הכניסה" hidden><span class="splash-card"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 26V14m0 2c-6 0-9-4-9-8 5 0 9 3 9 8Zm0 1c0-6 4-9 9-9 0 5-3 9-9 9Z"/></svg><span>05 · מעגל האמון והקול</span><small>נגיעה לדילוג</small></span></button>
 <header class="mast wrap">
   <button class="brand" id="staff-logo" type="button" aria-label="ניצנים, גישת מדריכה בלחיצה ארוכה"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 26V14m0 2c-6 0-9-4-9-8 5 0 9 3 9 8Zm0 1c0-6 4-9 9-9 0 5-3 9-9 9Z"/></svg><span>ניצנים</span></button>
-  <div class="mast-controls"><span class="mast-label">מרוץ יום הנערה</span><button id="sound" type="button" class="text-button" aria-pressed="false" hidden>צלילי התחנה <span data-sound-state>כבויים</span></button></div>
+  <div class="mast-controls"><span class="mast-label">מרוץ יום הנערה</span><div class="race-clock" id="race-clock" hidden><span>זמן במרוץ</span> <b dir="ltr" id="race-elapsed" role="timer" aria-label="זמן שחלף במרוץ"></b></div><button id="sound" type="button" class="text-button" aria-pressed="false" hidden>צלילי התחנה <span data-sound-state>כבויים</span></button></div>
 </header>
 <main class="wrap" id="main">
+  <div class="demo-banner" id="demo-banner" hidden><strong>מצב הדגמה</strong><div class="actions"><button type="button" class="button outline" id="demo-welcome">פתיחה</button><button type="button" class="button outline" id="demo-play">פעילות</button><button type="button" class="button outline" id="demo-result">סיום</button><button type="button" class="button" id="demo-exit">יציאה מההדגמה</button></div></div>
   <section class="hero" aria-labelledby="page-title">
     <div class="hero-copy"><div class="eyebrow">מחברת שדה <b>05</b></div>
       <h1 id="page-title">מעגל האמון <span>והקול</span></h1>
       <p>קולות של כולן. בחרו פעילות, תנו מקום אחת לשנייה וגלו משהו חדש על הצוות שלכן.</p>
+      <div class="nitzi-greeting"><img src="assets/nitzi.svg" alt="" width="46" height="46"><p id="team-greeting">ניצי פה איתכן. מוכנות לגלות משהו חדש?</p></div>
     </div>
     <div class="hero-art" aria-hidden="true"><svg viewBox="0 0 280 210" fill="none">
       <ellipse cx="147" cy="106" rx="98" ry="83" stroke="#b4a17c" stroke-dasharray="3 7" stroke-width="1.5"/>
@@ -50,6 +55,7 @@
       </div>
       <p id="race-detail" class="race-detail" role="status">תחנה 05 · מעגל האמון והקול · אתן כאן</p>
       <p id="race-empty" class="map-note" hidden>עדיין לא נשמרו תחנות שהושלמו במכשיר הזה.</p>
+      <p id="global-count" class="map-note" hidden></p>
       <p id="race-error" class="map-note" hidden>אין גישה להתקדמות השמורה. אפשר להמשיך לשחק בתחנה.</p>
     </div>
   </section>
@@ -102,15 +108,17 @@
   <section class="sheet discovery-sheet" id="peer-discovery" aria-labelledby="peer-heading">
     <div class="section-title"><span class="folio" aria-hidden="true">03</span><div><h2 id="peer-heading">גילוי עמיתות</h2><p>שלפו קלף, הקריאו אותו ושוחחו. אפשר לדלג על כל שאלה. שואלות לפני שכותבות משהו שמישהי שיתפה.</p></div></div>
     <div class="peer-layout">
-      <div class="peer-card">
-        <svg class="peer-robot" viewBox="0 0 72 72" aria-hidden="true" fill="none">
-          <path d="M36 20v-8m-22 25H8m56 0h-6M26 57v5m20-5v5" stroke="currentColor" stroke-width="3.5" stroke-linecap="round"/>
-          <circle cx="36" cy="9" r="4" fill="#f97316"/><rect x="14" y="21" width="44" height="33" rx="11" stroke="currentColor" stroke-width="3.5"/>
-          <circle cx="29" cy="35" r="3" fill="currentColor"/><circle cx="43" cy="35" r="3" fill="currentColor"/>
-          <path d="M30 43q6 6 12 0" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/>
-        </svg>
-        <div class="peer-card-copy"><p class="small-label">חפיסת גילוי עמיתות</p><p id="peer-prompt" aria-live="polite" aria-atomic="true">איזו הפתעה מסתתרת בקלף הראשון?</p></div>
-        <button type="button" id="peer-draw" class="button">שליפת קלף גילוי</button>
+      <div class="peer-station">
+        <div class="wheel-control">
+          <div class="wheel-wrap" aria-hidden="true"><div class="wheel-pointer"></div><div class="discovery-wheel" id="discovery-wheel"></div><span class="wheel-hub">✦</span></div>
+          <button type="button" id="peer-draw" class="button" aria-controls="peer-card">סובבו לקלף גילוי</button>
+          <p id="wheel-status" class="small-label" role="status">8 קלפים בחפיסה</p>
+        </div>
+        <div class="peer-card" id="peer-card">
+          <div class="discovery-tile" id="peer-tile"><div class="peer-card-copy"><p class="small-label" id="peer-label">חפיסת גילוי עמיתות</p><p id="peer-prompt" aria-live="polite" aria-atomic="true">איזו הפתעה מסתתרת בקלף הראשון?</p></div></div>
+          <p class="swipe-note" id="swipe-note" hidden>אפשר גם להחליק על הקלף לקלף הבא.</p>
+          <button type="button" class="text-button" id="mystery-open" aria-haspopup="dialog" hidden>נסו את מספרת המסתורין</button>
+        </div>
       </div>
       <section class="synergy" aria-labelledby="synergy-heading">
         <div class="synergy-heading"><h3 id="synergy-heading">ליבת הסינרגיה</h3><span id="synergy-count" class="synergy-count">0 מתוך 3</span></div>
@@ -132,17 +140,38 @@
       <label><input type="checkbox" data-check="1"> נתנו לכל אחת הזדמנות להשתתף או לעבור.</label>
       <label><input type="checkbox" data-check="2"> השווינו לתרשים או שיפרנו החלטה, וענינו יחד על שאלת הסיום.</label>
     </fieldset>
+    <p id="progress-note" class="small-label" hidden>כשיש רשת, כינוי הקבוצה ומספר התחנה נשלחים ללוח מצב המרוץ. הכינוי וההתקדמות ניתנים לקריאה גם מחוץ ללוח, אז בחרו כינוי בלי שמות אמיתיים. התובנות והתשובות לא נשלחות.</p>
     <p id="finish-note" role="status">בחרו פעילות והפעילו את הטיימר כדי להתחיל.</p>
     <button id="unlock" class="button" type="button" disabled>פתיחת קוד מעבר</button>
-    <div class="success" id="result" hidden aria-live="polite"><p id="result-message">סיימתן את הפעילות.</p><strong dir="ltr" id="pass-code" tabindex="-1"></strong><a id="next" class="button" href="../nitzanim-race-06-python-lab/">עברו לתחנה הבאה <span aria-hidden="true">←</span></a></div>
+    <div class="success" id="result" hidden aria-live="polite"><p id="result-message">סיימתן את הפעילות.</p><strong dir="ltr" id="pass-code" tabindex="-1"></strong><div class="victory-note"><img src="assets/nitzi.svg" alt="" width="48" height="48"><p>ניצי מוחאת לכן כפיים! יש אות נסתרת שאפשר לאסוף כאן.</p><span class="hidden-letter" aria-label="האות הנסתרת: יוד">י</span></div>
+    <div class="actions"><a id="next" class="button" href="../nitzanim-race-06-python-lab/">עברו לתחנה הבאה <span aria-hidden="true">←</span></a><button type="button" id="bonus-open" class="button outline" aria-haspopup="dialog">אתגר בונוס</button></div></div>
   </section>
   <noscript><p class="field-note">התחנה צריכה JavaScript כדי להפעיל את הטיימר והכרטיסים. בקשו מהמדריכה להפעיל את המסלול המודפס.</p></noscript>
   <details class="field-note" id="offline-help"><summary>אין קליטה? כך ממשיכות</summary><p>פתחו את התחנה פעם אחת עם רשת, וודאו שהדף מוכן לעבודה בלי קליטה. במקרה של כשל בטעינת החפיסה משתמשים בכרטיס הגיבוי. אם אי אפשר לפתוח את הדף או את התחנה הבאה, פנו למדריכה והשתמשו בכרטיס המודפס.</p><p id="connection-status" role="status"></p><p id="storage-status" role="status" hidden>הדפדפן לא מאפשר לשמור על המכשיר. אל תרעננו באמצע הפעילות; אם הדף נסגר, בקשו עזרה מהמדריכה.</p></details>
 </main>
+<section class="print-backup" aria-labelledby="print-title">
+  <h1 id="print-title">05 · מעגל האמון והקול</h1><p><strong>גיבוי נייר · מרוץ יום הנערה של ניצנים</strong></p>
+  <p>בחרו מובילת סבב, מתעדת ושומרת זמן. תנו לכולן אפשרות לדבר או לעבור. בסבב השני העבירו כל תפקיד לחברה אחרת.</p>
+  <h2>בחרו מסלול אחד</h2><ol><li><strong>אדריכליות בעיניים עצומות · 4 דקות:</strong> האדריכלית מציירת 6 צורות על דף בלי להראות אותו. היא מתארת אותן, והשאר מציירות לפי ההנחיות בלי להציץ. אחרי החלפת התפקידים חוזרות על ההנחיה במילים שלכן ומשוות לציור.</li><li><strong>מעגל ההחלטות · 3 דקות:</strong> לארבע נערות יש שני מחשבים. איך תחלקו את הזמן כדי שכולן יכתבו קוד? החליפו תפקידים והוסיפו טוויסט: אחת הנערות צריכה לעזוב בעוד עשר דקות. עדכנו את ההחלטה.</li></ol>
+  <h2>גילוי עמיתות</h2><p>בחרו שאלה: מה עזר לכן לפתור חידה? איזה תחביב משותף גיליתן? מה עזר לכן ללמוד משהו קשה? איזה כישרון שימושי הפתיע אתכן? אפשר לענות בעילום שם ולנחש בעל פה, רק אם כולן מסכימות.</p>
+  <h2>שלוש תובנות שונות (בלי שמות)</h2><ol class="print-lines"><li></li><li></li><li></li></ol>
+  <h2>סוגרות מעגל</h2><p>איזו פעולת הקשבה שינתה את מה שבניתן או החלטתן, ואיך תשתמשו בה בפעם הבאה שתעבדו יחד על קוד?</p><p>☐ החלפנו תפקידים. &nbsp; ☐ נתנו מקום לכולן. &nbsp; ☐ שיפרנו או השווינו וענינו על שאלת השיח.</p><p><strong>עברו הלאה רק באישור המדריכה.</strong></p>
+</section>
 <footer class="wrap site-footer"><span>ניצנים · יום הנערה</span><span id="team-label"></span><button id="change-team" type="button" class="text-button">צוות אחר</button></footer>
 <dialog id="staff-dialog" aria-labelledby="staff-title"><form id="staff-form"><h2 id="staff-title">גישה למדריכה</h2><p>הקלידי את קוד המדריכות לתחנה.</p><label for="staff-pin">קוד מדריכה</label><input id="staff-pin" type="password" inputmode="numeric" autocomplete="off" dir="ltr" required><p id="staff-error" role="alert"></p><div class="actions"><button class="button" type="submit">אישור</button><button class="button outline" id="staff-close" type="button">סגירה</button></div></form></dialog>
 <dialog id="team-dialog" aria-labelledby="team-title"><form method="dialog" id="team-form"><h2 id="team-title">צוות אחר</h2><p>אפשר לחזור לצוות קודם עם מזהה הצוות שמופיע בתחתית המסך, או להתחיל צוות חדש באותו מכשיר.</p><label for="team-input">מזהה צוות קודם</label><input id="team-input" dir="ltr" maxlength="12" autocomplete="off" pattern="[A-Za-z0-9]{3,12}"><div class="actions"><button class="button" value="resume">פתיחת צוות קודם</button><button class="button outline" id="new-team" type="button">צוות חדש</button><button class="button outline" id="close-team" type="button">ביטול</button></div></form></dialog>
 <dialog id="discussion-dialog" aria-labelledby="discussion-title" aria-describedby="discussion-copy"><form method="dialog"><h2 id="discussion-title">שאלת שיח קבוצתית</h2><p id="discussion-copy"></p><div class="actions"><button type="submit" class="button" autofocus>חזרה לפעילות</button></div></form></dialog>
+<dialog id="staff-menu" aria-labelledby="staff-menu-title"><h2 id="staff-menu-title">תפריט המדריכה</h2><p>פתיחת התפריט לא משלימה את התחנה. בחרי אם לשחרר מעבר אמיתי או להדגים את השלבים מקומית.</p><form method="dialog" class="actions"><button class="button" type="button" id="staff-release">אישור מעבר לצוות</button><button class="button outline" type="button" id="staff-demo">מצב הדגמה</button><button class="button outline" type="submit" autofocus>סגירה</button></form></dialog>
+<dialog id="mystery-dialog" aria-labelledby="mystery-title">
+  <h2 id="mystery-title">מספרת המסתורין</h2><p>גלו כישרון שימושי שלא הייתן מנחשות שיש למישהי בצוות.</p>
+  <div id="mystery-private"><p>מובילת הסבב מוסרת את הטלפון בלי להסתכל. מי שקיבלה אותו כותבת תשובה קצרה רק אם נוח לה, בלי שמות או פרטים מזהים. התשובה לא נשמרת ולא נשלחת.</p><label for="mystery-answer">הכישרון שלי</label><input id="mystery-answer" maxlength="100" autocomplete="off"><button type="button" class="button" id="mystery-hide" disabled>הסתרת התשובה והחזרת הטלפון</button></div>
+  <div id="mystery-handoff" hidden><p>התשובה מוסתרת. העבירו את הטלפון בחזרה בלי לומר מי כתבה.</p><button type="button" class="button" id="mystery-read">הצגת התשובה לקבוצה</button></div>
+  <div id="mystery-guess" hidden><p id="mystery-clue" dir="auto"></p><p>של מי הכישרון? נחשו בקול. מי שכתבה יכולה לבחור אם להזדהות, או להשאיר את זה בגדר תעלומה.</p></div>
+  <form method="dialog" class="actions"><button type="submit" class="button outline" id="mystery-close">דילוג וחזרה לקלף</button></form>
+</dialog>
+<dialog id="bonus-dialog" aria-labelledby="bonus-title"><h2 id="bonus-title">קלף בונוס · משפט שעושה מקום</h2><p>כל אחת חושבת על משפט שעוזר להזמין מישהי שעוד לא דיברה, בלי להלחיץ אותה. בחרו משפט אחד שתרצו לנסות בתחנה הבאה.</p><form method="dialog" class="actions"><button type="submit" class="button" autofocus>חזרה לקוד</button></form></dialog>
+<dialog id="trivia-dialog" aria-labelledby="trivia-title"><p class="small-label">טריוויה במעבר · <span id="trivia-time" role="timer" aria-label="שניות שנותרו">10</span> שניות</p><h2 id="trivia-title">שאלה לדרך</h2><p id="trivia-question"></p><div id="trivia-options" class="trivia-options"></div><p id="trivia-feedback" role="status"></p><button type="button" class="button outline" id="trivia-skip" autofocus>דילוג והמשך לתחנה הבאה</button></dialog>
+<div class="station-tunnel" id="station-tunnel" aria-hidden="true" hidden></div>
 <div id="station-toast" class="station-toast" role="status" aria-live="polite"></div>
 <canvas id="station-spark" aria-hidden="true" hidden></canvas>
 </body>
