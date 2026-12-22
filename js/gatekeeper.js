@@ -1,5 +1,4 @@
 // Public facilitation code, not authentication. Do not reuse a real PIN.
-const STAFF_PIN = '2912';
 const NEXT_CODE = 'NIZ-5S2';
 const LONG_PRESS = 1500;
 export const KEY_PREFIX = 'nitzanim_v1_station05_';
@@ -8,10 +7,11 @@ export function readyForPass(elapsedMs, checks, minimumMs) {
 }
 export function bindGatekeeper({ logo, dialog, form, input, error, close, onStaffPass }) {
   let press = null;
+  let attempt = 0;
   const cancel = () => { if (press !== null) clearTimeout(press); press = null; };
   const begin = () => {
     if (press !== null || dialog.open) return;
-    press = setTimeout(() => { cancel(); input.value = ''; error.textContent = ''; dialog.showModal(); input.focus(); }, LONG_PRESS);
+    press = setTimeout(() => { cancel(); attempt++; input.value = ''; error.textContent = ''; dialog.showModal(); input.focus(); }, LONG_PRESS);
   };
   logo.addEventListener('pointerdown', e => { if (e.isPrimary && e.button === 0) begin(); });
   ['pointerup','pointercancel','pointerleave','blur'].forEach(type => logo.addEventListener(type, cancel));
@@ -21,9 +21,13 @@ export function bindGatekeeper({ logo, dialog, form, input, error, close, onStaf
   window.addEventListener('blur', cancel);
   document.addEventListener('visibilitychange', cancel);
   close.addEventListener('click', () => dialog.close());
-  form.addEventListener('submit', e => {
+  form.addEventListener('submit', async e => {
     e.preventDefault();
-    if (input.value.trim() !== STAFF_PIN) { error.textContent = 'הקוד לא מתאים. בדקי את כרטיס המדריכה.'; input.select(); return; }
+    const current = ++attempt;
+    const submitted = input.value;
+    const valid = await window.RaceAssist?.verifyLocalPin(submitted).catch(() => false);
+    if (!dialog.open || current !== attempt || input.value !== submitted) return;
+    if (!valid) { error.textContent = 'הקוד לא מתאים. בדקי את כרטיס המדריכה.'; input.select(); return; }
     input.value = ''; dialog.close(); onStaffPass();
   });
 }
