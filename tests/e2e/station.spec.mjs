@@ -4,7 +4,7 @@ import AxeBuilder from '@axe-core/playwright';
 const time = 'V4TEST';
 const path = `?teamId=${time}`;
 const completionKey = 'nitzanim_v1_station05_complete';
-const next = '../nitzanim-race-06-python-lab/';
+const next = 'https://nitzanim-learning.github.io/nitzanim-race-hub/';
 let failures;
 let posts;
 const progress = 'https://dqskpereaqhyyqgpgmkz.supabase.co/rest/v1/race_progress';
@@ -223,6 +223,7 @@ test('V5 demo isolated, reduced motion and audio, bonus, hidden letter, trivia',
   await page.emulateMedia({reducedMotion:'reduce'});
   await page.addInitScript(() => {
     localStorage.setItem('nitzanim_v1_team_name','קבוצת הברק');
+    localStorage.setItem('nitzanim_v1_hub_registered_team','קבוצת הברק');
     localStorage.setItem('nitzanim_v1_start_time', String(Date.now() - 240_000));
   });
   await open(page);
@@ -267,8 +268,8 @@ test('V5 demo isolated, reduced motion and audio, bonus, hidden letter, trivia',
   await expect(page.locator('main')).toBeHidden();
 });
 
-test('V5 real release sends nickname once and trivia continues only to the original destination', async ({page,context}) => {
-  await page.addInitScript(() => localStorage.setItem('nitzanim_v1_team_name','ענן קוד'));
+test('V5 real release sends nickname once and trivia returns to the race map', async ({page,context}) => {
+  await page.addInitScript(() => { localStorage.setItem('nitzanim_v1_team_name','ענן קוד'); localStorage.setItem('nitzanim_v1_hub_registered_team','ענן קוד'); localStorage.setItem('nitzanim_v1_start_time', '1700000000000'); });
   await page.emulateMedia({reducedMotion:'reduce'});
   await open(page);
   test.skip(!await page.locator('#staff-menu').count(), 'V5 assets staged only');
