@@ -1,4 +1,3 @@
-import { raceName } from './v5-extras.js';
 
 const box = document.getElementById('global-count');
 const FYI = document.getElementById('progress-note');
@@ -62,8 +61,10 @@ export function setupProgress(checkDemo) {
 }
 
 export async function reportProgress() {
-  if (!navigator.onLine || isDemo()) return;
-  const team_name = raceName() || 'קבוצה';
+  if (isDemo()) return;
+  window.dispatchEvent(new Event('race:station-complete'));
+  if (!navigator.onLine) return;
+  const team_name = window.RaceFreeEntry?.progressTeam() || 'קבוצה';
   try {
     const service = await config();
     if (!service || !navigator.onLine) return;
