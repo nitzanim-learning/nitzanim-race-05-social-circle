@@ -125,8 +125,8 @@ function renderPeer() {
   const {count, errors} = insightSummary();
   $('peer-discovery').toggleAttribute('data-core-ready', count === 3);
   text('synergy-count', count === 3 ? 'הושלם · 3 מתוך 3' : `${count} מתוך 3`);
-  const missing = count === 2 ? 'נשארה תובנה אחת.' : count === 1 ? 'נשארו שתי תובנות.' : 'הליבה תיפתח אחרי שלוש תובנות שונות.';
-  text('synergy-feedback', count === 3 ? 'הליבה פתוחה. המשיכו לשאלת השיח ולאישורי הסיום.' : missing);
+  const missing = count === 2 ? 'נשארה תובנה אחת.' : count === 1 ? 'נשארו שתי תובנות.' : 'כתבו שלוש תובנות שונות כדי להמשיך.';
+  text('synergy-feedback', count === 3 ? 'שלוש התובנות הושלמו. ענו על שאלת הסיום וסמנו את האישורים.' : missing);
   insightInputs.forEach((input, i) => {
     const toggle = insightToggles[i];
     const error = $(`insight-error-${i + 1}`);
@@ -273,7 +273,7 @@ function updateCard() {
   const card = currentCard();
   $('dilemma-tag').textContent = card?.tag ?? 'חפיסת החלטות';
   $('dilemma-title').textContent = card?.title ?? 'שלפו כרטיס ראשון';
-  $('dilemma-prompt').textContent = card?.prompt ?? 'שתי הקפות, דילמה אחת.';
+  $('dilemma-prompt').textContent = card?.prompt ?? 'כאן יופיע הכרטיס שתקריאו.';
   $('draw').textContent = card ? 'שליפת כרטיס נוסף' : 'שליפת כרטיס';
   $('draw').disabled = deckStatus === 'loading' || (hasRounds && Boolean(state.timer || state.pass)) || (deckStatus === 'fallback' && Boolean(card));
   $('draw-lock').hidden = !$('draw').disabled;
@@ -323,7 +323,7 @@ function updateClock() {
   $('data-fallback').hidden = state.mode !== 'circle' || deckStatus !== 'fallback';
   $('start').hidden = !state.mode || activityStarted || Boolean(state.pass);
   $('start').disabled = state.mode === 'circle' && deckStatus === 'loading';
-  text('clock-status', !activityStarted ? ($('start').disabled ? 'טוענות את כרטיסי ההחלטות…' : 'כשתהיו מוכנות, התחילו את הפעילות.') : time < duration ? (state.mode === 'architect' && state.round === 2 && (duration - time) <= 60_000 ? 'דקה אחרונה. פתחו והשוו לתרשים.' : hasRounds && state.round === 1 && time >= duration / 2 ? 'עברה מחצית הזמן. העבירו תפקידים והתחילו סבב שני.' : 'הפעילות בעיצומה. הטלפון יכול לנוח.') : 'הזמן נגמר. סגרו את הפעילות יחד.');
+  text('clock-status', !activityStarted ? ($('start').disabled ? 'טוענות את כרטיסי ההחלטות…' : 'כשכולן מוכנות, הפעילו את השעון פעם אחת לשני הסבבים.') : time < duration ? (state.mode === 'architect' && state.round === 2 && (duration - time) <= 60_000 ? 'דקה אחרונה. פתחו והשוו לתרשים.' : hasRounds && state.round === 1 && time >= duration / 2 ? 'עברה מחצית הזמן. העבירו תפקידים והתחילו סבב שני.' : 'הפעילות בעיצומה. הטלפון יכול לנוח.') : 'הזמן נגמר. סגרו את הפעילות יחד.');
   updateRound(time, duration);
   $('checklist').disabled = !activityStarted || Boolean(state.pass);
   $('unlock').hidden = Boolean(state.pass);
