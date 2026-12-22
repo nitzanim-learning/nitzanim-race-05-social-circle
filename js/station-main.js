@@ -93,7 +93,8 @@ function revealPeer() {
   renderPeer();
   $('peer-card').removeAttribute('aria-busy');
   $('peer-draw').removeAttribute('aria-disabled');
-  if (!noMotion()) $('peer-tile').animate([{transform:'perspective(560px) rotateY(-72deg) scale(.9)',opacity:.2}, {transform:'perspective(560px) rotateY(0deg) scale(1)',opacity:1}],{duration:300,easing:'ease-out'});
+  // Keep the text at full contrast throughout the card's turn.
+  if (!noMotion()) $('peer-tile').animate([{transform:'perspective(560px) rotateY(-72deg) scale(.9)'}, {transform:'perspective(560px) rotateY(0deg) scale(1)'}],{duration:300,easing:'ease-out'});
 }
 function dealPeerCard() {
   if ($('peer-draw').hasAttribute('aria-disabled')) return;
