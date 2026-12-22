@@ -53,7 +53,9 @@ function shuffle(values) {
   return copy;
 }
 const shapes = ['circle','triangle','square','diamond','bar','arch'];
+const shapeNames = {circle:'עיגול',triangle:'משולש',square:'ריבוע',diamond:'מעוין',bar:'מלבן צר',arch:'קשת'};
 const colors = ['#8f402e','#3f533d','#80581f','#6d5475','#305971','#8c5238'];
+const colorNames = ['אדמדם','ירוק כהה','חום זהוב','סגול','כחול','חום נחושת'];
 const forms = [
   [[65,58],[181,48],[290,61],[65,177],[181,190],[292,171]],
   [[72,59],[185,52],[283,72],[72,166],[185,182],[279,163]],
@@ -110,7 +112,9 @@ function svgNode(tag, attrs) {
   return node;
 }
 function drawDiagram() {
-  diagram.replaceChildren(svgNode('rect',{x:9,y:9,width:342,height:227,rx:14,fill:'#fbf4da',stroke:'#b3a479','stroke-width':2}));
+  const description = svgNode('desc',{id:'diagram-description'});
+  const positions = [];
+  diagram.replaceChildren(description, svgNode('rect',{x:9,y:9,width:342,height:227,rx:14,fill:'#fbf4da',stroke:'#b3a479','stroke-width':2}));
   diagram.append(svgNode('path',{d:'M123 22v199m114-199v199M22 121h316',stroke:'#cbbb93','stroke-dasharray':'3 6',fill:'none'}));
   const shapesByTag = {
     circle:['circle',{cx:0,cy:0,r:23}], triangle:['path',{d:'m0-29 28 51h-56Z'}], square:['rect',{x:-23,y:-23,width:46,height:46,rx:2}],
@@ -121,15 +125,26 @@ function drawDiagram() {
     const [shape,x,y,color,angle] = item;
     if (!shapes.includes(shape) || !colors.includes(color) || ![x,y,angle].every(Number.isFinite)) continue;
     const [tag,attr] = shapesByTag[shape];
+    const column = x < 123 ? 'משמאל' : x < 237 ? 'במרכז' : 'מימין';
+    const row = y < 121 ? 'בשורה העליונה' : 'בשורה התחתונה';
+    const tilt = shape === 'bar' ? `, הקצה הימני ${angle < 0 ? 'גבוה' : 'נמוך'} יותר` : '';
+    positions.push(`${row} ${column}: ${shapeNames[shape]} בצבע ${colorNames[colors.indexOf(color)]}${tilt}`);
     diagram.append(svgNode(tag,{...attr,transform:`translate(${x} ${y}) rotate(${shape === 'bar' ? angle : 0})`,fill:color,'fill-opacity':'.16',stroke:color,'stroke-width':'4','stroke-linejoin':'round'}));
   }
+  description.textContent = `גריד של שתי שורות ושלושה טורים. ${positions.join('. ')}.`;
 }
 function updateDiagram() {
   diagram.toggleAttribute('hidden', !diagramVisible);
   $('diagram-note').hidden = diagramVisible;
   $('diagram-toggle').textContent = diagramVisible ? 'הסתרת תרשים' : 'הצגת תרשים';
   $('diagram-toggle').setAttribute('aria-expanded', String(diagramVisible));
-  if (diagramVisible) drawDiagram(); else diagram.replaceChildren();
+  if (diagramVisible) {
+    diagram.setAttribute('aria-describedby', 'diagram-description');
+    drawDiagram();
+  } else {
+    diagram.removeAttribute('aria-describedby');
+    diagram.replaceChildren();
+  }
 }
 function currentCard() {
   if (state.card === null) return null;
@@ -234,7 +249,53 @@ $('draw').addEventListener('click', () => {
   dealCard(); save(); updateCard();
 });
 $('unlock').addEventListener('click', () => { if (readyForPass(elapsed(state.timer), state.checks, GATE_MS)) pass('activity'); });
-bindGatekeeper({logo:$('staff-logo'),dialog:$('staff-dialog'),form:$('staff-form'),input:$('staff-pin'),error:$('staff-error'),close:$('staff-close'),onStaffPass:()=>pass('staff')});
+let staffAction = 'pass';
+function setStaffAction(action) {
+  staffAction = action;
+  if (!$('staff-description')) return;
+  const reset = action === 'reset';
+  text('staff-title', reset ? 'איפוס פעילות' : 'גישה למדריכה');
+  text('staff-description', reset ? 'האיפוס מוחק את נתוני כל הצוותים ששמורים במכשיר בתחנה הזאת בלבד. הוא לא משנה תחנות אחרות ולא מוחק את העותק לשימוש בלי קליטה.' : 'הקלידי את קוד המדריכות לתחנה.');
+  text('staff-submit', reset ? 'אישור ומחיקה' : 'אישור');
+}
+function resetState() {
+  team = newId();
+  state = initial();
+  diagramVisible = false;
+  lastCheckpoint = 0;
+  const url = new URL(location.href);
+  url.searchParams.delete('teamId');
+  history.replaceState(null, '', url);
+  render();
+}
+function resetActivity() {
+  let removed = true;
+  try {
+    // All station apps share this origin: keep other stations and unrelated site keys.
+    const stationKeys = Object.keys(localStorage).filter(key => key.startsWith(KEY_PREFIX));
+    stationKeys.forEach(key => localStorage.removeItem(key));
+  } catch { removed = false; storageFailure(); }
+  resetState();
+  text('reset-status', removed ? 'הפעילות ונתוני הצוותים בתחנה אופסו. המכשיר מוכן לצוות הבא.' : 'הפעילות אופסה במסך, אבל הדפדפן לא נתן למחוק את הנתונים השמורים. אל תמשיכו במכשיר משותף בלי לבדוק עם המדריכה.');
+  $('reset-status').hidden = false;
+  $('reset-activity').focus();
+}
+function prepareStaffPass() { if (!$('staff-dialog').open) setStaffAction('pass'); }
+$('staff-logo').addEventListener('pointerdown', prepareStaffPass);
+$('staff-logo').addEventListener('keydown', prepareStaffPass);
+$('reset-activity')?.addEventListener('click', () => {
+  setStaffAction('reset');
+  $('staff-pin').value = '';
+  text('staff-error', '');
+  $('staff-dialog').showModal();
+  $('staff-pin').focus();
+});
+window.addEventListener('storage', event => {
+  if (event.newValue !== null || (event.key !== `${KEY_PREFIX}active_team` && event.key !== `${KEY_PREFIX}team_${team}`)) return;
+  // An old tab must not write the previously reset team's timer back to storage.
+  resetState();
+});
+bindGatekeeper({logo:$('staff-logo'),dialog:$('staff-dialog'),form:$('staff-form'),input:$('staff-pin'),error:$('staff-error'),close:$('staff-close'),onStaffPass:()=>staffAction === 'reset' ? resetActivity() : pass('staff')});
 function switchTeam(id) {
   save(); team = id; state = readTeam(team); diagramVisible = false;
   const url = new URL(location.href); url.searchParams.set('teamId', team); history.replaceState(null, '', url);
