@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="he" dir="rtl">
+<html lang="he" dir="rtl" data-station="05">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -7,8 +7,8 @@
 <meta name="description" content="תחנה 5 במרוץ יום הנערה של ניצנים: מעגל האמון והקול.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%233c4932'/%3E%3Cpath d='M16 25V14m0 2c-6 0-9-4-9-8 5 0 9 3 9 8Zm0 1c0-6 4-9 9-9 0 5-3 9-9 9Z' stroke='%23fff1d2' stroke-width='2' fill='none'/%3E%3C/svg%3E">
 <title>מעגל האמון והקול · מרוץ יום הנערה · ניצנים</title>
-<link rel="stylesheet" href="style.css">
-<script type="module" src="js/app.js"></script>
+<link rel="stylesheet" href="style.css?v=4">
+<script type="module" src="js/app.js?v=4"></script>
 </head>
 <body>
 <header class="mast wrap">
@@ -19,7 +19,7 @@
   <section class="hero" aria-labelledby="page-title">
     <div class="hero-copy"><div class="eyebrow">מחברת שדה <b>05</b></div>
       <h1 id="page-title">מעגל האמון <span>והקול</span></h1>
-      <p>קולות של כולן. בחרו פעילות, תנו מקום אחת לשנייה ועשו אותה יחד, מחוץ למסך.</p>
+      <p>קולות של כולן. בחרו פעילות, תנו מקום אחת לשנייה וגלו משהו חדש על הצוות שלכן.</p>
     </div>
     <div class="hero-art" aria-hidden="true"><svg viewBox="0 0 280 210" fill="none">
       <ellipse cx="147" cy="106" rx="98" ry="83" stroke="#b4a17c" stroke-dasharray="3 7" stroke-width="1.5"/>
@@ -45,7 +45,7 @@
     </div>
   </section>
   <section class="sheet" aria-labelledby="choose-heading">
-    <div class="section-title"><span class="folio" aria-hidden="true">02</span><div><h2 id="choose-heading">בחרו איך לשחק</h2><p>בחרו יחד מסלול אחד ועשו בו שני סבבים. אם פתחתן את התחנה בכמה טלפונים, הטיימר נשמר בנפרד בכל מכשיר. לא אוספות שמות, תשובות או פרטים אישיים באתר.</p></div></div>
+    <div class="section-title"><span class="folio" aria-hidden="true">02</span><div><h2 id="choose-heading">בחרו איך לשחק</h2><p>בחרו יחד מסלול אחד ועשו בו שני סבבים. אם פתחתן את התחנה בכמה טלפונים, הטיימר נשמר בנפרד בכל מכשיר. לא מזינות שמות או פרטים אישיים.</p></div></div>
     <div class="mode-grid">
       <button type="button" class="mode" data-mode="architect" aria-pressed="false"><span class="mode-eyebrow">א׳ <span>4 דקות</span></span><strong>אדריכליות בעיניים עצומות</strong><span>קול אחד מכוון, כולן בונות.</span></button>
       <button type="button" class="mode mode-olive" data-mode="circle" aria-pressed="false"><span class="mode-eyebrow">ב׳ <span>3 דקות</span></span><strong>מעגל ההחלטות</strong><span>דילמה אחת, כמה דרכים לפעול.</span></button>
@@ -78,8 +78,33 @@
       </div>
     </div>
   </section>
+  <section class="sheet discovery-sheet" id="peer-discovery" aria-labelledby="peer-heading">
+    <div class="section-title"><span class="folio" aria-hidden="true">03</span><div><h2 id="peer-heading">גילוי עמיתות</h2><p>שלפו קלף, הקריאו אותו ושוחחו. אפשר לדלג על כל שאלה. שואלות לפני שכותבות משהו שמישהי שיתפה.</p></div></div>
+    <div class="peer-layout">
+      <div class="peer-card">
+        <svg class="peer-robot" viewBox="0 0 72 72" aria-hidden="true" fill="none">
+          <path d="M36 20v-8m-22 25H8m56 0h-6M26 57v5m20-5v5" stroke="currentColor" stroke-width="3.5" stroke-linecap="round"/>
+          <circle cx="36" cy="9" r="4" fill="#f97316"/><rect x="14" y="21" width="44" height="33" rx="11" stroke="currentColor" stroke-width="3.5"/>
+          <circle cx="29" cy="35" r="3" fill="currentColor"/><circle cx="43" cy="35" r="3" fill="currentColor"/>
+          <path d="M30 43q6 6 12 0" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/>
+        </svg>
+        <div class="peer-card-copy"><p class="small-label">חפיסת גילוי עמיתות</p><p id="peer-prompt" aria-live="polite" aria-atomic="true">איזו הפתעה מסתתרת בקלף הראשון?</p></div>
+        <button type="button" id="peer-draw" class="button">שליפת קלף גילוי</button>
+      </div>
+      <section class="synergy" aria-labelledby="synergy-heading">
+        <div class="synergy-heading"><h3 id="synergy-heading">ליבת הסינרגיה</h3><span id="synergy-count" class="synergy-count">0 מתוך 3</span></div>
+        <p id="synergy-help">הפכו את הכרטיסים וכתבו שלוש תובנות שונות על הצוות. בלי שמות או פרטים מזהים. הטקסט נשמר רק בדפדפן הזה, ולא נשלח לשום מקום.</p>
+        <div class="insight-grid">
+          <div class="insight-card"><button class="insight-flip" type="button" data-insight-toggle="0" aria-expanded="false" aria-controls="insight-panel-1"><span>תובנה 1</span><span data-insight-state>להפוך</span></button><div id="insight-panel-1" class="insight-panel" hidden><label for="insight-1">מה גיליתן?</label><textarea id="insight-1" data-insight-input maxlength="140" rows="2" autocomplete="off" aria-describedby="synergy-help insight-error-1"></textarea><p class="insight-error" id="insight-error-1" hidden></p></div></div>
+          <div class="insight-card"><button class="insight-flip" type="button" data-insight-toggle="1" aria-expanded="false" aria-controls="insight-panel-2"><span>תובנה 2</span><span data-insight-state>להפוך</span></button><div id="insight-panel-2" class="insight-panel" hidden><label for="insight-2">מה הפתיע אתכן?</label><textarea id="insight-2" data-insight-input maxlength="140" rows="2" autocomplete="off" aria-describedby="synergy-help insight-error-2"></textarea><p class="insight-error" id="insight-error-2" hidden></p></div></div>
+          <div class="insight-card"><button class="insight-flip" type="button" data-insight-toggle="2" aria-expanded="false" aria-controls="insight-panel-3"><span>תובנה 3</span><span data-insight-state>להפוך</span></button><div id="insight-panel-3" class="insight-panel" hidden><label for="insight-3">מה עוד למדתן?</label><textarea id="insight-3" data-insight-input maxlength="140" rows="2" autocomplete="off" aria-describedby="synergy-help insight-error-3"></textarea><p class="insight-error" id="insight-error-3" hidden></p></div></div>
+        </div>
+        <p class="synergy-feedback" id="synergy-feedback" role="status">הליבה תיפתח אחרי שלוש תובנות שונות.</p>
+      </section>
+    </div>
+  </section>
   <section class="sheet finish-sheet" aria-labelledby="finish-heading">
-    <div class="section-title"><span class="folio" aria-hidden="true">03</span><div><h2 id="finish-heading">סוגרות מעגל</h2><p>שאלו את הצוות, ואז סמנו יחד מה באמת קרה.</p></div></div>
+    <div class="section-title"><span class="folio" aria-hidden="true">04</span><div><h2 id="finish-heading">סוגרות מעגל</h2><p>שאלו את הצוות, ואז סמנו יחד מה באמת קרה.</p></div></div>
     <div class="discussion"><p class="small-label">שאלת שיח קבוצתית</p><p>איזו פעולת הקשבה שינתה את מה שבניתן או החלטתן, ואיך תשתמשו בה בפעם הבאה שתעבדו יחד על קוד?</p></div>
     <fieldset id="checklist" disabled><legend class="sr-only">אישור חברות הצוות</legend>
       <label><input type="checkbox" data-check="0"> חילקנו תפקידים והעברנו אותם בסבב השני.</label>

@@ -28,3 +28,34 @@ fieldset{display:grid;gap:6px;border:0;margin:0 0 10px;padding:0;min-width:0}fie
 html{min-height:100vh;min-height:100dvh}body{min-height:100vh;min-height:100dvh}
 .brand,.mode,.button,.text-button,.role-grid summary,.field-note summary,fieldset label,dialog input{min-width:48px;min-height:48px}
 .field-note summary{display:list-item}
+
+/* Peer discovery: a robotics insert inside the station's field notebook. */
+.discovery-sheet{--peer-ink:#143c38;--peer-teal:#176458;--peer-light:#e7f6ed;--peer-orange:#f97316;--peer-edge:#62867a;border-block-start:4px solid var(--peer-teal)}
+.discovery-sheet .folio{background:var(--peer-light);border-color:var(--peer-edge);color:var(--peer-ink)}
+.peer-layout{display:grid;gap:12px}
+.peer-card{display:grid;grid-template-columns:minmax(0,1fr) minmax(48px,72px);grid-template-areas:'copy mascot' 'draw draw';align-items:center;gap:14px;min-width:0;padding:15px;background:var(--peer-light);color:var(--peer-ink);border:1px solid var(--peer-edge);border-radius:14px;box-shadow:inset 0 -4px #17645819}
+.peer-card-copy{grid-area:copy}.peer-card-copy .small-label{color:var(--peer-teal)}
+.peer-card-copy p:last-child{margin:4px 0 0;font-size:1.12rem;font-weight:700}
+.peer-robot{grid-area:mascot;display:block;width:100%;max-width:72px;padding:5px;color:var(--peer-teal);border-radius:18px;background:#fff3e4;transform:rotate(-6deg)}
+.peer-card .button{grid-area:draw;justify-self:start;background:var(--peer-teal);color:#fff}
+.peer-card .button:hover{background:#104c42}
+.synergy{min-width:0;padding:14px;background:#fff5e6;border:1px solid #b69372;border-radius:14px}
+.synergy-heading{display:flex;align-items:center;justify-content:space-between;gap:7px;flex-wrap:wrap}
+.synergy-heading h3{line-height:1}
+.synergy-count{padding:3px 10px;border:1px solid #ba895c;border-radius:1rem;background:#ffe8c7;color:#62320e;font-size:.88rem;font-weight:700;white-space:nowrap}
+#synergy-help{margin:7px 0 12px;font-size:.92rem}
+.insight-grid{display:grid;gap:6px}
+.insight-card{min-width:0;border:1px solid #947b66;border-radius:10px;background:#fffdf7;overflow:hidden}
+.insight-flip{display:flex;width:100%;min-height:48px;align-items:center;justify-content:space-between;gap:8px;text-align:start;padding:6px 10px;border:0;background:#f8e5c9;color:#5a3217;font-weight:700}
+.insight-flip[aria-expanded=true]{background:var(--peer-light);color:var(--peer-ink)}
+.insight-flip:focus-visible{outline-offset:-4px}.insight-flip span:last-child{font-size:.83rem;text-decoration:underline}
+.insight-panel{padding:8px 10px 10px;animation:peer-turn .18s ease-out both}
+.insight-panel label{display:block;font-weight:700;font-size:.9rem;color:var(--peer-ink)}
+.insight-panel textarea{display:block;width:100%;min-height:58px;max-width:100%;margin-top:3px;padding:7px 8px;resize:vertical;border:1px solid #796c5b;border-radius:6px;background:#fff;color:var(--ink);font:inherit;line-height:1.35}
+.insight-panel textarea[aria-invalid=true]{border-color:#953e2c}
+.insight-error{margin:4px 0 0;color:#8c2f23;font-size:.87rem}
+.synergy-feedback{margin:9px 0 0;color:var(--peer-ink);font-weight:700;font-size:.92rem}
+[data-core-ready] .synergy-count{background:var(--peer-teal);border-color:var(--peer-teal);color:#fff}
+@keyframes peer-turn{from{opacity:.45;transform:translateY(-3px)}to{opacity:1;transform:translateY(0)}}
+@media(min-width:720px){.peer-layout{grid-template-columns:minmax(0,2fr) minmax(0,3fr);align-items:start}.peer-card{min-height:175px}}
+@media(prefers-reduced-motion:reduce){.insight-panel{animation:none}}
