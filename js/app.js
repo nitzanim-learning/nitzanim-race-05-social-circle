@@ -28,6 +28,82 @@ const requestedId = new URLSearchParams(location.search).get('teamId')?.toUpperC
 const previousId = read('active_team');
 let team = validTeam(requestedId) ? requestedId : validTeam(previousId) ? previousId : newId();
 let state = readTeam(team);
+const peerEnabled = Boolean($('peer-discovery'));
+const peerPrompts = Object.freeze([
+  'מצאו מישהי בצוות שפתרה חידת היגיון. מה עזר לה להתקדם?',
+  'גלו תחביב משותף מחוץ לטכנולוגיה. מה כל אחת אוהבת בו?',
+  'מי למדה פעם משהו שנראה קשה בהתחלה? שתפו דרך אחת שעזרה לכן ללמוד.',
+  'גלו כישרון שימושי שלא הייתן מנחשות שיש למישהי בצוות.',
+  'גלו דבר אחד שכל אחת אוהבת לעשות בדרך שונה. מה אפשר ללמוד מהדרכים השונות?',
+  'מצאו מישהי שהפכה טעות לרעיון. מה היא שינתה בעקבות הטעות?',
+  'גלו דרך אחת שבה מישהי בצוות אוהבת לעזור לאחרות ללמוד.',
+  'אם הייתן בונות משהו ביחד, איזו יכולת לא צפויה כל אחת הייתה מביאה לפרויקט?'
+]);
+const insightInputs = [...document.querySelectorAll('[data-insight-input]')];
+const insightToggles = [...document.querySelectorAll('[data-insight-toggle]')];
+const insightLimit = 140;
+const validPeerIndex = n => Number.isInteger(n) && n >= 0 && n < peerPrompts.length;
+const defaultPeer = () => ({ remaining: [], card: null, insights: ['', '', ''], open: [false, false, false] });
+function readPeer(id) {
+  try {
+    const saved = JSON.parse(read(`peer_${id}`));
+    if (!saved || typeof saved !== 'object') return defaultPeer();
+    const card = validPeerIndex(saved.card) ? saved.card : null;
+    return {
+      card,
+      remaining: Array.isArray(saved.remaining) ? [...new Set(saved.remaining.filter(n => validPeerIndex(n) && n !== card))] : [],
+      insights: Array.from({length:3}, (_, i) => typeof saved.insights?.[i] === 'string' ? saved.insights[i].slice(0, insightLimit) : ''),
+      open: Array.from({length:3}, (_, i) => saved.open?.[i] === true)
+    };
+  } catch { return defaultPeer(); }
+}
+let peer = peerEnabled ? readPeer(team) : defaultPeer();
+function savePeer() { write(`peer_${team}`, JSON.stringify(peer)); }
+function insightKey(value) { return value.normalize('NFKC').toLowerCase().replace(/[^\p{L}\p{N}]/gu, ''); }
+function insightSummary() {
+  const seen = new Set();
+  const errors = peer.insights.map(value => {
+    const key = insightKey(value);
+    if (!value.trim()) return '';
+    if ([...key.matchAll(/\p{L}/gu)].length < 3) return 'כתבו תובנה במילים, לא רק סימן או מספר.';
+    if (seen.has(key)) return 'התובנה הזו כבר מופיעה בכרטיס אחר. נסו תובנה שונה.';
+    seen.add(key);
+    return '';
+  });
+  return { count: seen.size, errors };
+}
+function dealPeerCard() {
+  if (!peer.remaining.length) {
+    peer.remaining = shuffle(peerPrompts.map((_, i) => i));
+    if (peer.remaining.at(-1) === peer.card) peer.remaining.unshift(peer.remaining.pop());
+  }
+  peer.card = peer.remaining.pop();
+  savePeer();
+  renderPeer();
+}
+function renderPeer() {
+  if (!peerEnabled) return;
+  text('peer-prompt', peerPrompts[peer.card] ?? 'איזו הפתעה מסתתרת בקלף הראשון?');
+  text('peer-draw', peer.card === null ? 'שליפת קלף גילוי' : 'שליפת קלף נוסף');
+  const {count, errors} = insightSummary();
+  $('peer-discovery').toggleAttribute('data-core-ready', count === 3);
+  text('synergy-count', `${count} מתוך 3`);
+  const missing = count === 2 ? 'נשארה תובנה אחת.' : count === 1 ? 'נשארו שתי תובנות.' : 'הליבה תיפתח אחרי שלוש תובנות שונות.';
+  text('synergy-feedback', count === 3 ? 'הליבה פתוחה. המשיכו לשאלת השיח ולאישורי הסיום.' : missing);
+  insightInputs.forEach((input, i) => {
+    const toggle = insightToggles[i];
+    const error = $(`insight-error-${i + 1}`);
+    const open = peer.open[i];
+    $(toggle.getAttribute('aria-controls')).hidden = !open;
+    toggle.setAttribute('aria-expanded', String(open));
+    toggle.querySelector('[data-insight-state]').textContent = open ? 'לסגור' : errors[i] ? 'לבדוק' : peer.insights[i].trim() ? 'נכתבה' : 'להפוך';
+    if (input.value !== peer.insights[i]) input.value = peer.insights[i];
+    input.readOnly = Boolean(state.pass);
+    input.setAttribute('aria-invalid', String(Boolean(errors[i])));
+    error.hidden = !errors[i];
+    if (error.textContent !== errors[i]) error.textContent = errors[i];
+  });
+}
 let diagramVisible = false;
 let lastCheckpoint = 0;
 
@@ -192,8 +268,11 @@ function updateClock() {
   updateRound(time, duration);
   $('checklist').disabled = !activityStarted || Boolean(state.pass);
   $('unlock').hidden = Boolean(state.pass);
-  $('unlock').disabled = Boolean(state.pass) || !readyForPass(time, state.checks, GATE_MS);
-  text('finish-note', state.pass ? 'קוד המעבר מוכן.' : !activityStarted ? 'בחרו פעילות והפעילו את הטיימר כדי להתחיל.' : time < GATE_MS ? 'הקוד נפתח אחרי דקה לפחות, ורק כששלושת האישורים מסומנים.' : state.checks.every(Boolean) ? 'שלושת האישורים מסומנים. אפשר לפתוח את הקוד.' : 'עברה דקה. סמנו את כל שלושת האישורים כשהפעילות הושלמה.');
+  const coreReady = !peerEnabled || insightSummary().count === 3;
+  $('unlock').disabled = Boolean(state.pass) || !coreReady || !readyForPass(time, state.checks, GATE_MS);
+  const waiting = peerEnabled ? 'הקוד נפתח אחרי דקה לפחות, אחרי פתיחת הליבה וסימון שלושת האישורים.' : 'הקוד נפתח אחרי דקה לפחות, ורק כששלושת האישורים מסומנים.';
+  const ready = peerEnabled ? 'הליבה פתוחה ושלושת האישורים מסומנים. אפשר לפתוח את הקוד.' : 'שלושת האישורים מסומנים. אפשר לפתוח את הקוד.';
+  text('finish-note', state.pass ? 'קוד המעבר מוכן.' : !activityStarted ? 'בחרו פעילות והפעילו את הטיימר כדי להתחיל.' : time < GATE_MS ? waiting : !coreReady ? 'כתבו שלוש תובנות שונות בליבת הסינרגיה כדי לפתוח את הקוד.' : state.checks.every(Boolean) ? ready : 'עברה דקה. סמנו את כל שלושת האישורים כשהפעילות הושלמה.');
   if (activityStarted && performance.now() - lastCheckpoint >= 5000) { lastCheckpoint = performance.now(); save(); }
 }
 function render() {
@@ -208,7 +287,7 @@ function render() {
   $('activity').hidden = !state.mode;
   $('diagram-new').disabled = hasRounds && Boolean(state.timer || state.pass);
   ['architect','circle'].forEach(id => { $(id).hidden = state.mode !== id; });
-  updateDiagram(); updateCard(); updateClock(); renderPass();
+  updateDiagram(); updateCard(); renderPeer(); updateClock(); renderPass();
 }
 function renderPass(focus = false) {
   showPass({result:$('result'),code:$('pass-code'),message:$('result-message'),method:state.pass,focus});
@@ -248,10 +327,22 @@ $('draw').addEventListener('click', () => {
   if ($('draw').disabled) return;
   dealCard(); save(); updateCard();
 });
-$('unlock').addEventListener('click', () => { if (readyForPass(elapsed(state.timer), state.checks, GATE_MS)) pass('activity'); });
+$('peer-draw')?.addEventListener('click', dealPeerCard);
+insightToggles.forEach((toggle, i) => toggle.addEventListener('click', () => {
+  peer.open[i] = !peer.open[i]; savePeer(); renderPeer();
+  if (peer.open[i] && !state.pass) insightInputs[i].focus();
+}));
+insightInputs.forEach((input, i) => input.addEventListener('input', () => {
+  if (state.pass) return;
+  peer.insights[i] = input.value.slice(0, insightLimit);
+  savePeer(); renderPeer(); updateClock();
+}));
+$('unlock').addEventListener('click', () => {
+  if ((!peerEnabled || insightSummary().count === 3) && readyForPass(elapsed(state.timer), state.checks, GATE_MS)) pass('activity');
+});
 bindGatekeeper({logo:$('staff-logo'),dialog:$('staff-dialog'),form:$('staff-form'),input:$('staff-pin'),error:$('staff-error'),close:$('staff-close'),onStaffPass:()=>pass('staff')});
 function switchTeam(id) {
-  save(); team = id; state = readTeam(team); diagramVisible = false;
+  save(); team = id; state = readTeam(team); peer = peerEnabled ? readPeer(team) : defaultPeer(); diagramVisible = false;
   const url = new URL(location.href); url.searchParams.set('teamId', team); history.replaceState(null, '', url);
   setActive(); $('team-dialog').close(); render(); $('page-title').scrollIntoView({block:'start'});
 }
@@ -281,8 +372,9 @@ function updateConnection() {
 }
 const findCache = async () => {
   try {
-    const cacheName = 'nitzanim_v1_station05_shell_v3';
-    const resources = ['./index.html','./style.css','./js/app.js','./js/gatekeeper.js','./js/timer.js'];
+    const cacheName = `nitzanim_v1_station05_shell_v${peerEnabled ? 4 : 3}`;
+    const version = peerEnabled ? '?v=4' : '';
+    const resources = ['./index.html', `./style.css${version}`, `./js/app.js${version}`, './js/gatekeeper.js', './js/timer.js'];
     cached = 'serviceWorker' in navigator && Boolean(navigator.serviceWorker.controller) &&
       typeof caches !== 'undefined' && await caches.has(cacheName) &&
       (await Promise.all(resources.map(path => caches.match(path, {cacheName})))).every(Boolean);
