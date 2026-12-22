@@ -402,6 +402,7 @@ function render() {
   updateDiagram(); updateCard(); renderPeer(); updateClock(); renderPass();
 }
 function renderPass(focus = false) {
+  $('practice-05').hidden = demo || !state.pass;
   showPass({result:$('result'),code:$('pass-code'),message:$('result-message'),method:state.pass,focus});
 }
 function pass(method) {
