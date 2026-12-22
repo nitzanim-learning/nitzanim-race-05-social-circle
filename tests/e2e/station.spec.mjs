@@ -325,3 +325,21 @@ test('UX keeps two options above the fold and shows only the selected round', as
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(page.viewportSize().width);
   await scan(page);
 });
+
+test('inactivity hints change when the team chooses an activity', async ({page}) => {
+  await page.emulateMedia({reducedMotion:'reduce'});
+  await page.clock.install();
+  await open(page);
+  const hint = page.locator('#station-hint');
+  await expect(hint).toBeHidden();
+  await page.clock.fastForward(181000);
+  await hint.locator('button').click();
+  await expect(page.locator('#choice #station-hint [role=status]')).toContainText('בחרו מסלול');
+  await hint.locator('button').click();
+  await expect(hint.locator('[role=status]')).toContainText('תפקידים');
+  await page.locator('[data-mode=circle]').click();
+  await expect(hint).toBeHidden();
+  await page.clock.fastForward(181000);
+  await hint.locator('button').click();
+  await expect(page.locator('#play #station-hint [role=status]')).toContainText('תור');
+});
