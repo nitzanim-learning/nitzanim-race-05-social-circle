@@ -497,3 +497,70 @@ matchMedia('(prefers-reduced-motion: reduce)').addEventListener('change', () => 
 setActive(); render(); setInterval(updateClock, 250);
 loadContent();
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js').catch(() => {});
+
+// A quiet, contextual two-step hint. Delayed until a team stays on a task.
+(function timedHints() {
+  'use strict';
+  const phases = [
+  {
+    "selector": "#play",
+    "hints": [
+      "התחלקו בתפקידים כך שלכל אחת יהיה רגע לדבר או להקשיב בתור.",
+      "אם משהו לא מתקדם, עצרו לסבב קצר: מה שמעתי עד עכשיו, ולמי עדיין לא היה תור?"
+    ]
+  },
+  {
+    "selector": "#choice",
+    "hints": [
+      "בחרו מסלול לפי מה שעוד לא ניסיתן: לבנות יחד או להקשיב בתור.",
+      "אחרי שבחרתן, חפשו את התפקידים ובחרו איך לחלק אותם ביניכן."
+    ]
+  }
+];
+  const main = document.querySelector('main');
+  if (!main) return;
+  const block = document.createElement('div');
+  block.id = 'station-hint'; block.hidden = true;
+  const button = document.createElement('button');
+  button.className = 'button outline'; button.type = 'button'; button.setAttribute('aria-controls', 'station-hint-copy');
+  const text = document.createElement('p');
+  text.id = 'station-hint-copy'; text.setAttribute('role', 'status');
+  block.append(button, text);
+  let current, host, index, timer, syncPending = false;
+  function visible(selector) {
+    const element = document.querySelector(selector);
+    return element && !element.closest('[hidden], [inert]') && element.getClientRects().length ? element : null;
+  }
+  function arm() {
+    clearTimeout(timer);
+    if (!current || !block.hidden) return;
+    timer = setTimeout(() => { if (current && host?.isConnected) block.hidden = false; }, 180000);
+  }
+  function sync() {
+    const paused = Boolean(visible('#result') || visible('#demo-banner'));
+    const candidate = paused ? null : phases.find(({ selector }) => visible(selector));
+    const nextHost = candidate && visible(candidate.host || candidate.selector);
+    if (candidate === current && nextHost === host) return;
+    current = candidate; host = nextHost; index = 0;
+    block.hidden = true; button.textContent = 'צריכות רמז?'; text.textContent = '';
+    button.removeAttribute('aria-disabled');
+    if (host) host.append(block);
+    arm();
+  }
+  button.addEventListener('click', () => {
+    if (!current || index >= current.hints.length) return;
+    text.textContent = current.hints[index++];
+    if (index === current.hints.length) {
+      button.setAttribute('aria-disabled', 'true'); button.textContent = 'קיבלתן שני רמזים';
+    } else button.textContent = 'רמז נוסף';
+  });
+  for (const kind of ['click','input']) main.addEventListener(kind, event => {
+    if (!block.contains(event.target)) arm();
+  });
+  new MutationObserver(() => {
+    if (syncPending) return;
+    syncPending = true;
+    requestAnimationFrame(() => { syncPending = false; sync(); });
+  }).observe(main, { subtree: true, childList: true, attributes: true, attributeFilter: ['hidden', 'inert'] });
+  sync();
+})();

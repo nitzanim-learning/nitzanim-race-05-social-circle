@@ -66,7 +66,7 @@ function setSound(enabled) {
 
 export function cue(kind = 'tap') {
   if (reduced.matches || !soundOn || audio?.state !== 'running') return;
-  const notes = kind === 'success' ? [523.25, 659.25, 783.99] : [554.37];
+  const notes = kind === 'success' ? [392, 523.25, 659.25, 783.99] : [554.37];
   notes.forEach((frequency, index) => {
     const oscillator = audio.createOscillator();
     const gain = audio.createGain();
