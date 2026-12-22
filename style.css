@@ -97,3 +97,37 @@ fieldset{display:grid;gap:6px;border:0;margin:0 0 10px;padding:0;min-width:0}fie
 @keyframes sheen{to{background-position:-220% 0}}
 @media(max-width:350px){.race-nodes{grid-template-columns:repeat(3,minmax(var(--touch),1fr));row-gap:.6rem}.race-track svg{display:none}.mast-label{display:none}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}.race-map[data-on-route] .race-trail{opacity:1}.race-map button:active,.mode:not(:disabled):active,.button:not(:disabled):active,.text-button:active,.brand:active,summary:active,.insight-flip:active{transform:none}}
+
+/* The station's quick-start and completion layouts. */
+.mast .mast-controls{flex-wrap:wrap}
+.staff-help{position:relative;color:var(--clay-dark)}
+.staff-help summary,.more-panel summary{display:list-item;min-inline-size:44px;min-block-size:44px;padding:.55rem .3rem;cursor:pointer;font-weight:700;color:var(--clay-dark)}
+.staff-help p{position:absolute;z-index:3;inset-block-start:100%;inset-inline-end:0;inline-size:min(15rem,75vw);margin:0;padding:.65rem;background:var(--cream);border:1px solid var(--border);border-radius:8px;color:var(--ink)}
+main .hero{padding-block:1rem}
+.hero .nitzi-greeting{margin-block:.35rem 0}
+.choice-sheet{border-block-start:4px solid var(--clay)}
+.next-action,.section-title .next-action{color:var(--ink);font-weight:750;font-size:1.12rem}
+.choice-sheet .next-action{margin-block:.3rem .7rem}
+.mode-grid .mode{padding-block:.65rem;line-height:1.28}
+.mode-gear{font-weight:750}
+.mode [data-mode-state]{justify-self:start;padding:.18rem .48rem;background:var(--cream);color:var(--olive);border-radius:6px;font-weight:750}
+.selected-route{display:inline-block;padding:.35rem .65rem;border:1px solid var(--border);border-radius:.5rem;background:var(--cream);color:var(--olive);font-weight:750}
+#offline-help,.station-more{margin-block:0 1rem}
+#offline-help{padding-block:.5rem}
+.more-panel[open]>summary{margin-block-end:.25rem}
+#play-sheet .activity{margin:0;padding:0;border:0}
+#round-steps{margin-block:.35rem}
+.safety-note{margin-block:.35rem .6rem;padding:.4rem .65rem;border-inline-start:4px solid var(--clay);background:#faf0d7;color:var(--ink)}
+.small-label,.section-title .small-label,.role-grid p,.map-note,.clock-side p,#finish-note,#synergy-help,.swipe-note,.insight-error,.synergy-feedback{font-size:1rem;color:#55462e;line-height:1.45}
+.insight-panel .insight-error{color:#8c2f23}
+.play-actions{margin-block:0 1.1rem}
+.completion-card{gap:.45rem}
+.completion-card .completion-items{display:grid;gap:.45rem;list-style:none;margin-block:.35rem .55rem;padding:0}
+.completion-card .completion-items li{padding:0;margin:0}
+.completion-card #pass-code{display:inline-block;margin-inline-start:.25rem}
+.completion-card .victory-note{display:inline-flex;flex-wrap:wrap}
+.completion-card .victory-note img{inline-size:35px;block-size:35px}
+#roles-heading,#round-label,#peer-heading,#choose-heading,#result{scroll-margin-block-start:1rem}
+.demo-banner:not([hidden])~#play :is(#roles-heading,#round-label),.demo-banner:not([hidden])~#wrapup #peer-heading,.demo-banner:not([hidden])~#result{scroll-margin-block-start:8rem}
+@media(max-width:600px){.hero .hero-art span,.mast .mast-label{display:none}.hero .nitzi-greeting img{inline-size:33px;block-size:33px}.hero .nitzi-greeting p{font-size:1rem}}
+@media print{.print-backup{padding:6mm}.print-backup h2{margin-top:3mm}.print-lines li{min-height:8mm}}

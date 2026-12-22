@@ -1,7 +1,7 @@
 const PREFIX = 'nitzanim_v1_station05_shell_';
-const CACHE = `${PREFIX}v6`;
+const CACHE = `${PREFIX}v7`;
 const DATA = './data/social-circle.json';
-const SHELL = ['./', './index.html', './style.css?v=5', './css/tokens.css?v=5', './css/v5.css', './js/app-v5.js', './js/v5-base.js', './js/v5-extras.js', './js/v5-progress.js', './data/progress-v5.json', './js/gatekeeper.js', './js/timer.js', './assets/nitzi.svg', './assets/secular-one-hebrew.woff2', './assets/secular-one-latin.woff2'];
+const SHELL = ['./', './index.html', './style.css?v=6', './css/tokens.css?v=5', './css/v5.css', './js/app-ux.js', './js/v5-base.js', './js/v5-extras.js', './js/v5-progress.js', './data/progress-v5.json', './js/gatekeeper.js', './js/timer.js', './assets/nitzi.svg', './assets/secular-one-hebrew.woff2', './assets/secular-one-latin.woff2'];
 const absolute = path => new URL(path, self.registration.scope).href;
 const versioned = new Set(SHELL.map(absolute));
 const homePaths = new Set(['./', './index.html'].map(path => new URL(path, self.registration.scope).pathname));
