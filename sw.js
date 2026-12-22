@@ -1,43 +1,60 @@
-const CACHE = 'nitzanim_v1_station05_shell_v4';
-const SHELL = ['./', './index.html', './style.css?v=4', './js/app.js?v=4', './js/gatekeeper.js', './js/timer.js'];
-const CONTENT = './data/social-circle.json';
+const PREFIX = 'nitzanim_v1_station05_shell_';
+const CACHE = `${PREFIX}v5`;
+const DATA = './data/social-circle.json';
+const SHELL = ['./', './index.html', './style.css?v=5', './css/tokens.css?v=5', './js/app-v4.js?v=5', './js/v4.js?v=5', './js/gatekeeper.js', './js/timer.js'];
+const absolute = path => new URL(path, self.registration.scope).href;
+const versioned = new Set(SHELL.map(absolute));
+const homePaths = new Set(['./', './index.html'].map(path => new URL(path, self.registration.scope).pathname));
+const emptyDeck = () => new Response('{}', {headers:{'Content-Type':'application/json'}});
+
+async function fetchDeck(cache) {
+  try {
+    const response = await fetch(absolute(DATA), {cache:'no-cache', signal:AbortSignal.timeout(3000)});
+    if (response.ok) {
+      const candidate = await response.clone().json();
+      if (candidate.version !== 2 || candidate.dilemmas?.length !== 8) return;
+      await cache.put(absolute(DATA), response.clone());
+      return response;
+    }
+  } catch { /* Continue using the stored deck or the built-in fallback. */ }
+}
+
 self.addEventListener('install', event => {
   event.waitUntil((async () => {
     const cache = await caches.open(CACHE);
-    try { await cache.addAll(SHELL.map(path => new Request(path, {cache:'reload'}))); }
+    try { await cache.addAll(SHELL.map(path => new Request(absolute(path), {cache:'reload'}))); }
     catch (error) { await caches.delete(CACHE); throw error; }
-    // A missing deck must not keep the station shell from working offline.
-    try {
-      const cardDeck = await fetch(CONTENT, {cache:'reload', signal: AbortSignal.timeout(2000)});
-      if (cardDeck.ok) await cache.put(CONTENT, cardDeck);
-    } catch {}
+    await fetchDeck(cache);
     await self.skipWaiting();
   })());
 });
+
 self.addEventListener('activate', event => {
-  event.waitUntil(caches.keys().then(keys => Promise.all(keys.filter(k => k.startsWith('nitzanim_v1_station05_shell_') && k !== CACHE).map(k=>caches.delete(k)))).then(() => self.clients.claim()));
+  event.waitUntil((async () => {
+    const names = await caches.keys();
+    await Promise.all(names.filter(key => key.startsWith(PREFIX) && key !== CACHE).map(key => caches.delete(key)));
+    await self.clients.claim();
+  })());
 });
+
 self.addEventListener('fetch', event => {
-  const request = event.request;
+  const {request} = event;
   const url = new URL(request.url);
   if (request.method !== 'GET' || url.origin !== location.origin || !url.href.startsWith(self.registration.scope)) return;
-  const deck = url.href === new URL(CONTENT, self.registration.scope).href;
-  const exact = SHELL.some(path => url.href === new URL(path, self.registration.scope).href);
-  const home = request.mode === 'navigate' && ['./', './index.html'].some(path => url.pathname === new URL(path,self.registration.scope).pathname);
-  if (!exact && !home && !deck) return;
-  event.respondWith((async () => {
-    const cache = await caches.open(CACHE);
-    const saved = await cache.match(home ? './index.html' : request);
-    // The versioned deck can be served immediately after an online visit.
-    if (deck && saved) return saved;
-    try {
-      const response = await fetch(request);
-      if (response.ok) {
-        if (deck) await cache.put(request, response.clone()).catch(() => {});
-        return response;
-      }
-      if (saved) return saved;
-    } catch { if (saved) return saved; }
-    return deck ? new Response('{}', {headers:{'Content-Type':'application/json'}}) : new Response('Offline', {status:503});
-  })());
+  const home = request.mode === 'navigate' && homePaths.has(url.pathname);
+  const deck = url.href === absolute(DATA);
+  if (!home && !deck && !versioned.has(url.href)) return;
+  const cacheReady = caches.open(CACHE);
+  if (deck) {
+    const fresh = cacheReady.then(fetchDeck);
+    const prior = cacheReady.then(cache => cache.match(absolute(DATA)));
+    event.waitUntil(fresh.then(() => {}));
+    event.respondWith((async () => await prior || await fresh || emptyDeck())());
+  } else if (home) {
+    // The active shell is atomic: its HTML always matches its precached modules.
+    // The browser checks for a new service worker on navigation.
+    event.respondWith(cacheReady.then(async cache => await cache.match(absolute('./index.html')) || fetch(request)));
+  } else {
+    event.respondWith(cacheReady.then(async cache => await cache.match(request) || fetch(request)));
+  }
 });

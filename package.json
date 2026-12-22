@@ -1,0 +1,25 @@
+{
+  "name": "nitzanim-race-05-social-circle",
+  "private": true,
+  "version": "4.0.0",
+  "type": "module",
+  "scripts": {
+    "lint": "node scripts/check-html.mjs && stylelint style.css css/tokens.css && eslint .",
+    "build": "node scripts/build.mjs",
+    "test": "playwright test"
+  },
+  "devDependencies": {
+    "@axe-core/playwright": "4.14.1",
+    "@playwright/test": "1.66.1",
+    "eslint": "10.17.0",
+    "globals": "17.15.1",
+    "htmlhint": "1.9.2",
+    "stylelint": "18.2.0",
+    "svgo": "4.1.0"
+  },
+  "overrides": {
+    "glob": "15.0.9",
+    "css-what": "8.1.0",
+    "css-select": "7.0.0"
+  }
+}

@@ -7,13 +7,14 @@
 <meta name="description" content="תחנה 5 במרוץ יום הנערה של ניצנים: מעגל האמון והקול.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%233c4932'/%3E%3Cpath d='M16 25V14m0 2c-6 0-9-4-9-8 5 0 9 3 9 8Zm0 1c0-6 4-9 9-9 0 5-3 9-9 9Z' stroke='%23fff1d2' stroke-width='2' fill='none'/%3E%3C/svg%3E">
 <title>מעגל האמון והקול · מרוץ יום הנערה · ניצנים</title>
-<link rel="stylesheet" href="style.css?v=4">
-<script type="module" src="js/app.js?v=4"></script>
+<link rel="stylesheet" href="css/tokens.css?v=5">
+<link rel="stylesheet" href="style.css?v=5">
+<script type="module" src="js/app-v4.js?v=5"></script>
 </head>
 <body>
 <header class="mast wrap">
   <button class="brand" id="staff-logo" type="button" aria-label="ניצנים, גישת מדריכה בלחיצה ארוכה"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 26V14m0 2c-6 0-9-4-9-8 5 0 9 3 9 8Zm0 1c0-6 4-9 9-9 0 5-3 9-9 9Z"/></svg><span>ניצנים</span></button>
-  <span class="mast-label">מרוץ יום הנערה</span>
+  <div class="mast-controls"><span class="mast-label">מרוץ יום הנערה</span><button id="sound" type="button" class="text-button" aria-pressed="false" hidden>צלילי התחנה <span data-sound-state>כבויים</span></button></div>
 </header>
 <main class="wrap" id="main">
   <section class="hero" aria-labelledby="page-title">
@@ -31,6 +32,26 @@
       <circle cx="86" cy="135" r="4" fill="#68765a"/><circle cx="217" cy="86" r="3" fill="#68765a"/><circle cx="149" cy="40" r="3" fill="#a75137"/>
       <path d="M108 177c-14-8-21-8-36-4m27 1c-13-5-14-13-15-16m5 12c-7-2-15-1-22 4m115 3c14-8 21-8 36-4m-27 1c13-5 14-13 15-16m-5 12c7-2 15-1 22 4" stroke="#68765a" stroke-width="1.7" stroke-linecap="round"/>
     </svg><span>מדברות · מקשיבות · פועלות</span></div>
+  </section>
+  <section class="sheet race-map" aria-labelledby="race-map-title">
+    <div class="race-heading"><div><p class="small-label">מרוץ יום הנערה</p><h2 id="race-map-title">מפת המסלול</h2></div><p id="race-total" class="track-badge">6 תחנות</p></div>
+    <p id="race-loading" role="status" hidden>טוענות את ההתקדמות במרוץ…</p>
+    <div id="race-content">
+      <div class="race-track">
+        <svg viewBox="0 0 100 12" preserveAspectRatio="none" aria-hidden="true"><path d="M0 6H100"/><path class="race-trail" d="M0 6H100"/></svg>
+        <ol aria-label="שש תחנות המרוץ" class="race-nodes">
+          <li><button type="button" data-station-step="01" aria-pressed="false">01</button></li>
+          <li><button type="button" data-station-step="02" aria-pressed="false">02</button></li>
+          <li><button type="button" data-station-step="03" aria-pressed="false">03</button></li>
+          <li><button type="button" data-station-step="04" aria-pressed="false">04</button></li>
+          <li><button type="button" data-station-step="05" aria-current="step" aria-pressed="true">05</button></li>
+          <li><button type="button" data-station-step="06" aria-pressed="false">06</button></li>
+        </ol>
+      </div>
+      <p id="race-detail" class="race-detail" role="status">תחנה 05 · מעגל האמון והקול · אתן כאן</p>
+      <p id="race-empty" class="map-note" hidden>עדיין לא נשמרו תחנות שהושלמו במכשיר הזה.</p>
+      <p id="race-error" class="map-note" hidden>אין גישה להתקדמות השמורה. אפשר להמשיך לשחק בתחנה.</p>
+    </div>
   </section>
   <aside class="value-note" aria-labelledby="station-value">
     <div class="value-mark" aria-hidden="true">✦</div>
@@ -50,7 +71,7 @@
       <button type="button" class="mode" data-mode="architect" aria-pressed="false"><span class="mode-eyebrow">א׳ <span>4 דקות</span></span><strong>אדריכליות בעיניים עצומות</strong><span>קול אחד מכוון, כולן בונות.</span></button>
       <button type="button" class="mode mode-olive" data-mode="circle" aria-pressed="false"><span class="mode-eyebrow">ב׳ <span>3 דקות</span></span><strong>מעגל ההחלטות</strong><span>דילמה אחת, כמה דרכים לפעול.</span></button>
     </div>
-    <p id="data-loading" class="field-note" role="status">טוענות את הנחיות הפעילות ואת חפיסת ההחלטות…</p>
+    <div id="data-loading" class="field-note" role="status"><p>טוענות את הנחיות הפעילות ואת חפיסת ההחלטות…</p><div class="skeleton" aria-hidden="true"><span></span><span></span></div></div>
     <p id="data-fallback" class="field-note" role="status" hidden>החפיסה המלאה לא נטענה. כרטיס גיבוי והנחיות בסיסיות זמינים כאן, ואפשר להשלים את שני המסלולים.</p>
     <div class="activity" id="activity" hidden>
       <div class="round-card" aria-labelledby="round-label">
@@ -105,7 +126,7 @@
   </section>
   <section class="sheet finish-sheet" aria-labelledby="finish-heading">
     <div class="section-title"><span class="folio" aria-hidden="true">04</span><div><h2 id="finish-heading">סוגרות מעגל</h2><p>שאלו את הצוות, ואז סמנו יחד מה באמת קרה.</p></div></div>
-    <div class="discussion"><p class="small-label">שאלת שיח קבוצתית</p><p>איזו פעולת הקשבה שינתה את מה שבניתן או החלטתן, ואיך תשתמשו בה בפעם הבאה שתעבדו יחד על קוד?</p></div>
+    <div class="discussion"><p class="small-label">שאלת שיח קבוצתית</p><p id="discussion-question">איזו פעולת הקשבה שינתה את מה שבניתן או החלטתן, ואיך תשתמשו בה בפעם הבאה שתעבדו יחד על קוד?</p><button type="button" class="text-button" id="open-discussion" aria-haspopup="dialog" hidden>פתחו את השאלה במסך נפרד</button></div>
     <fieldset id="checklist" disabled><legend class="sr-only">אישור חברות הצוות</legend>
       <label><input type="checkbox" data-check="0"> חילקנו תפקידים והעברנו אותם בסבב השני.</label>
       <label><input type="checkbox" data-check="1"> נתנו לכל אחת הזדמנות להשתתף או לעבור.</label>
@@ -121,5 +142,8 @@
 <footer class="wrap site-footer"><span>ניצנים · יום הנערה</span><span id="team-label"></span><button id="change-team" type="button" class="text-button">צוות אחר</button></footer>
 <dialog id="staff-dialog" aria-labelledby="staff-title"><form id="staff-form"><h2 id="staff-title">גישה למדריכה</h2><p>הקלידי את קוד המדריכות לתחנה.</p><label for="staff-pin">קוד מדריכה</label><input id="staff-pin" type="password" inputmode="numeric" autocomplete="off" dir="ltr" required><p id="staff-error" role="alert"></p><div class="actions"><button class="button" type="submit">אישור</button><button class="button outline" id="staff-close" type="button">סגירה</button></div></form></dialog>
 <dialog id="team-dialog" aria-labelledby="team-title"><form method="dialog" id="team-form"><h2 id="team-title">צוות אחר</h2><p>אפשר לחזור לצוות קודם עם מזהה הצוות שמופיע בתחתית המסך, או להתחיל צוות חדש באותו מכשיר.</p><label for="team-input">מזהה צוות קודם</label><input id="team-input" dir="ltr" maxlength="12" autocomplete="off" pattern="[A-Za-z0-9]{3,12}"><div class="actions"><button class="button" value="resume">פתיחת צוות קודם</button><button class="button outline" id="new-team" type="button">צוות חדש</button><button class="button outline" id="close-team" type="button">ביטול</button></div></form></dialog>
+<dialog id="discussion-dialog" aria-labelledby="discussion-title" aria-describedby="discussion-copy"><form method="dialog"><h2 id="discussion-title">שאלת שיח קבוצתית</h2><p id="discussion-copy"></p><div class="actions"><button type="submit" class="button" autofocus>חזרה לפעילות</button></div></form></dialog>
+<div id="station-toast" class="station-toast" role="status" aria-live="polite"></div>
+<canvas id="station-spark" aria-hidden="true" hidden></canvas>
 </body>
 </html>
