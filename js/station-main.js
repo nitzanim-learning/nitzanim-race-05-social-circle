@@ -349,11 +349,37 @@ function renderScreen() {
   $('back-to-round').hidden = Boolean(state.pass);
   $('open-wrapup').classList.toggle('outline', state.round === 1);
   text('selected-route', state.mode ? `נבחר: ${activityNames[state.mode]}` : '');
+  updateAssist();
 }
 function moveTo(screen, target) {
   view = screen;
   renderScreen();
   $(target).focus();
+}
+function assistStep() {
+  if (demo || state.pass) return null;
+  const display = view ?? (state.mode ? 'play' : 'choice');
+  if (display === 'choice' || display === 'wrapup') return display;
+  return state.timer ? `round-${state.round}` : 'roles';
+}
+const assists = [['choice',['choice']],['roles',['roles']],['play-sheet',['round-1','round-2']],['wrapup',['wrapup']]].map(([id,steps])=>[
+  window.RaceAssist?.mount($(id), {
+    current: () => steps.includes(assistStep()) ? assistStep() : null,
+    advance: step => {
+      if (step === 'choice') {
+        state.mode ||= 'circle'; view='play'; save(); render(); $('roles-heading').focus();
+      } else if (step === 'roles') {
+        if (state.mode === 'circle' && !currentCard()) dealCard();
+        state.timer = startTimer(); save(); render(); $('round-label').focus();
+      } else if (step === 'round-1') {
+        state.round = 2; diagramVisible=false; save(); render(); $('round-label').focus();
+      } else if (step === 'round-2') moveTo('wrapup','peer-heading');
+      else if (step === 'wrapup') pass('staff');
+    },
+  }),steps
+]);
+function updateAssist() {
+  for (const [button,steps] of assists) if (button) button.hidden = !steps.includes(assistStep());
 }
 $('switch-activity').addEventListener('click', () => moveTo('choice','choose-heading'));
 $('open-wrapup').addEventListener('click', () => moveTo('wrapup','peer-heading'));

@@ -88,7 +88,7 @@ function setupTrivia(isDemo) {
       const [question, answers, correct] = triviaBank[Math.floor(Math.random() * triviaBank.length)];
       $('trivia-question').textContent = question;
       $('trivia-feedback').textContent = '';
-      $('trivia-skip').textContent = isDemo() ? 'סגירת תצוגת מעבר' : 'דילוג והמשך לתחנה הבאה';
+      $('trivia-skip').textContent = isDemo() ? 'סגירת תצוגת מעבר' : 'דילוג וחזרה למפת המרוץ';
       const options = $('trivia-options');
       options.replaceChildren(...answers.map((label, index) => {
         const button = document.createElement('button');
@@ -96,7 +96,7 @@ function setupTrivia(isDemo) {
         button.addEventListener('click', () => {
           $('trivia-feedback').textContent = index === correct ? 'נכון! הקשבה טובה מתחילה בצעד קטן.' : `התשובה היא: ${answers[correct]}.`;
           [...options.children].forEach(option => { option.disabled = true; });
-          $('trivia-skip').textContent = isDemo() ? 'סגירת תצוגת מעבר' : 'המשך לתחנה הבאה';
+          $('trivia-skip').textContent = isDemo() ? 'סגירת תצוגת מעבר' : 'חזרה למפת המרוץ';
           $('trivia-skip').focus();
         });
         return button;
@@ -120,7 +120,7 @@ export function setupExtras(isDemo) {
     const name = raceName();
     const text = name ? `צוות ${name}, ניצי מחכה לכן במעגל!` : 'ניצי פה איתכן. מוכנות לגלות משהו חדש?';
     if (greeting.textContent !== text) greeting.textContent = text;
-    const raw = local('nitzanim_v1_start_time');
+    const raw = name && name === local('nitzanim_v1_hub_registered_team') && local('nitzanim_v1_start_time');
     const start = raw ? Number(raw) : NaN;
     const valid = Number.isFinite(start) && start > 0 && start < Date.now() + 1000;
     $('race-clock').hidden = !valid;
@@ -131,6 +131,7 @@ export function setupExtras(isDemo) {
     if ($('race-elapsed').textContent !== elapsed) $('race-elapsed').textContent = elapsed;
   };
   updateTeam(); setInterval(updateTeam, 1000);
+  window.addEventListener('race:registration', updateTeam);
   const splash = $('station-splash');
   const closeSplash = () => { splash.hidden = true; };
   splash.addEventListener('click', closeSplash);

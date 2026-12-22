@@ -7,6 +7,8 @@
 <meta name="description" content="תחנה 5 במרוץ יום הנערה של ניצנים: מעגל האמון והקול.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%233c4932'/%3E%3Cpath d='M16 25V14m0 2c-6 0-9-4-9-8 5 0 9 3 9 8Zm0 1c0-6 4-9 9-9 0 5-3 9-9 9Z' stroke='%23fff1d2' stroke-width='2' fill='none'/%3E%3C/svg%3E">
 <title>מעגל האמון והקול · מרוץ יום הנערה · ניצנים</title>
+<link rel="stylesheet" href="./css/race-assist.css">
+<script src="./js/race-assist.js"></script>
 <link rel="stylesheet" href="css/tokens.css?v=5">
 <link rel="stylesheet" href="style.css?v=7">
 <link rel="stylesheet" href="css/v5.css">
@@ -33,15 +35,33 @@
   .race-finish-burst span { position: absolute; width: 15px; height: 11px; clip-path: ellipse(47% 30% at 50% 50%); }
   @media (prefers-reduced-motion: reduce) { .race-finish-burst { display: none; } }
 </style>
+<link rel="stylesheet" href="./css/race-free-entry.css">
+<script src="./js/race-free-entry.js" defer></script>
 </head>
 <body>
 <div class="ambient" aria-hidden="true"></div>
 <button class="station-splash" id="station-splash" type="button" aria-label="דילוג על מסך הכניסה" hidden><span class="splash-card"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 26V14m0 2c-6 0-9-4-9-8 5 0 9 3 9 8Zm0 1c0-6 4-9 9-9 0 5-3 9-9 9Z"/></svg><span>05 · מעגל האמון והקול</span><small>נגיעה לדילוג</small></span></button>
 <header class="mast wrap">
-  <button class="brand" id="staff-logo" type="button" aria-label="ניצנים, גישת מדריכה בלחיצה ארוכה"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 26V14m0 2c-6 0-9-4-9-8 5 0 9 3 9 8Zm0 1c0-6 4-9 9-9 0 5-3 9-9 9Z"/></svg><span>ניצנים</span></button>
+  <button class="brand race-official-brand" id="staff-logo" type="button" aria-label="ניצנים, גישת מדריכה בלחיצה ארוכה"><img src="./css/nitzanim-official.png" alt="" width="900" height="236"></button>
   <div class="mast-controls"><span class="mast-label">מרוץ יום הנערה</span><details id="staff-help" class="staff-help"><summary>מדריכות</summary><p>לחצו לחיצה ארוכה על סמל ניצנים כדי לפתוח את מסך הקוד.</p></details><div class="race-clock" id="race-clock" hidden><span>זמן במרוץ</span> <b dir="ltr" id="race-elapsed" role="timer" aria-label="זמן שחלף במרוץ"></b></div><button id="sound" type="button" class="text-button" aria-pressed="false" hidden>צלילי התחנה <span data-sound-state>כבויים</span></button></div>
 </header>
 <main class="wrap" id="main">
+<section data-race-entry aria-label="כינוי הקבוצה והדירוג">
+  <details>
+    <summary data-race-entry-summary>התחלתן כאן? בחרו כינוי לפני המשימה</summary>
+    <p data-race-entry-help id="race-entry-help">בטלפון אחד לקבוצה: בחרו כינוי לפני הפעילות הראשונה. שאר הטלפונים יכולים להצטרף לפעילות בלי להירשם.</p>
+    <form novalidate>
+      <label for="race-entry-name">כינוי הקבוצה</label>
+      <input id="race-entry-name" type="text" dir="auto" maxlength="80" autocomplete="off" spellcheck="false" aria-describedby="race-entry-help race-entry-status">
+      <div class="race-entry-actions">
+        <button type="submit">הרשמה לדירוג והתחלת השעון</button>
+        <button type="button" data-race-local>שמירת כינוי בלי דירוג</button>
+      </div>
+    </form>
+    <p data-race-entry-status id="race-entry-status" role="status"></p>
+  </details>
+</section>
+
   <div class="demo-banner" id="demo-banner" hidden><strong>מצב הדגמה</strong><div class="actions"><button type="button" class="button outline" id="demo-welcome">פתיחה</button><button type="button" class="button outline" id="demo-play">פעילות</button><button type="button" class="button outline" id="demo-result">סיום</button><button type="button" class="button" id="demo-exit">יציאה מההדגמה</button></div></div>
   <section class="hero" aria-labelledby="page-title">
     <div class="hero-copy"><div class="eyebrow">מחברת שדה <b>05</b></div>
@@ -166,7 +186,7 @@
       <li><b>הראו למדריכה</b> את קוד המעבר: <strong dir="ltr" id="pass-code" tabindex="-1"></strong></li>
       <li><div class="victory-note"><img src="assets/nitzi.svg" alt="" width="48" height="48"><p>שמרו את האות לסוף</p><span class="hidden-letter" aria-label="האות הנסתרת: יוד">י</span></div></li>
     </ul>
-    <a id="next" class="button" href="../nitzanim-race-06-python-lab/">לתחנה הבאה <span aria-hidden="true">←</span></a> <a class="race-finish-link" href="https://nitzanim-learning.github.io/nitzanim-race-hub/">למסך הסיום במפת המרוץ</a>
+    <a id="next" class="button" href="https://nitzanim-learning.github.io/nitzanim-race-hub/" data-race-next>למפת המרוץ <span aria-hidden="true">←</span></a> <a class="race-finish-link" href="https://nitzanim-learning.github.io/nitzanim-race-hub/">למפת המרוץ בלי טריוויה</a>
     <details class="more-panel" id="finish-more"><summary>עוד: בונוס</summary><button type="button" id="bonus-open" class="button outline" aria-haspopup="dialog">אתגר בונוס</button></details>
   </section>
   <details class="more-panel station-more" id="station-more"><summary>עוד: מפת המסלול ועל התחנה</summary>
@@ -220,7 +240,7 @@
   <form method="dialog" class="actions"><button type="submit" class="button outline" id="mystery-close">דילוג וחזרה לקלף</button></form>
 </dialog>
 <dialog id="bonus-dialog" aria-labelledby="bonus-title"><h2 id="bonus-title">קלף בונוס · משפט שעושה מקום</h2><p>כל אחת חושבת על משפט שעוזר להזמין מישהי שעוד לא דיברה, בלי להלחיץ אותה. בחרו משפט אחד שתרצו לנסות בתחנה הבאה.</p><form method="dialog" class="actions"><button type="submit" class="button" autofocus>חזרה לקוד</button></form></dialog>
-<dialog id="trivia-dialog" aria-labelledby="trivia-title"><p class="small-label">טריוויה במעבר · <span id="trivia-time" role="timer" aria-label="שניות שנותרו">10</span> שניות</p><h2 id="trivia-title">שאלה לדרך</h2><p id="trivia-question"></p><div id="trivia-options" class="trivia-options"></div><p id="trivia-feedback" role="status"></p><button type="button" class="button outline" id="trivia-skip" autofocus>דילוג והמשך לתחנה הבאה</button></dialog>
+<dialog id="trivia-dialog" aria-labelledby="trivia-title"><p class="small-label">טריוויה במעבר · <span id="trivia-time" role="timer" aria-label="שניות שנותרו">10</span> שניות</p><h2 id="trivia-title">שאלה לדרך</h2><p id="trivia-question"></p><div id="trivia-options" class="trivia-options"></div><p id="trivia-feedback" role="status"></p><button type="button" class="button outline" id="trivia-skip" autofocus>דילוג וחזרה למפת המרוץ</button></dialog>
 <div class="station-tunnel" id="station-tunnel" aria-hidden="true" hidden></div>
 <div id="station-toast" class="station-toast" role="status" aria-live="polite"></div>
 <canvas id="station-spark" aria-hidden="true" hidden></canvas>
