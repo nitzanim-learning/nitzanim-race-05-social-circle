@@ -8,9 +8,9 @@
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%233c4932'/%3E%3Cpath d='M16 25V14m0 2c-6 0-9-4-9-8 5 0 9 3 9 8Zm0 1c0-6 4-9 9-9 0 5-3 9-9 9Z' stroke='%23fff1d2' stroke-width='2' fill='none'/%3E%3C/svg%3E">
 <title>מעגל האמון והקול · מרוץ יום הנערה · ניצנים</title>
 <link rel="stylesheet" href="css/tokens.css?v=5">
-<link rel="stylesheet" href="style.css?v=6">
+<link rel="stylesheet" href="style.css?v=7">
 <link rel="stylesheet" href="css/v5.css">
-<script type="module" src="js/app-ux.js"></script>
+<script type="module" src="js/station-main.js"></script>
 </head>
 <body>
 <div class="ambient" aria-hidden="true"></div>
@@ -46,7 +46,7 @@
       <button type="button" class="mode mode-olive" data-mode="circle" aria-pressed="false"><strong>מעגל ההחלטות</strong><span class="mode-gear">צריך רק טלפון</span><span>כדקה וחצי לסבב · 3 דקות יחד</span><span data-mode-state hidden>נבחר</span></button>
     </div>
   </section>
-  <details class="field-note" id="offline-help"><summary>אין קליטה? המשיכו בדף הפתוח</summary><p>אם הדף לא נפתח, בקשו מהמדריכה את גיבוי הנייר. בסוף הראו לה את שלוש התובנות ואת האישורים שמילאתן.</p><p id="connection-status" role="status"></p><p id="storage-status" role="status" hidden>הדפדפן לא מאפשר לשמור על המכשיר. אל תרעננו באמצע הפעילות; אם הדף נסגר, בקשו עזרה מהמדריכה.</p></details>
+  <p class="field-note" id="storage-status" role="status" hidden>הדפדפן לא מאפשר לשמור את ההתקדמות במכשיר. השאירו את הדף פתוח.</p>
   <section id="play" hidden aria-label="הפעילות שבחרתן">
     <p class="selected-route" id="selected-route"></p>
   <section class="sheet" id="roles" aria-labelledby="roles-heading">
@@ -130,7 +130,7 @@
       <label><input type="checkbox" data-check="1"> נתנו לכל אחת הזדמנות להשתתף או לעבור.</label>
       <label><input type="checkbox" data-check="2"> השווינו לתרשים או שיפרנו החלטה, וענינו יחד על שאלת הסיום.</label>
     </fieldset>
-    <p id="progress-note" class="small-label" hidden>כשיש רשת, כינוי הקבוצה ומספר התחנה נשלחים ללוח מצב המרוץ. הכינוי וההתקדמות ניתנים לקריאה גם מחוץ ללוח, אז בחרו כינוי בלי שמות אמיתיים. התובנות והתשובות לא נשלחות.</p>
+    <p id="progress-note" class="small-label" hidden>כינוי הקבוצה ומספר התחנה נשלחים ללוח מצב המרוץ. הכינוי וההתקדמות ניתנים לקריאה גם מחוץ ללוח, אז בחרו כינוי בלי שמות אמיתיים. התובנות והתשובות לא נשלחות.</p>
     <p id="finish-note" role="status">בחרו פעילות והפעילו את הטיימר כדי להתחיל.</p>
     <button id="unlock" class="button" type="button" aria-describedby="finish-note" disabled>פתיחת קוד מעבר</button>
   </section>

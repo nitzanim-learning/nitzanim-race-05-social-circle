@@ -112,8 +112,8 @@ main .hero{padding-block:1rem}
 .mode-gear{font-weight:750}
 .mode [data-mode-state]{justify-self:start;padding:.18rem .48rem;background:var(--cream);color:var(--olive);border-radius:6px;font-weight:750}
 .selected-route{display:inline-block;padding:.35rem .65rem;border:1px solid var(--border);border-radius:.5rem;background:var(--cream);color:var(--olive);font-weight:750}
-#offline-help,.station-more{margin-block:0 1rem}
-#offline-help{padding-block:.5rem}
+.station-more{margin-block:0 1rem}
+#storage-status{padding-block:.5rem}
 .more-panel[open]>summary{margin-block-end:.25rem}
 #play-sheet .activity{margin:0;padding:0;border:0}
 #round-steps{margin-block:.35rem}
