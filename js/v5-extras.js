@@ -1,0 +1,146 @@
+const $ = id => document.getElementById(id);
+const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+const triviaBank = [
+  ['איך תדעו שהבנתן הנחיה?', ['תחזרו עליה במילים שלכן', 'תעברו מיד להנחיה הבאה', 'תגידו כן גם אם לא ברור'], 0],
+  ['מישהי בצוות מעדיפה לא לענות. מה עושים?', ['מנחשות במקומה', 'נותנות לה לעבור בלי לחץ', 'שואלות שוב עד שתענה'], 1],
+  ['מה עוזר כשלא כולן דיברו עדיין?', ['מי שענתה מדברת שוב', 'מסיימות דיון בלי לבדוק', 'מזמינות את מי שרוצה להוסיף'], 2]
+];
+export const noMotion = () => reduced.matches;
+function local(key) { try { return localStorage.getItem(key); } catch { return null; } }
+export function raceName() { return local('nitzanim_v1_team_name')?.trim().slice(0, 80) || ''; }
+export function feedbackPulse() { if (!noMotion()) { try { navigator.vibrate?.(45); } catch {} } }
+
+export function setupWheel(onSwipe) {
+  const wheel = $('discovery-wheel');
+  for (let i = 0; i < 8; i++) {
+    const angle = i * Math.PI / 4;
+    const number = document.createElement('span');
+    number.textContent = String(i + 1);
+    number.style.left = `${50 + 35 * Math.sin(angle)}%`;
+    number.style.top = `${50 - 35 * Math.cos(angle)}%`;
+    wheel.append(number);
+  }
+  const tile = $('peer-tile');
+  let start;
+  tile.addEventListener('pointerdown', event => { if (event.isPrimary && event.pointerType !== 'mouse') start = [event.pointerId, event.clientX, event.clientY]; });
+  tile.addEventListener('pointercancel', () => { start = null; });
+  tile.addEventListener('pointerup', event => {
+    if (!start || start[0] !== event.pointerId) return;
+    const x = Math.abs(event.clientX - start[1]), y = Math.abs(event.clientY - start[2]);
+    start = null;
+    if (x >= 55 && x > y * 1.35) onSwipe();
+  });
+}
+
+function setupMystery() {
+  const dialog = $('mystery-dialog');
+  const answer = $('mystery-answer');
+  let secret = '';
+  const reset = () => {
+    secret = answer.value = $('mystery-clue').textContent = '';
+    $('mystery-private').hidden = false;
+    $('mystery-handoff').hidden = $('mystery-guess').hidden = true;
+    $('mystery-hide').disabled = true;
+    $('mystery-close').textContent = 'דילוג וחזרה לקלף';
+  };
+  $('mystery-open').addEventListener('click', () => { reset(); dialog.showModal(); });
+  answer.addEventListener('input', () => { $('mystery-hide').disabled = !answer.value.trim(); });
+  $('mystery-hide').addEventListener('click', () => {
+    if (!answer.value.trim()) return;
+    secret = answer.value.trim(); answer.value = '';
+    $('mystery-private').hidden = true;
+    $('mystery-handoff').hidden = false;
+    $('mystery-read').focus();
+  });
+  $('mystery-read').addEventListener('click', () => {
+    $('mystery-clue').textContent = secret;
+    secret = '';
+    $('mystery-handoff').hidden = true; $('mystery-guess').hidden = false;
+    $('mystery-close').textContent = 'חזרה לקלף'; $('mystery-close').focus();
+  });
+  dialog.addEventListener('close', reset);
+  window.addEventListener('pagehide', () => { if (dialog.open) dialog.close(); reset(); });
+}
+
+function setupTrivia(isDemo) {
+  const dialog = $('trivia-dialog');
+  const next = $('next');
+  let interval, deadline, navigating = false;
+  function leave() {
+    if (navigating) return;
+    clearInterval(interval);
+    dialog.close();
+    if (isDemo()) return;
+    navigating = true;
+    const go = () => location.assign(next.href);
+    if (noMotion()) return go();
+    try { $('station-tunnel').hidden = false; setTimeout(go, 330); }
+    catch { go(); }
+  }
+  window.addEventListener('pageshow', () => { navigating = false; $('station-tunnel').hidden = true; });
+  dialog.addEventListener('close', () => clearInterval(interval));
+  $('trivia-skip').addEventListener('click', leave);
+  next.addEventListener('click', event => {
+    if (isDemo()) event.preventDefault();
+    if ((!isDemo() && event.defaultPrevented) || event.button !== 0 || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey || !dialog.showModal) return;
+    if (navigating || dialog.open) { event.preventDefault(); return; }
+    try {
+      const [question, answers, correct] = triviaBank[Math.floor(Math.random() * triviaBank.length)];
+      $('trivia-question').textContent = question;
+      $('trivia-feedback').textContent = '';
+      $('trivia-skip').textContent = isDemo() ? 'סגירת תצוגת מעבר' : 'דילוג והמשך לתחנה הבאה';
+      const options = $('trivia-options');
+      options.replaceChildren(...answers.map((label, index) => {
+        const button = document.createElement('button');
+        button.type = 'button'; button.className = 'button outline'; button.textContent = label;
+        button.addEventListener('click', () => {
+          $('trivia-feedback').textContent = index === correct ? 'נכון! הקשבה טובה מתחילה בצעד קטן.' : `התשובה היא: ${answers[correct]}.`;
+          [...options.children].forEach(option => { option.disabled = true; });
+          $('trivia-skip').textContent = isDemo() ? 'סגירת תצוגת מעבר' : 'המשך לתחנה הבאה';
+          $('trivia-skip').focus();
+        });
+        return button;
+      }));
+      $('trivia-time').textContent = '10'; dialog.showModal();
+      event.preventDefault();
+      deadline = performance.now() + 10_000;
+      interval = setInterval(() => {
+        const left = Math.max(0, Math.ceil((deadline - performance.now()) / 1000));
+        $('trivia-time').textContent = String(left);
+        if (!left) leave();
+      }, 200);
+    } catch { if (isDemo()) event.preventDefault(); }
+  });
+  next.addEventListener('auxclick', event => { if (isDemo()) event.preventDefault(); });
+}
+
+export function setupExtras(isDemo) {
+  const updateTeam = () => {
+    const greeting = $('team-greeting');
+    const name = raceName();
+    const text = name ? `צוות ${name}, ניצי מחכה לכן במעגל!` : 'ניצי פה איתכן. מוכנות לגלות משהו חדש?';
+    if (greeting.textContent !== text) greeting.textContent = text;
+    const raw = local('nitzanim_v1_start_time');
+    const start = raw ? Number(raw) : NaN;
+    const valid = Number.isFinite(start) && start > 0 && start < Date.now() + 1000;
+    $('race-clock').hidden = !valid;
+    if (!valid) return;
+    const seconds = Math.max(0, Math.floor((Date.now() - start) / 1000));
+    const pad = n => String(n).padStart(2,'0');
+    const elapsed = `${pad(Math.floor(seconds / 3600))}:${pad(Math.floor(seconds / 60) % 60)}:${pad(seconds % 60)}`;
+    if ($('race-elapsed').textContent !== elapsed) $('race-elapsed').textContent = elapsed;
+  };
+  updateTeam(); setInterval(updateTeam, 1000);
+  const splash = $('station-splash');
+  const closeSplash = () => { splash.hidden = true; };
+  splash.addEventListener('click', closeSplash);
+  try {
+    if (!sessionStorage.getItem('nitzanim_v5_station05_seen')) {
+      sessionStorage.setItem('nitzanim_v5_station05_seen', '1');
+      if (!noMotion()) { splash.hidden = false; setTimeout(closeSplash, 1050); }
+    }
+  } catch { /* Never block entry. */ }
+  reduced.addEventListener('change', () => { if (noMotion()) closeSplash(); });
+  setupMystery(); setupTrivia(isDemo);
+  $('bonus-open').addEventListener('click', () => $('bonus-dialog').showModal());
+}
