@@ -249,53 +249,7 @@ $('draw').addEventListener('click', () => {
   dealCard(); save(); updateCard();
 });
 $('unlock').addEventListener('click', () => { if (readyForPass(elapsed(state.timer), state.checks, GATE_MS)) pass('activity'); });
-let staffAction = 'pass';
-function setStaffAction(action) {
-  staffAction = action;
-  if (!$('staff-description')) return;
-  const reset = action === 'reset';
-  text('staff-title', reset ? 'איפוס פעילות' : 'גישה למדריכה');
-  text('staff-description', reset ? 'האיפוס מוחק את נתוני כל הצוותים ששמורים במכשיר בתחנה הזאת בלבד. הוא לא משנה תחנות אחרות ולא מוחק את העותק לשימוש בלי קליטה.' : 'הקלידי את קוד המדריכות לתחנה.');
-  text('staff-submit', reset ? 'אישור ומחיקה' : 'אישור');
-}
-function resetState() {
-  team = newId();
-  state = initial();
-  diagramVisible = false;
-  lastCheckpoint = 0;
-  const url = new URL(location.href);
-  url.searchParams.delete('teamId');
-  history.replaceState(null, '', url);
-  render();
-}
-function resetActivity() {
-  let removed = true;
-  try {
-    // All station apps share this origin: keep other stations and unrelated site keys.
-    const stationKeys = Object.keys(localStorage).filter(key => key.startsWith(KEY_PREFIX));
-    stationKeys.forEach(key => localStorage.removeItem(key));
-  } catch { removed = false; storageFailure(); }
-  resetState();
-  text('reset-status', removed ? 'הפעילות ונתוני הצוותים בתחנה אופסו. המכשיר מוכן לצוות הבא.' : 'הפעילות אופסה במסך, אבל הדפדפן לא נתן למחוק את הנתונים השמורים. אל תמשיכו במכשיר משותף בלי לבדוק עם המדריכה.');
-  $('reset-status').hidden = false;
-  $('reset-activity').focus();
-}
-function prepareStaffPass() { if (!$('staff-dialog').open) setStaffAction('pass'); }
-$('staff-logo').addEventListener('pointerdown', prepareStaffPass);
-$('staff-logo').addEventListener('keydown', prepareStaffPass);
-$('reset-activity')?.addEventListener('click', () => {
-  setStaffAction('reset');
-  $('staff-pin').value = '';
-  text('staff-error', '');
-  $('staff-dialog').showModal();
-  $('staff-pin').focus();
-});
-window.addEventListener('storage', event => {
-  if (event.newValue !== null || (event.key !== `${KEY_PREFIX}active_team` && event.key !== `${KEY_PREFIX}team_${team}`)) return;
-  // An old tab must not write the previously reset team's timer back to storage.
-  resetState();
-});
-bindGatekeeper({logo:$('staff-logo'),dialog:$('staff-dialog'),form:$('staff-form'),input:$('staff-pin'),error:$('staff-error'),close:$('staff-close'),onStaffPass:()=>staffAction === 'reset' ? resetActivity() : pass('staff')});
+bindGatekeeper({logo:$('staff-logo'),dialog:$('staff-dialog'),form:$('staff-form'),input:$('staff-pin'),error:$('staff-error'),close:$('staff-close'),onStaffPass:()=>pass('staff')});
 function switchTeam(id) {
   save(); team = id; state = readTeam(team); diagramVisible = false;
   const url = new URL(location.href); url.searchParams.set('teamId', team); history.replaceState(null, '', url);
@@ -327,7 +281,7 @@ function updateConnection() {
 }
 const findCache = async () => {
   try {
-    const cacheName = 'nitzanim_v1_station05_shell_v2';
+    const cacheName = 'nitzanim_v1_station05_shell_v3';
     const resources = ['./index.html','./style.css','./js/app.js','./js/gatekeeper.js','./js/timer.js'];
     cached = 'serviceWorker' in navigator && Boolean(navigator.serviceWorker.controller) &&
       typeof caches !== 'undefined' && await caches.has(cacheName) &&
