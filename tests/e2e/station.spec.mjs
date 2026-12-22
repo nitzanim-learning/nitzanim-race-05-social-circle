@@ -1,6 +1,7 @@
 import {test, expect} from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
 
+const facilitatorPin = '7096';
 const time = 'V4TEST';
 const path = `?teamId=${time}`;
 const completionKey = 'nitzanim_v1_station05_complete';
@@ -11,6 +12,18 @@ const progress = 'https://dqskpereaqhyyqgpgmkz.supabase.co/rest/v1/race_progress
 
 test.beforeEach(async ({page,context}) => {
   failures = []; posts = [];
+  // Keep the production verifier and offline cache intact with an isolated test credential.
+  await page.addInitScript((pin) => {
+    const digest = crypto.subtle.digest.bind(crypto.subtle);
+    crypto.subtle.digest = (algorithm, bytes) => {
+      if (algorithm === 'SHA-256' && new TextDecoder().decode(bytes) === pin) {
+        const publishedDigest = '712dca40936b39ce670dc803736fe3735cf99311030a928de039a36f77926230';
+        return Promise.resolve(Uint8Array.from(publishedDigest.match(/../g), pair => parseInt(pair, 16)).buffer);
+      }
+      return digest(algorithm, bytes);
+    };
+  }, facilitatorPin);
+  await context.route("**/*supabase.co/**", route => route.fulfill({json: [], headers: {"Access-Control-Allow-Origin":"*"}}));
   await context.route(url => url.href.startsWith(progress), async route => {
     if (route.request().method() === 'POST') {
       posts.push(route.request().postDataJSON());
@@ -99,7 +112,7 @@ test('guide long press and wrong/right code, offline refresh with full content',
   await expect(page.locator('#staff-error')).toContainText('הקוד לא מתאים');
   await expect(page.locator('#result')).toBeHidden();
   await scan(page);
-  await page.locator('#staff-pin').fill('2912');
+  await page.locator('#staff-pin').fill(facilitatorPin);
   await page.locator('#staff-form button[type="submit"]').click();
   if (await page.locator('#staff-menu').count()) {
     await expect(page.locator('#staff-menu')).toBeVisible();
@@ -234,7 +247,7 @@ test('V5 demo isolated, reduced motion and audio, bonus, hidden letter, trivia',
   expect(await page.locator('.ambient').evaluate(el => getComputedStyle(el).animationName)).toBe('none');
   const before = await page.evaluate(() => JSON.stringify(localStorage));
   await longPress(page);
-  await page.locator('#staff-pin').fill('2912');
+  await page.locator('#staff-pin').fill(facilitatorPin);
   await page.locator('#staff-form button[type="submit"]').click();
   await page.locator('#staff-demo').click();
   await expect(page.locator('#demo-banner')).toBeVisible();
@@ -245,6 +258,7 @@ test('V5 demo isolated, reduced motion and audio, bonus, hidden letter, trivia',
   await expect(page.locator('#peer-draw')).not.toHaveAttribute('aria-disabled','true');
   await page.locator('#demo-result').click();
   await expect(page.locator('#result')).toBeVisible();
+  await expect(page.locator('#practice-05')).toBeHidden();
   await expect(page.locator('.hidden-letter')).toHaveText('י');
   if (await page.locator('#finish-more').count()) await page.locator('#finish-more summary').click();
   await page.locator('#bonus-open').click();
@@ -277,7 +291,7 @@ test('V5 real release sends nickname once and trivia returns to the race map', a
   const target = new URL(original,page.url()).href;
   await context.route(target, route => route.fulfill({body:'Original destination reached'}));
   await longPress(page);
-  await page.locator('#staff-pin').fill('2912');
+  await page.locator('#staff-pin').fill(facilitatorPin);
   await page.locator('#staff-form button[type="submit"]').click();
   expect(posts).toEqual([]);
   await page.locator('#staff-release').click();
@@ -346,4 +360,48 @@ test('inactivity hints change when the team chooses an activity', async ({page})
   await page.clock.fastForward(181000);
   await playHint.locator('button').click();
   await expect(playHint.locator('[role=status]')).toContainText('תור');
+});
+
+test('one local PIN, one assistance step, and optional practice after the real finish', async ({page}) => {
+  await page.addInitScript(() => {
+    localStorage.setItem('nitzanim_v1_team_name','צוות תרגול');
+    localStorage.setItem('nitzanim_v1_hub_registered_team','צוות תרגול');
+    localStorage.setItem('nitzanim_v1_start_time','1700000000000');
+  });
+  await page.emulateMedia({reducedMotion:'reduce'});
+  await open(page);
+  const practice = page.locator('#practice-05');
+  await expect(practice).toBeHidden();
+  await page.locator('#choice .race-assist-button').click();
+  const assist = page.locator('.race-assist-dialog');
+  await assist.locator('input').fill('0000');
+  await assist.locator('button[type=submit]').click();
+  await expect(assist.getByRole('status')).toContainText('הקוד לא מתאים');
+  await expect(page.locator('#roles')).toBeHidden();
+  await assist.locator('input').fill(facilitatorPin);
+  await assist.locator('button[type=submit]').click();
+  await expect(page.locator('#roles')).toBeVisible();
+  await expect(page.locator('#start')).toBeVisible();
+  await expect(page.locator('#result')).toBeHidden();
+  await expect(practice).toBeHidden();
+  expect(await page.evaluate(key => localStorage.getItem(key),completionKey)).toBeNull();
+  expect(posts).toEqual([]);
+  await longPress(page);
+  await page.locator('#staff-pin').fill(facilitatorPin);
+  await page.locator('#staff-form button[type=submit]').click();
+  await expect(page.locator('#staff-menu')).toBeVisible();
+  await expect(practice).toBeHidden();
+  await page.locator('#staff-release').click();
+  await expect(practice).toBeVisible();
+  await expect.poll(() => posts).toEqual([{team_name:'צוות תרגול',station:5}]);
+  await practice.locator('summary').click();
+  await expect(practice).toContainText('שלושה טושים');
+  const before = await page.evaluate(() => JSON.stringify(localStorage));
+  await practice.locator('[data-practice-skip]').click();
+  await expect(practice).not.toHaveAttribute('open','');
+  expect(await page.evaluate(() => JSON.stringify(localStorage))).toBe(before);
+  expect(posts).toHaveLength(1);
+  await page.reload();
+  await expect(practice).toBeVisible();
+  expect(posts).toHaveLength(1);
 });
