@@ -191,3 +191,9 @@ main .hero{padding-block:1rem}
 #practice-picker select { flex: 0 1 17rem; min-width: 0; max-width: 100%; min-height: 44px; padding-inline: .4rem; color: #fff; background: #302247; border: 1px solid #a988c8; border-radius: .55rem; font: inherit; }
 #practice-picker select:focus-visible { outline: 3px solid #f8d882; outline-offset: 2px; }
 #practice-picker-open:disabled { opacity: .65; cursor: default; }
+#practice-repair .repair-label { margin-block: .55rem .2rem; font-weight: 700; }
+#practice-repair .race-practice-actions { margin-block-start: .25rem; }
+#practice-repair button { min-height: 44px; }
+#repair-preview { padding: .4rem .65rem; border-inline-start: 3px solid #d2adff; border-radius: .45rem; background: #302247; }
+#repair-preview[hidden] { display: none; }
+#repair-preview p { margin-block: .2rem; }

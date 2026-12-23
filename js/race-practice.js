@@ -213,3 +213,33 @@ document.addEventListener('click', event => {
   practice.querySelector('[data-practice-skip]').addEventListener('click',reset);
   picker.hidden=false;reset();
 })();
+
+(() => {
+  const panel=document.getElementById('practice-repair');
+  if(!panel)return;
+  const practice=panel.closest('[data-station-practice]');
+  const groups=['ack','turn'].map(part=>[...panel.querySelectorAll(`[data-repair-${part}]`)]);
+  const feedback=panel.querySelector('#repair-feedback'), line=panel.querySelector('#repair-line'), preview=panel.querySelector('#repair-preview');
+  const active=[null,null];
+  const ackText={own:'מאיה אומרת בפירוש שהיא קטעה את שירה.',explain:'מאיה מסבירה מה רצתה, אבל עוד לא אומרת שהיא קטעה את שירה.'};
+  const turnText={offer:'שירה יכולה להמשיך או לוותר. היא לא חייבת לענות.',demand:'המשפט דורש משירה לדבר. אפשר להחזיר לה את התור בלי לחייב אותה.'};
+  function reset(){
+    active.fill(null);groups.flat().forEach(button=>button.setAttribute('aria-pressed','false'));
+    line.textContent='';feedback.textContent='';preview.hidden=true;
+  }
+  groups.forEach((buttons,slot)=>buttons.forEach(button=>button.addEventListener('click',()=>{
+    active[slot]=button;buttons.forEach(choice=>choice.setAttribute('aria-pressed',String(choice===button)));
+    const [ack,turn]=active;
+    preview.hidden=!ack||!turn;
+    line.textContent=ack&&turn?`${ack.textContent.trim()} ${turn.textContent.trim()}`:'';
+    const response=[ack&&ackText[ack.dataset.repairAck],turn&&turnText[turn.dataset.repairTurn]].filter(Boolean).join(' ');
+    feedback.textContent=response+(!ack?' בחרו גם מה מאיה אומרת על מה שקרה.':!turn?' בחרו גם מה מאיה מציעה עכשיו.':'');
+    const top=document.querySelector('body > .race-return-map')?.getBoundingClientRect().top??innerHeight;
+    const move=feedback.getBoundingClientRect().bottom-top+8;
+    if(move>0)window.scrollBy({top:move,behavior:'instant'});
+  })));
+  const close=()=>{panel.open=false;reset();};
+  panel.addEventListener('toggle',()=>{if(!panel.open)reset();});
+  practice.addEventListener('toggle',()=>{if(!practice.open)close();});
+  practice.querySelector('[data-practice-skip]').addEventListener('click',close);
+})();

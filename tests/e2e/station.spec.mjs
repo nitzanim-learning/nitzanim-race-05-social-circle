@@ -987,7 +987,7 @@ test('optional speaking turns returns only to the character who asked',async({pa
   expect(await page.evaluate(()=>JSON.stringify(localStorage))).toBe(snapshot); expect(posts).toEqual([]);
 });
 
-test('optional exercise picker opens all five goals only when activated',async({page,context},testInfo)=>{
+test('optional exercise picker opens all six goals only when activated',async({page,context},testInfo)=>{
   await page.addInitScript(team=>localStorage.setItem(`nitzanim_v1_station05_team_${team}`,JSON.stringify({pass:'activity'})),time);
   await page.emulateMedia({reducedMotion:'reduce'}); await open(page);
   const practice=page.locator('#practice-05'), outer=practice.locator(':scope > summary'); await outer.click();
@@ -1002,7 +1002,7 @@ test('optional exercise picker opens all five goals only when activated',async({
   await expect(supportSummary).toBeFocused();
   await page.screenshot({path:testInfo.outputPath('station-05-round32-target.png')});
   await supportSummary.click();
-  for(const id of ['practice-revoice','practice-split-clues','practice-clarify','practice-support','practice-turns']){
+  for(const id of ['practice-revoice','practice-split-clues','practice-clarify','practice-support','practice-turns','practice-repair']){
     const current=practice.locator(`#${id}`), summary=current.locator(':scope > summary');
     await select.selectOption(id); await expect(current).not.toHaveAttribute('open','');
     await expect(summary).not.toBeFocused(); await openButton.press('Enter');
@@ -1023,4 +1023,32 @@ test('optional exercise picker opens all five goals only when activated',async({
   await select.selectOption('practice-turns'); await openButton.click();
   await expect(practice.locator('#practice-turns > summary')).toBeFocused();
   await expect(practice.locator('#practice-turns')).toHaveAttribute('open','');
+});
+
+test('optional repair line names the interruption and returns the turn without pressure',async({page,context},testInfo)=>{
+  await page.addInitScript(team=>localStorage.setItem(`nitzanim_v1_station05_team_${team}`,JSON.stringify({pass:'activity'})),time);
+  await open(page);
+  const practice=page.locator('#practice-05'), outer=practice.locator(':scope > summary');await outer.click();
+  const puzzle=practice.locator('#practice-repair'), heading=puzzle.locator(':scope > summary');await heading.click();
+  const preview=puzzle.locator('#repair-preview'), line=puzzle.locator('#repair-line'), feedback=puzzle.locator('#repair-feedback');
+  const ack=id=>puzzle.locator(`[data-repair-ack=${id}]`), turn=id=>puzzle.locator(`[data-repair-turn=${id}]`);
+  const saved=await page.evaluate(()=>JSON.stringify(localStorage));
+  await expect(preview).toBeHidden(); await turn('demand').press('Enter');
+  await expect(preview).toBeHidden(); await expect(feedback).toContainText('בלי לחייב אותה'); await expect(feedback).toContainText('מה מאיה אומרת');
+  await ack('explain').click(); await expect(line).toContainText('רק רציתי'); await expect(feedback).toContainText('עוד לא אומרת');
+  await ack('own').click(); await expect(line).toContainText('קטעתי אותך'); await expect(turn('demand')).toHaveAttribute('aria-pressed','true');
+  if(testInfo.project.use.hasTouch)await turn('offer').tap(); else await turn('offer').press('Enter');
+  await expect(line).toHaveText('קטעתי אותך באמצע. סליחה. אם תרצי, תמשיכי. אני מקשיבה.');
+  await expect(feedback).toContainText('היא לא חייבת לענות');
+  const area=await feedback.boundingBox(), map=await page.locator('body > .race-return-map').boundingBox();
+  expect(area.y+area.height).toBeLessThanOrEqual(map.y);
+  const audit=await new AxeBuilder({page}).include('#practice-repair').withTags(['wcag2a','wcag2aa','wcag21a','wcag21aa']).analyze();
+  expect(audit.violations.map(issue=>issue.id)).toEqual([]);
+  await puzzle.screenshot({path:testInfo.outputPath('station-05-round33.png')});
+  await practice.locator('[data-practice-skip]').click(); await outer.click(); await heading.click();
+  await expect(preview).toBeHidden(); await expect(puzzle.locator('[aria-pressed=true]')).toHaveCount(0);
+  expect(await page.evaluate(()=>JSON.stringify(localStorage))).toBe(saved); expect(posts).toEqual([]);
+  await page.waitForFunction(async()=>Boolean(navigator.serviceWorker.controller && await caches.match('./js/race-practice.js')));
+  await context.setOffline(true); await page.reload(); await outer.click(); await heading.click();
+  await ack('own').click(); await turn('offer').click(); await expect(preview).toBeVisible();
 });

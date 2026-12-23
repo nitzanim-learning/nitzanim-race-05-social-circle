@@ -12,7 +12,7 @@
 <script src="./js/race-practice.js" defer></script>
 <script src="./js/race-assist.js"></script>
 <link rel="stylesheet" href="css/tokens.css?v=5">
-<link rel="stylesheet" href="style.css?v=15">
+<link rel="stylesheet" href="style.css?v=16">
 <link rel="stylesheet" href="css/v5.css">
 <script type="module" src="js/station-main.js"></script>
 
@@ -368,6 +368,7 @@
           <option value="practice-clarify">לשאול על פרט חסר</option>
           <option value="practice-support">להקשיב ואז להציע עזרה</option>
           <option value="practice-turns">לחזור למי שביקשה עוד זמן</option>
+          <option value="practice-repair">להחזיר את רשות הדיבור אחרי הפרעה</option>
         </select>
         <button type="button" id="practice-picker-open" disabled>פתחו תרגיל</button>
       </div>
@@ -489,6 +490,25 @@
         </div>
         <p id="turns-end-note" role="status" aria-atomic="true"></p>
       </div>
+    </details>
+    <details id="practice-repair">
+      <summary>תרגיל רשות: מה אומרים אחרי שקטענו מישהי?</summary>
+      <p>דמות דמיונית: שירה התחילה להציע רעיון לכרזה, ומאיה קטעה אותה. בחרו שני חלקים למשפט שמאיה יכולה לומר. אפשר לקרוא בלב או לדלג.</p>
+      <p id="repair-ack-label" class="repair-label">מה מאיה אומרת על מה שקרה?</p>
+      <div class="race-practice-actions" role="group" aria-labelledby="repair-ack-label">
+        <button type="button" data-repair-ack="own" aria-pressed="false">קטעתי אותך באמצע. סליחה.</button>
+        <button type="button" data-repair-ack="explain" aria-pressed="false">רק רציתי להגיד את הרעיון שלי.</button>
+      </div>
+      <p id="repair-turn-label" class="repair-label">מה מאיה מציעה עכשיו?</p>
+      <div class="race-practice-actions" role="group" aria-labelledby="repair-turn-label">
+        <button type="button" data-repair-turn="offer" aria-pressed="false">אם תרצי, תמשיכי. אני מקשיבה.</button>
+        <button type="button" data-repair-turn="demand" aria-pressed="false">אז עכשיו את חייבת לסיים.</button>
+      </div>
+      <div id="repair-preview" hidden>
+        <p class="repair-label">המשפט שחיברתן:</p>
+        <p id="repair-line"></p>
+      </div>
+      <p id="repair-feedback" role="status" aria-atomic="true"></p>
     </details>
     <button type="button" data-practice-skip>סגרו את התרגול</button>
   </div>
