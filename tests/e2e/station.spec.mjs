@@ -987,7 +987,7 @@ test('optional speaking turns returns only to the character who asked',async({pa
   expect(await page.evaluate(()=>JSON.stringify(localStorage))).toBe(snapshot); expect(posts).toEqual([]);
 });
 
-test('optional exercise picker opens all eight goals only when activated',async({page,context},testInfo)=>{
+test('optional exercise picker opens all nine goals only when activated',async({page,context},testInfo)=>{
   await page.addInitScript(team=>localStorage.setItem(`nitzanim_v1_station05_team_${team}`,JSON.stringify({pass:'activity'})),time);
   await page.emulateMedia({reducedMotion:'reduce'}); await open(page);
   const practice=page.locator('#practice-05'), outer=practice.locator(':scope > summary'); await outer.click();
@@ -1002,7 +1002,7 @@ test('optional exercise picker opens all eight goals only when activated',async(
   await expect(supportSummary).toBeFocused();
   await page.screenshot({path:testInfo.outputPath('station-05-round32-target.png')});
   await supportSummary.click();
-  for(const id of ['practice-revoice','practice-split-clues','practice-clarify','practice-support','practice-turns','practice-repair','practice-group-plan','practice-evidence']){
+  for(const id of ['practice-revoice','practice-split-clues','practice-clarify','practice-support','practice-turns','practice-repair','practice-group-plan','practice-evidence','practice-permission']){
     const current=practice.locator(`#${id}`), summary=current.locator(':scope > summary');
     await select.selectOption(id); await expect(current).not.toHaveAttribute('open','');
     await expect(summary).not.toBeFocused(); await openButton.press('Enter');
@@ -1111,4 +1111,31 @@ test('optional evidence sort keeps two possible motives separate from what was s
   await context.setOffline(true);await page.reload();await outer.click();await heading.click();
   await pick(0,'guess').click();await pick(1,'seen').click();await pick(2,'guess').click();await check.click();
   await expect(feedback).toContainText('שני ההסברים אפשריים');
+});
+
+test('optional permission preview distinguishes a new audience from adding the name',async({page,context},testInfo)=>{
+  await page.addInitScript(team=>localStorage.setItem(`nitzanim_v1_station05_team_${team}`,JSON.stringify({pass:'activity'})),time);
+  await page.emulateMedia({reducedMotion:'reduce'});await open(page);
+  const practice=page.locator('#practice-05'), outer=practice.locator(':scope > summary');await outer.click();
+  const panel=practice.locator('#practice-permission'), heading=panel.locator(':scope > summary');await heading.click();
+  const preview=panel.locator('.permission-preview'), message=panel.locator('#permission-message'), note=panel.locator('#permission-note');
+  const pick=(kind,id)=>panel.locator(`[data-permission-${kind}=${id}]`);
+  const saved=await page.evaluate(()=>JSON.stringify(localStorage));
+  await expect(preview).toBeHidden();await pick('detail','name').press('Enter');await expect(preview).toBeHidden();
+  if(testInfo.project.use.hasTouch)await pick('audience','class').tap();else await pick('audience','class').press('Enter');
+  await expect(preview).toBeVisible();await expect(message).toContainText('דנה');await expect(note).toContainText('השאירו רק את הרעיון');
+  await pick('audience','other').click();await expect(note).toContainText('גם הכיתה וגם השם');
+  await pick('detail','idea').click();await expect(message).not.toContainText('דנה');await expect(note).toContainText('שאלו אותה לפני שמשתפות כיתה אחרת');
+  await pick('audience','class').click();await expect(note).toContainText('זה מתאים למה שדנה ביקשה');
+  const area=await note.boundingBox(), map=await page.locator('body > .race-return-map').boundingBox();
+  expect(area.y+area.height).toBeLessThanOrEqual(map.y);
+  const audit=await new AxeBuilder({page}).include('#practice-permission').withTags(['wcag2a','wcag2aa','wcag21a','wcag21aa']).analyze();
+  expect(audit.violations.map(issue=>[issue.id,issue.nodes.map(node=>[node.target,node.failureSummary])])).toEqual([]);
+  await panel.screenshot({path:testInfo.outputPath('station-05-round36.png')});
+  await practice.locator('[data-practice-skip]').click();await outer.click();await heading.click();
+  await expect(preview).toBeHidden();await expect(panel.locator('[aria-pressed=true]')).toHaveCount(0);
+  expect(await page.evaluate(()=>JSON.stringify(localStorage))).toBe(saved);expect(posts).toEqual([]);
+  await page.waitForFunction(async()=>Boolean(navigator.serviceWorker.controller&&await caches.match('./js/race-practice.js')));
+  await context.setOffline(true);await page.reload();await outer.click();await heading.click();
+  await pick('audience','other').click();await pick('detail','idea').click();await expect(note).toContainText('שאלו אותה');
 });
