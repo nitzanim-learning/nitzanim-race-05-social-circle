@@ -431,6 +431,30 @@ const listening=$('listening-order'), listeningReply=$('listening-reply');
 const listeningCheck=$('listening-check'), listeningChoices=[...listening.querySelectorAll('[data-order-choice]')];
 const actionLabels={light:'להדליק את האור',door:'לפתוח את הדלת',bell:'לצלצל בפעמון'};
 let listeningActions=[];
+const cardOrderPanel=$('listening-cards'), cardOrderCheck=$('card-order-check');
+const cardOrderButtons=[...cardOrderPanel.querySelectorAll('[data-card-order]')];
+const cardOrderLabels={tree:'עץ',moon:'ירח',star:'כוכב',cloud:'ענן'};
+let cardOrder=[];
+function paintCardOrder() {
+  cardOrderButtons.forEach(button=>{
+    const chosen=cardOrder.includes(button.dataset.cardOrder);
+    button.setAttribute('aria-pressed',String(chosen)); button.classList.toggle('outline',!chosen);
+  });
+  cardOrderCheck.disabled=cardOrder.length!==cardOrderButtons.length;
+  text('card-order-current',cardOrder.length?`הסדר שבחרתן: ${cardOrder.map((key,i)=>`${i+1}. ${cardOrderLabels[key]}`).join(' · ')}`:'עדיין לא בחרתן קלפים.');
+}
+function clearCardOrder() { cardOrder=[]; text('card-order-reply',''); paintCardOrder(); }
+cardOrderPanel.addEventListener('toggle',()=>{if(!cardOrderPanel.open){clearCardOrder();cardOrderPanel.querySelectorAll('details').forEach(clue=>{clue.open=false;});}});
+cardOrderButtons.forEach(button=>button.addEventListener('click',()=>{
+  const key=button.dataset.cardOrder;
+  cardOrder=cardOrder.includes(key)?cardOrder.filter(item=>item!==key):[...cardOrder,key];
+  text('card-order-reply',''); paintCardOrder();
+}));
+cardOrderCheck.addEventListener('click',()=>{
+  if(cardOrderCheck.disabled || cardOrderPanel.hidden || !cardOrderPanel.open) return;
+  const pos=key=>cardOrder.indexOf(key), moon=pos('moon');
+  text('card-order-reply',pos('tree')>pos('cloud')?'חזרו לרמז 1: האם העץ לפני הענן?':pos('star')+1!==pos('cloud')?'חזרו לרמז 2: יש רווח בין הכוכב לענן, או שהם הפוכים.':moon===0||moon===3?'חזרו לרמז 3: הירח לא יכול להיות בקצה.':'כל הרמזים מתאימים. הסבירו למה הירח בין העץ לכוכב.');
+});
 function paintListening() {
   listeningChoices.forEach(button=>{
     const chosen=listeningActions.includes(button.dataset.orderChoice);
@@ -443,6 +467,7 @@ function paintListening() {
 }
 function clearListening() {
   listeningActions=[]; listeningReply.textContent='';
+  cardOrderPanel.hidden=true; clearCardOrder();
   listening.querySelectorAll('details').forEach(clue=>{clue.open=false;}); paintListening();
 }
 function resetListening() { listening.open=false; clearListening(); }
@@ -457,6 +482,7 @@ listeningCheck.addEventListener('click',()=>{
   if(listeningCheck.disabled || !listening.open) return;
   const position=key=>listeningActions.indexOf(key);
   listeningReply.textContent=position('light')>position('door')?'בדקו שוב את הרמז הראשון: מה צריך לקרות לפני פתיחת הדלת?':position('door')>position('bell')?'בדקו שוב את הרמז השני: מה צריך לקרות לפני הצלצול?':'שני הרמזים מתאימים לסדר הזה. הסבירו למה אי אפשר להחליף בין שתי הפעולות האחרונות.';
+  if(position('light')<position('door') && position('door')<position('bell')) cardOrderPanel.hidden=false;
   const returnTop=document.querySelector('body > .race-return-map')?.getBoundingClientRect().top ?? innerHeight;
   if(listeningReply.getBoundingClientRect().bottom>returnTop) listeningReply.scrollIntoView({block:'center',behavior:'instant'});
 });
