@@ -260,6 +260,28 @@ function drawDiagram() {
   description.textContent = `גריד של שתי שורות ושלושה טורים. ${positions.join('. ')}.`;
   $('diagram-text-cells').replaceChildren(...positions.map(position => Object.assign(document.createElement('li'),{textContent:position})));
 }
+const clarify = $('clarify-practice');
+const clarifyReply = $('clarify-reply');
+const clarifyChoices = [...clarify.querySelectorAll('button[data-clarify]')];
+const clarifyFeedback = {
+  repeat:'זו בקשה טובה כשלא שמעתן. כאן שמעתן את ההוראה, אבל עדיין יש שני מקומות אפשריים. נסו לשאול על הצד.',
+  side:'השאלה מבחינה בין שני המקומות. האדריכלית יכולה לענות: ״משמאל לריבוע״. עכשיו הבונות יכולות לחזור על ההוראה במילים שלהן.',
+  color:'הצבע לא אומר באיזה צד לשים את העיגול. נסו שאלה על המיקום.'
+};
+function resetClarify() {
+  clarifyChoices.forEach(button=>button.setAttribute('aria-pressed','false'));
+  clarifyReply.textContent='';
+}
+clarify.addEventListener('toggle',()=>{
+  if(!clarify.open) resetClarify();
+  else if(diagramVisible) { diagramVisible=false; updateDiagram(); }
+});
+clarifyChoices.forEach(button=>button.addEventListener('click',()=>{
+  clarifyChoices.forEach(choice=>choice.setAttribute('aria-pressed',String(choice===button)));
+  clarifyReply.textContent=clarifyFeedback[button.dataset.clarify];
+  const returnTop=document.querySelector('body > .race-return-map')?.getBoundingClientRect().top ?? innerHeight;
+  if(clarifyReply.getBoundingClientRect().bottom>returnTop) clarifyReply.scrollIntoView({block:'center',behavior:'instant'});
+}));
 const board = $('builder-board');
 const boardStatus = $('builder-feedback');
 const rowHint = $('builder-rows'), rowStatus = $('builder-rows-feedback');
@@ -316,7 +338,7 @@ function updateDiagram() {
   $('diagram-toggle').textContent = diagramVisible ? 'הסתרת תרשים' : 'הצגת תרשים';
   $('diagram-toggle').setAttribute('aria-expanded', String(diagramVisible));
   if (diagramVisible) {
-    board.open = false;
+    board.open = false; clarify.open=false;
     diagram.setAttribute('aria-describedby', 'diagram-description');
     drawDiagram();
   } else {
@@ -509,7 +531,7 @@ function pass(method) {
 }
 buttons.forEach(btn => btn.addEventListener('click', () => {
   if (state.timer || state.pass) return;
-  state.mode = btn.dataset.mode; view = null; diagramVisible = false; save();
+  state.mode = btn.dataset.mode; view = null; diagramVisible = false; clarify.open=false; save();
   transition(() => { render(); $('roles-heading').focus(); }); cue();
 }));
 roles.forEach((role,i) => role.addEventListener('toggle', () => {
@@ -593,7 +615,7 @@ $('demo-exit').addEventListener('click', () => {
   clearSpin(); render(); $('staff-logo').focus();
 });
 function switchTeam(id) {
-  board.open = false; boardStatus.textContent = '';
+  board.open = false; clarify.open=false; resetClarify(); boardStatus.textContent = '';
   save(); team = id; state = readTeam(team); peer = peerEnabled ? readPeer(team) : defaultPeer(); view = null; diagramVisible = false;
   const url = new URL(location.href); url.searchParams.set('teamId', team); history.replaceState(null, '', url);
   clearSpin(); setActive(); $('team-dialog').close(); render(); $('page-title').scrollIntoView({block:'start'});
