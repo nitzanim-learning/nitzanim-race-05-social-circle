@@ -159,6 +159,16 @@
           <ol><li>כל אחת בתורה יכולה לומר: ״מתאים לי״, ״יש לי הצעה לשינוי״ או ״אני עוברת״.</li><li>אם עלתה הצעה לשינוי, חזרו עליה במילים שלכן ובדקו אם אפשר לשלב אותה.</li></ol>
           <p>גם אם לא כולן מסכימות, אפשר להמשיך. לא צריך לכתוב מי אמרה מה.</p>
         </details>
+        <details class="more-panel" id="pressure-challenge" hidden>
+          <summary>אתגר נוסף: שתי הפתעות</summary>
+          <p>בחרו הצעה מהסבב ונסו לשמור על מה שטוב בה גם כשהמצב משתנה. מדברות על הדמויות בלבד. אפשר לדלג לסיום בכל רגע.</p>
+          <div id="pressure-cards" class="dilemma" role="status" aria-atomic="true" hidden>
+            <p><strong>הפתעה ראשונה</strong>: <span id="pressure-first"></span></p>
+            <p id="pressure-second-line" hidden><strong>הפתעה שנייה</strong>: <span id="pressure-second"></span></p>
+            <p id="pressure-action"></p>
+          </div>
+          <div class="actions"><button class="button outline" type="button" id="pressure-draw" aria-controls="pressure-cards">שלפו הפתעה ראשונה</button></div>
+        </details>
       </div>
       <div class="clock-panel">
         <div><p class="small-label">שעון לשני הסבבים</p><div id="clock" dir="ltr" role="timer" aria-label="זמן נותר">00:00</div></div>
