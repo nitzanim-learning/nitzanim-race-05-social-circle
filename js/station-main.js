@@ -595,6 +595,9 @@ function updateCard() {
     $('twist').hidden = state.round !== 2 || !card;
     $('twist-text').textContent = state.round === 2 ? card?.twist ?? '' : '';
   }
+  const revision = $('decision-revision');
+  revision.hidden = state.mode !== 'circle' || state.round !== 2 || !card || Boolean(state.pass);
+  if (revision.hidden) revision.querySelectorAll('details[open]').forEach(panel => { panel.open = false; });
   updatePressure();
 }
 const activityNames = {architect:'אדריכליות בעיניים עצומות', circle:'מעגל ההחלטות'};
