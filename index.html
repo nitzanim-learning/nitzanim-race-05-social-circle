@@ -12,7 +12,7 @@
 <script src="./js/race-practice.js" defer></script>
 <script src="./js/race-assist.js"></script>
 <link rel="stylesheet" href="css/tokens.css?v=5">
-<link rel="stylesheet" href="style.css?v=8">
+<link rel="stylesheet" href="style.css?v=9">
 <link rel="stylesheet" href="css/v5.css">
 <script type="module" src="js/station-main.js"></script>
 
@@ -167,6 +167,14 @@
             <button type="button" class="button outline" data-clarify="color" aria-pressed="false">באיזה צבע העיגול?</button>
           </div>
           <p id="clarify-reply" role="status" aria-atomic="true"></p>
+        </details>
+        <details class="more-panel" id="perspective-practice">
+          <summary>תרגול רשות: מימין של מי?</summary>
+          <p>שתי קוראות יושבות משני צדי לוח דמיוני. שתיהן מסתכלות אל המרכז. בחרו קוראת, התחילו מהכוכב במרכז, והתקדמו משבצת אחת לפנים ואז משבצת אחת לימין שלה.</p>
+          <div class="actions" role="group" aria-label="בחירת נקודת מבט"><button type="button" class="button" data-seat-view="far" aria-pressed="true">קוראת בקצה העליון</button><button type="button" class="button outline" data-seat-view="near" aria-pressed="false">קוראת בקצה התחתון</button></div>
+          <div id="perspective-board" role="group" aria-label="לוח דמיוני של שלוש על שלוש משבצות"></div>
+          <p id="perspective-view" class="small-label"></p>
+          <p id="perspective-reply" role="status" aria-atomic="true"></p>
         </details>
       </div>
       <div id="circle" hidden>
