@@ -134,6 +134,7 @@ main .hero{padding-block:1rem}
 
 #perspective-board{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.4rem;max-width:19rem;margin:.75rem 0}
 #perspective-board .button{min-width:0;min-height:44px;padding:.3rem}
+#card-order-current,#card-order-reply{margin-block:.6rem}
 #perspective-board [data-route-step]{border:2px dashed #2a5162;outline:1px solid #2a5162;outline-offset:-4px}
 #checkback-practice{min-inline-size:0;border:1px solid var(--border);border-radius:8px;padding:.6rem .8rem;margin-block:1rem}
 #checkback-practice legend{font-weight:700;padding-inline:.3rem}

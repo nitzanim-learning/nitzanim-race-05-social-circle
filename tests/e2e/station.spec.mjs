@@ -618,7 +618,7 @@ test('optional listening sequence combines two spoken clues and resets without w
   await expect(page.locator('#roles-heading')).toBeFocused();
   await page.locator('#puzzle-shelf > summary').click();
   await summary.press('Enter'); await expect(card).toHaveAttribute('open',''); await expect(check).toBeDisabled();
-  for(const clue of await card.locator('details > summary').all()) {
+  for(const clue of await card.locator(':scope > details:not(#listening-cards) > summary').all()) {
     await clue.press('Enter'); await expect(clue.locator('..')).toHaveAttribute('open','');
   }
   await expect(card.locator('details[open]')).toHaveCount(2);
@@ -799,4 +799,22 @@ test('optional decision check offers spoken revision prompts only after a twist'
   await revision.screenshot({path:testInfo.outputPath('station-05-round24.png')});
   await page.reload(); await choice.locator(':scope > summary').click(); await expect(revision).toBeVisible();
   await expect(revision.locator('details[open]')).toHaveCount(0); expect(posts).toEqual([]);
+});
+
+test('optional four-card listening round combines relative and adjacent clues',async({page},testInfo)=>{
+  await open(page); await page.locator('[data-mode="circle"]').click();
+  const shelf=page.locator('#puzzle-shelf'); await shelf.locator(':scope > summary').click();
+  const order=shelf.locator('#listening-order'); await order.locator(':scope > summary').click();
+  const cards=order.locator('#listening-cards'); await expect(cards).toBeHidden();
+  for(const key of ['light','door','bell']) await order.locator(`[data-order-choice=${key}]`).click();
+  await order.locator('#listening-check').click(); await cards.locator(':scope > summary').click();
+  const check=cards.locator('#card-order-check'), reply=cards.locator('#card-order-reply');
+  const select=async list=>{for(const key of list) await cards.locator(`[data-card-order=${key}]`).click();};
+  await expect(check).toBeDisabled(); await cards.locator('details summary').first().press('Enter');
+  await select(['tree','star','cloud','moon']); await check.click(); await expect(reply).toContainText('הירח לא יכול להיות בקצה');
+  await select(['tree','star','cloud','moon','tree','moon','star','cloud']); await check.press('Enter');
+  await expect(reply).toContainText('כל הרמזים מתאימים'); await expect(cards.locator('#card-order-current')).toContainText('2. ירח');
+  await cards.screenshot({path:testInfo.outputPath('station-05-round25.png')});
+  await order.locator(':scope > summary').click(); await order.locator(':scope > summary').click(); await expect(cards).toBeHidden();
+  expect(posts).toEqual([]);
 });
