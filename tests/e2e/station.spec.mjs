@@ -937,3 +937,30 @@ test('optional two detail clarification works in either order and rejects assump
   }
   expect(await page.evaluate(()=>JSON.stringify(localStorage))).toBe(snapshot); expect(posts).toEqual([]);
 });
+
+test('optional support changes from listening to thinking together and resets',async({page},testInfo)=>{
+  await page.addInitScript(team=>localStorage.setItem(`nitzanim_v1_station05_team_${team}`,JSON.stringify({pass:'activity'})),time);
+  await page.emulateMedia({reducedMotion:'reduce'}); await open(page);
+  const practice=page.locator('#practice-05'); await practice.locator(':scope > summary').click();
+  const puzzle=practice.locator('#practice-support'); await puzzle.locator(':scope > summary').press('Enter');
+  const next=puzzle.locator('#practice-support-next'), reply=puzzle.locator('#practice-support-first');
+  const outcome=puzzle.locator('#practice-support-result');
+  const first=key=>puzzle.locator(`[data-support-first=${key}]`);
+  const second=key=>next.locator(`[data-support-next=${key}]`);
+  const snapshot=await page.evaluate(()=>JSON.stringify(localStorage));
+  await first('fix').click(); await expect(reply).toContainText('ביקשה קודם לספר'); await expect(next).toBeHidden();
+  await first('dismiss').press('Enter'); await expect(reply).toContainText('לאכזבה'); await expect(next).toBeHidden();
+  await first('listen').press('Enter'); await expect(next).toBeVisible(); await expect(reply).toContainText('כמו שביקשה');
+  for(const [key,text] of [['take','פתרון במקומה'],['delay','כבר הקשבת'],['together','בלי להחליט בשבילה']]){
+    await second(key).press('Enter'); await expect(outcome).toContainText(text);
+  }
+  const audit=await new AxeBuilder({page}).include('#practice-support').withTags(['wcag2a','wcag2aa','wcag21a','wcag21aa']).analyze();
+  expect(audit.violations.map(issue=>issue.id)).toEqual([]);
+  await puzzle.screenshot({path:testInfo.outputPath('station-05-round30.png')});
+  await first('fix').press('Enter'); await expect(next).toBeHidden(); await expect(outcome).toBeEmpty();
+  await first('listen').press('Enter'); await second('together').press('Enter');
+  await practice.locator('[data-practice-skip]').click(); await practice.locator(':scope > summary').click();
+  await puzzle.locator(':scope > summary').click(); await expect(puzzle.locator('[aria-pressed=true]')).toHaveCount(0);
+  await expect(next).toBeHidden(); await expect(reply).toBeEmpty();
+  expect(await page.evaluate(()=>JSON.stringify(localStorage))).toBe(snapshot); expect(posts).toEqual([]);
+});
