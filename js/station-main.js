@@ -288,11 +288,17 @@ function resetCheckback(show=false) {
   checkback.hidden=!show;
   checkbackButtons.forEach(button=>button.setAttribute('aria-pressed','false'));
   text('checkback-status','');
+  if(perspectiveCells.length) perspectiveCells.forEach(cell=>cell.removeAttribute('data-route-step'));
+  text('checkback-step','');
 }
 checkbackButtons.forEach(button=>button.addEventListener('click',()=>{
   if(checkback.hidden || !perspective.open || diagramVisible) return;
   checkbackButtons.forEach(option=>option.setAttribute('aria-pressed',String(option===button)));
   text('checkback-status',button.dataset.checkback==='forward'?'נכון. שחזרתן את סדר הצעדים. אפשר לשאול: ״קודם לפנים ואז לימין שלך, נכון?״':'אותה משבצת, אבל הסדר התהפך. חזרו להוראה ובדקו מה נאמר קודם.');
+  const forwardFirst=button.dataset.checkback==='forward';
+  const halfway=seat==='far'?(forwardFirst?7:3):(forwardFirst?1:5);
+  perspectiveCells.forEach((cell,i)=>cell.toggleAttribute('data-route-step',i===halfway));
+  text('checkback-step',`במסלול שבחרתן עוברים קודם במשבצת ${halfway+1} (מסגרת מקווקוות), ומסיימים במשבצת ${seat==='far'?7:3}. נסו גם את הסדר השני והשוו.`);
   const reply=$('checkback-status');
   const returnTop=document.querySelector('body > .race-return-map')?.getBoundingClientRect().top ?? innerHeight;
   if(reply.getBoundingClientRect().bottom>returnTop) reply.scrollIntoView({block:'center',behavior:'instant'});
