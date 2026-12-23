@@ -418,6 +418,7 @@ test('two optional surprises build on the same decision without blocking the rac
   await page.locator('#start').click(); await page.clock.fastForward(35_000); await page.locator('#rotate-roles').click();
   await expect(challenge).toBeVisible();
   await expect(challenge).not.toHaveAttribute('open','');
+  await expect(challenge).toContainText('השעון ממשיך לרוץ');
   await expect(page.locator('#open-wrapup')).toBeEnabled();
   await challenge.locator('summary').click();
   const draw=challenge.locator('#pressure-draw');
