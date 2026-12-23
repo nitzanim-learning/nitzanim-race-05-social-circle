@@ -12,7 +12,7 @@
 <script src="./js/race-practice.js" defer></script>
 <script src="./js/race-assist.js"></script>
 <link rel="stylesheet" href="css/tokens.css?v=5">
-<link rel="stylesheet" href="style.css?v=12">
+<link rel="stylesheet" href="style.css?v=13">
 <link rel="stylesheet" href="css/v5.css">
 <script type="module" src="js/station-main.js"></script>
 
@@ -428,6 +428,27 @@
           <button type="button" data-clarify-plan="match" aria-pressed="false">לוח הספרייה אחרי הפסקת האוכל</button>
         </div>
         <p id="practice-clarify-result" role="status" aria-atomic="true"></p>
+      </div>
+    </details>
+    <details id="practice-support">
+      <summary>תרגיל רשות: להקשיב עכשיו, לעזור כשמבקשים</summary>
+      <p>קראו את הסיפור הדמיוני ובחרו תשובה בכל שלב. אפשר להקריא, לקרוא בשקט או לדלג.</p>
+      <blockquote class="support-line">״הכרזה שהכנתי התקמטה. אני מאוכזבת ורוצה לספר מה קרה.״</blockquote>
+      <div class="race-practice-actions" role="group" aria-label="תשובה לבקשה להקשיב">
+        <button type="button" data-support-first="fix" aria-pressed="false">אכין לך כרזה חדשה.</button>
+        <button type="button" data-support-first="listen" aria-pressed="false">אני מקשיבה. רוצה לספר מה קרה?</button>
+        <button type="button" data-support-first="dismiss" aria-pressed="false">זה רק נייר, לא נורא.</button>
+      </div>
+      <p id="practice-support-first" role="status" aria-atomic="true"></p>
+      <div id="practice-support-next" hidden>
+        <p class="support-step">אחרי שסיפרה, הדמות מבקשת משהו אחר:</p>
+        <blockquote class="support-line">״עכשיו אני רוצה לחשוב יחד מה אפשר לעשות עם הכרזה.״</blockquote>
+        <div class="race-practice-actions" role="group" aria-label="תשובה לבקשה לחשוב יחד">
+          <button type="button" data-support-next="delay" aria-pressed="false">בואי רק תספרי שוב.</button>
+          <button type="button" data-support-next="take" aria-pressed="false">אני כבר אחליט בשבילך.</button>
+          <button type="button" data-support-next="together" aria-pressed="false">נחשוב יחד, ואת תבחרי מה מתאים לך.</button>
+        </div>
+        <p id="practice-support-result" role="status" aria-atomic="true"></p>
       </div>
     </details>
     <button type="button" data-practice-skip>סגרו את התרגול</button>
