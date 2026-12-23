@@ -243,3 +243,35 @@ document.addEventListener('click', event => {
   practice.addEventListener('toggle',()=>{if(!practice.open)close();});
   practice.querySelector('[data-practice-skip]').addEventListener('click',close);
 })();
+
+(() => {
+  const panel=document.getElementById('practice-group-plan');
+  if(!panel)return;
+  const practice=panel.closest('[data-station-practice]');
+  const ask=[...panel.querySelectorAll('[data-group-ask]')], choices=[...panel.querySelectorAll('[data-group-choice]')];
+  const askNote=panel.querySelector('#group-plan-ask-note'), next=panel.querySelector('#group-plan-next'), result=panel.querySelector('#group-plan-choice-note');
+  const plans={middle:'רואים את השלט, אבל הוא עדיין מפריע למעבר.',hide:'המעבר פנוי, אבל קשה לראות את השלט מאחורי הדלת.',wall:'השלט גלוי והמעבר נשאר פנוי. זו הצעה, עוד לא החלטה. שאלו את כולן: איך זה נשמע? נשאר משהו שלא הבאנו בחשבון?'};
+  const select=(buttons,picked)=>buttons.forEach(button=>button.setAttribute('aria-pressed',String(button===picked)));
+  const keepVisible=note=>{
+    const limit=document.querySelector('body > .race-return-map')?.getBoundingClientRect().top??innerHeight;
+    const gap=note.getBoundingClientRect().bottom-limit+8;
+    if(gap>0)window.scrollBy({top:gap,behavior:'instant'});
+  };
+  const resetChoices=()=>{select(choices,null);result.textContent='';};
+  const reset=()=>{select(ask,null);askNote.textContent='';next.hidden=true;resetChoices();};
+  ask.forEach(button=>button.addEventListener('click',()=>{
+    if(button.getAttribute('aria-pressed')==='true')return;
+    select(ask,button);resetChoices();
+    const invite=button.dataset.groupAsk==='invite';
+    next.hidden=!invite;
+    askNote.textContent=invite?'ליה: כדאי שיראו את השלט, אבל חשוב להשאיר את המעבר פנוי.':'שתיים אמרו שהן בעד. זה לא אומר מה ליה חושבת.';
+    keepVisible(askNote);
+  }));
+  choices.forEach(button=>button.addEventListener('click',()=>{
+    select(choices,button);result.textContent=plans[button.dataset.groupChoice];keepVisible(result);
+  }));
+  const close=()=>{panel.open=false;reset();};
+  panel.addEventListener('toggle',()=>{if(!panel.open)reset();});
+  practice.addEventListener('toggle',()=>{if(!practice.open)close();});
+  practice.querySelector('[data-practice-skip]').addEventListener('click',close);
+})();

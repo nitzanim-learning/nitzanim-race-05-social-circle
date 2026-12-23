@@ -987,7 +987,7 @@ test('optional speaking turns returns only to the character who asked',async({pa
   expect(await page.evaluate(()=>JSON.stringify(localStorage))).toBe(snapshot); expect(posts).toEqual([]);
 });
 
-test('optional exercise picker opens all six goals only when activated',async({page,context},testInfo)=>{
+test('optional exercise picker opens all seven goals only when activated',async({page,context},testInfo)=>{
   await page.addInitScript(team=>localStorage.setItem(`nitzanim_v1_station05_team_${team}`,JSON.stringify({pass:'activity'})),time);
   await page.emulateMedia({reducedMotion:'reduce'}); await open(page);
   const practice=page.locator('#practice-05'), outer=practice.locator(':scope > summary'); await outer.click();
@@ -1002,7 +1002,7 @@ test('optional exercise picker opens all six goals only when activated',async({p
   await expect(supportSummary).toBeFocused();
   await page.screenshot({path:testInfo.outputPath('station-05-round32-target.png')});
   await supportSummary.click();
-  for(const id of ['practice-revoice','practice-split-clues','practice-clarify','practice-support','practice-turns','practice-repair']){
+  for(const id of ['practice-revoice','practice-split-clues','practice-clarify','practice-support','practice-turns','practice-repair','practice-group-plan']){
     const current=practice.locator(`#${id}`), summary=current.locator(':scope > summary');
     await select.selectOption(id); await expect(current).not.toHaveAttribute('open','');
     await expect(summary).not.toBeFocused(); await openButton.press('Enter');
@@ -1051,4 +1051,33 @@ test('optional repair line names the interruption and returns the turn without p
   await page.waitForFunction(async()=>Boolean(navigator.serviceWorker.controller && await caches.match('./js/race-practice.js')));
   await context.setOffline(true); await page.reload(); await outer.click(); await heading.click();
   await ack('own').click(); await turn('offer').click(); await expect(preview).toBeVisible();
+});
+
+test('optional group proposal considers a concern before checking the revised idea',async({page,context},testInfo)=>{
+  await page.addInitScript(team=>localStorage.setItem(`nitzanim_v1_station05_team_${team}`,JSON.stringify({pass:'activity'})),time);
+  await page.emulateMedia({reducedMotion:'reduce'});await open(page);
+  const practice=page.locator('#practice-05'), outer=practice.locator(':scope > summary');await outer.click();
+  const puzzle=practice.locator('#practice-group-plan'), heading=puzzle.locator(':scope > summary');await heading.click();
+  const next=puzzle.locator('#group-plan-next'), reply=puzzle.locator('#group-plan-ask-note'), result=puzzle.locator('#group-plan-choice-note');
+  const ask=id=>puzzle.locator(`[data-group-ask=${id}]`), choice=id=>puzzle.locator(`[data-group-choice=${id}]`);
+  const saved=await page.evaluate(()=>JSON.stringify(localStorage));
+  await expect(next).toBeHidden();await ask('vote').press('Enter');await expect(next).toBeHidden();
+  await expect(reply).toContainText('זה לא אומר מה ליה חושבת');
+  if(testInfo.project.use.hasTouch)await ask('invite').tap();else await ask('invite').press('Enter');
+  await expect(reply).toContainText('להשאיר את המעבר פנוי');await expect(next).toBeVisible();
+  await choice('middle').click();await expect(result).toContainText('עדיין מפריע למעבר');
+  await choice('hide').click();await expect(result).toContainText('קשה לראות את השלט');
+  await choice('wall').click();await expect(result).toContainText('זו הצעה, עוד לא החלטה');
+  const area=await result.boundingBox(), map=await page.locator('body > .race-return-map').boundingBox();
+  expect(area.y+area.height).toBeLessThanOrEqual(map.y);
+  const audit=await new AxeBuilder({page}).include('#practice-group-plan').withTags(['wcag2a','wcag2aa','wcag21a','wcag21aa']).analyze();
+  expect(audit.violations.map(issue=>issue.id)).toEqual([]);
+  await puzzle.screenshot({path:testInfo.outputPath('station-05-round34.png')});
+  await ask('vote').click();await expect(next).toBeHidden();await ask('invite').click();await expect(result).toBeEmpty();
+  await practice.locator('[data-practice-skip]').click();await outer.click();await heading.click();
+  await expect(next).toBeHidden();await expect(puzzle.locator('[aria-pressed=true]')).toHaveCount(0);
+  expect(await page.evaluate(()=>JSON.stringify(localStorage))).toBe(saved);expect(posts).toEqual([]);
+  await page.waitForFunction(async()=>Boolean(navigator.serviceWorker.controller&&await caches.match('./js/race-practice.js')));
+  await context.setOffline(true);await page.reload();await outer.click();await heading.click();
+  await ask('invite').click();await choice('wall').click();await expect(result).toContainText('נשאר משהו שלא הבאנו בחשבון');
 });

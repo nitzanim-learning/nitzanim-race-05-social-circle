@@ -197,3 +197,9 @@ main .hero{padding-block:1rem}
 #repair-preview { padding: .4rem .65rem; border-inline-start: 3px solid #d2adff; border-radius: .45rem; background: #302247; }
 #repair-preview[hidden] { display: none; }
 #repair-preview p { margin-block: .2rem; }
+#practice-group-plan .group-plan-label { margin-block: .55rem .2rem; font-weight: 700; }
+#practice-group-plan .race-practice-actions { margin-block-start: .25rem; }
+#practice-group-plan button { min-height: 44px; }
+#practice-group-plan .group-plan-feedback { padding: .4rem .65rem; border-inline-start: 3px solid #d2adff; border-radius: .45rem; background: #302247; }
+#practice-group-plan .group-plan-feedback:empty { display: none; }
+#group-plan-next[hidden] { display: none; }
