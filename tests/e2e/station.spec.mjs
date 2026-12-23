@@ -615,8 +615,11 @@ test('optional listening sequence combines two spoken clues and resets without w
   const card=page.locator('#listening-order'), summary=card.locator(':scope > summary');
   const check=card.locator('#listening-check'), reply=card.locator('#listening-reply');
   const pick=key=>card.locator(`[data-order-choice="${key}"]`);
-  await summary.press('Enter'); await expect(check).toBeDisabled();
-  for(const clue of await card.locator('details > summary').all()) await clue.press('Enter');
+  await expect(page.locator('#roles-heading')).toBeFocused();
+  await summary.press('Enter'); await expect(card).toHaveAttribute('open',''); await expect(check).toBeDisabled();
+  for(const clue of await card.locator('details > summary').all()) {
+    await clue.press('Enter'); await expect(clue.locator('..')).toHaveAttribute('open','');
+  }
   await expect(card.locator('details[open]')).toHaveCount(2);
   await pick('door').click(); await pick('bell').click(); await pick('light').click(); await check.click();
   await expect(reply).toContainText('בדקו שוב את הרמז הראשון');
@@ -628,5 +631,27 @@ test('optional listening sequence combines two spoken clues and resets without w
   await card.screenshot({path:testInfo.outputPath('station-05-round16.png')});
   await summary.click(); await summary.press('Enter'); await expect(check).toBeDisabled();
   await expect(card.locator('details[open]')).toHaveCount(0); await expect(reply).toBeEmpty();
+  await expect(page.locator('#start')).toBeEnabled(); expect(posts).toEqual([]);
+});
+
+test('optional clue filter removes repeated information then combines two distinct clues',async({page},testInfo)=>{
+  await open(page); await page.locator('[data-mode="circle"]').click();
+  const puzzle=page.locator('#clue-filter'), summary=puzzle.locator(':scope > summary');
+  const clues=puzzle.locator('[data-filter-word]'), check=puzzle.locator('#filter-check');
+  const status=puzzle.locator('#filter-status'), guess=puzzle.locator('#filter-guess');
+  await summary.press('Enter'); await expect(check).toBeDisabled(); await expect(guess).toBeHidden();
+  await clues.nth(0).click(); await clues.nth(1).click(); await check.click();
+  await expect(status).toContainText('אלה שני רמזים שונים'); await expect(guess).toBeHidden();
+  await clues.nth(2).click(); await expect(status).toContainText('כבר בחרתן שני רמזים');
+  await clues.nth(1).press('Enter'); await clues.nth(3).click(); await check.click();
+  await expect(status).toContainText('מחט וצפון'); await expect(guess).toBeVisible();
+  await guess.getByRole('button',{name:'מפה'}).click(); await expect(guess.getByRole('status')).toContainText('אין בה מחט');
+  await guess.getByRole('button',{name:'מצפן'}).press('Enter'); await expect(guess.getByRole('status')).toContainText('מחט של מצפן');
+  await expect(guess.getByRole('button',{name:'מצפן'})).toHaveAttribute('aria-pressed','true');
+  await page.mouse.move(4,4);
+  await puzzle.screenshot({path:testInfo.outputPath('station-05-round17.png')});
+  await summary.click(); await summary.press('Enter');
+  await expect(check).toBeDisabled(); await expect(guess).toBeHidden();
+  await expect(clues.nth(0)).toHaveAttribute('aria-pressed','false');
   await expect(page.locator('#start')).toBeEnabled(); expect(posts).toEqual([]);
 });
