@@ -282,6 +282,46 @@ clarifyChoices.forEach(button=>button.addEventListener('click',()=>{
   const returnTop=document.querySelector('body > .race-return-map')?.getBoundingClientRect().top ?? innerHeight;
   if(clarifyReply.getBoundingClientRect().bottom>returnTop) clarifyReply.scrollIntoView({block:'center',behavior:'instant'});
 }));
+const perspective=$('perspective-practice'), perspectiveViews=[...perspective.querySelectorAll('[data-seat-view]')];
+let seat='far';
+const perspectiveCells=Array.from({length:9},(_,i)=>{
+  const cell=document.createElement('button'); cell.type='button'; cell.className='button outline';
+  cell.textContent=i===4?'★':String(i+1); cell.disabled=i===4;
+  const place=`שורה ${Math.floor(i/3)+1}, טור ${i%3+1} משמאל`;
+  cell.setAttribute('aria-label',i===4?`${place}, נקודת ההתחלה`:`${place}, משבצת ${i+1}`);
+  cell.setAttribute('aria-pressed','false');
+  cell.addEventListener('click',()=>selectPerspectiveCell(cell,i));
+  return cell;
+});
+$('perspective-board').dir='ltr'; $('perspective-board').append(...perspectiveCells);
+function selectPerspectiveCell(cell,i) {
+  if(!perspective.open || diagramVisible) return;
+  perspectiveCells.forEach(other=>{
+    other.classList.toggle('outline',other!==cell); other.setAttribute('aria-pressed',String(other===cell));
+  });
+  const end=seat==='far'?6:2, other=seat==='far'?2:6;
+  text('perspective-reply',i===end?'בדיוק. כשמחליפים את נקודת המבט, גם הכיוון לפנים וגם הצד הימני מתהפכים.':i===other?'זה המקום מנקודת המבט של הקוראת השנייה. נסו לדמיין שאתן במקום של הקוראת שבחרתן.':'התחילו מהכוכב. חפשו קודם את הכיוון שלפנים, ורק אז את הימין של הקוראת.');
+}
+function resetPerspective(view='far') {
+  seat=view;
+  perspectiveViews.forEach(button=>{
+    const on=button.dataset.seatView===seat;
+    button.classList.toggle('outline',!on); button.setAttribute('aria-pressed',String(on));
+  });
+  perspectiveCells.forEach(cell=>{cell.classList.add('outline'); cell.setAttribute('aria-pressed','false');});
+  text('perspective-view',seat==='far'?'הקוראת בקצה העליון מסתכלת כלפי מטה, אל המרכז.':'הקוראת בקצה התחתון מסתכלת כלפי מעלה, אל המרכז.');
+  text('perspective-reply','');
+}
+perspectiveViews.forEach(button=>button.addEventListener('click',()=>resetPerspective(button.dataset.seatView)));
+perspective.querySelector(':scope > summary').addEventListener('click',()=>{
+  if(perspective.open) resetPerspective();
+  else if(diagramVisible) { diagramVisible=false; updateDiagram(); }
+});
+perspective.addEventListener('toggle',()=>{
+  if(!perspective.open) resetPerspective();
+  else if(diagramVisible) { diagramVisible=false; updateDiagram(); }
+});
+resetPerspective();
 const board = $('builder-board');
 const boardStatus = $('builder-feedback');
 const rowHint = $('builder-rows'), rowStatus = $('builder-rows-feedback');
@@ -338,7 +378,7 @@ function updateDiagram() {
   $('diagram-toggle').textContent = diagramVisible ? 'הסתרת תרשים' : 'הצגת תרשים';
   $('diagram-toggle').setAttribute('aria-expanded', String(diagramVisible));
   if (diagramVisible) {
-    board.open = false; clarify.open=false;
+    board.open = false; clarify.open=false; perspective.open=false; resetPerspective();
     diagram.setAttribute('aria-describedby', 'diagram-description');
     drawDiagram();
   } else {
@@ -671,7 +711,7 @@ function pass(method) {
 }
 buttons.forEach(btn => btn.addEventListener('click', () => {
   if (state.timer || state.pass) return;
-  state.mode = btn.dataset.mode; view = null; diagramVisible = false; clarify.open=false; resetListening(); clueFilter.open=false; resetFilter(); budget.open=false; resetBudget(true); $('puzzle-shelf').open=false; save();
+  state.mode = btn.dataset.mode; view = null; diagramVisible = false; clarify.open=false; perspective.open=false; resetPerspective(); resetListening(); clueFilter.open=false; resetFilter(); budget.open=false; resetBudget(true); $('puzzle-shelf').open=false; save();
   transition(() => { render(); $('roles-heading').focus(); }); cue();
 }));
 roles.forEach((role,i) => role.addEventListener('toggle', () => {
@@ -755,7 +795,7 @@ $('demo-exit').addEventListener('click', () => {
   clearSpin(); render(); $('staff-logo').focus();
 });
 function switchTeam(id) {
-  board.open = false; clarify.open=false; resetClarify(); boardStatus.textContent = ''; resetListening(); clueFilter.open=false; resetFilter(); budget.open=false; resetBudget(true); $('puzzle-shelf').open=false;
+  board.open = false; clarify.open=false; resetClarify(); perspective.open=false; resetPerspective(); boardStatus.textContent = ''; resetListening(); clueFilter.open=false; resetFilter(); budget.open=false; resetBudget(true); $('puzzle-shelf').open=false;
   save(); team = id; state = readTeam(team); peer = peerEnabled ? readPeer(team) : defaultPeer(); view = null; diagramVisible = false;
   const url = new URL(location.href); url.searchParams.set('teamId', team); history.replaceState(null, '', url);
   clearSpin(); setActive(); $('team-dialog').close(); render(); $('page-title').scrollIntoView({block:'start'});
