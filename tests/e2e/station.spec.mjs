@@ -818,3 +818,23 @@ test('optional four-card listening round combines relative and adjacent clues',a
   await order.locator(':scope > summary').click(); await order.locator(':scope > summary').click(); await expect(cards).toBeHidden();
   expect(posts).toEqual([]);
 });
+
+test('optional listening claims distinguish always sometimes and never',async({page},testInfo)=>{
+  await open(page); await page.locator('[data-mode="circle"]').click();
+  const shelf=page.locator('#puzzle-shelf'); await shelf.locator(':scope > summary').click();
+  const card=shelf.locator('#clue-bounds'); await card.locator(':scope > summary').press('Enter');
+  const reply=card.locator('#clue-bounds-status'), next=card.locator('#clue-bounds-next');
+  const choose=key=>card.locator(`[data-clue-bounds=${key}]`);
+  await expect(card.locator('#clue-bounds-step')).toHaveText('טענה 1 מתוך 3');
+  await choose('sometimes').click(); await expect(reply).toContainText('שני סדרים'); await expect(next).toBeHidden();
+  await choose('always').press('Enter'); await expect(reply).toContainText('בדיוק מה שנאמר'); await expect(next).toBeFocused(); await next.press('Enter');
+  await choose('sometimes').click(); await expect(reply).toContainText('פנס, עלה, טיפה'); await expect(reply).toContainText('עלה, טיפה, פנס');
+  await card.screenshot({path:testInfo.outputPath('station-05-round26.png')});
+  await next.click(); await choose('never').click(); await expect(reply).toContainText('לא נשאר מקום');
+  await next.click(); await expect(card.locator('#clue-bounds-step')).toHaveText('טענה 1 מתוך 3');
+  await choose('always').click(); await next.click();
+  await shelf.locator(':scope > summary').click(); await shelf.locator(':scope > summary').click();
+  await expect(card.locator(':scope > summary')).toBeVisible(); await card.locator(':scope > summary').click();
+  await expect(card.locator('#clue-bounds-step')).toHaveText('טענה 1 מתוך 3'); await expect(next).toBeHidden();
+  await expect(card.locator('input,textarea')).toHaveCount(0); expect(posts).toEqual([]);
+});
