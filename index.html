@@ -12,7 +12,7 @@
 <script src="./js/race-practice.js" defer></script>
 <script src="./js/race-assist.js"></script>
 <link rel="stylesheet" href="css/tokens.css?v=5">
-<link rel="stylesheet" href="style.css?v=17">
+<link rel="stylesheet" href="style.css?v=18">
 <link rel="stylesheet" href="css/v5.css">
 <script type="module" src="js/station-main.js"></script>
 
@@ -370,6 +370,7 @@
           <option value="practice-turns">לחזור למי שביקשה עוד זמן</option>
           <option value="practice-repair">להחזיר את רשות הדיבור אחרי הפרעה</option>
           <option value="practice-group-plan">לשנות הצעה אחרי ששומעים חשש</option>
+          <option value="practice-evidence">להבדיל בין מה שראינו למה שניחשנו</option>
         </select>
         <button type="button" id="practice-picker-open" disabled>פתחו תרגיל</button>
       </div>
@@ -529,6 +530,41 @@
         </div>
         <p id="group-plan-choice-note" class="group-plan-feedback" role="status" aria-atomic="true"></p>
       </div>
+    </details>
+    <details id="practice-evidence">
+      <summary>תרגיל רשות: זה מה שראינו, או מה שניחשנו?</summary>
+      <p>סיפור דמיוני: בזמן ההכנה לתערוכה רוני העבירה את דף הציור לשולחן ליד החלון ולא אמרה למה. מיינו את המשפטים לפי מה שהסיפור באמת מספר. אפשר לקרוא בשקט או לדלג.</p>
+      <div class="evidence-cards">
+        <div class="evidence-card" data-evidence-card="guess">
+          <p id="evidence-light">רוני רצתה לראות את הציור באור טוב יותר.</p>
+          <div class="race-practice-actions" role="group" aria-labelledby="evidence-light">
+            <button type="button" data-evidence-answer="seen" aria-pressed="false">ראינו</button>
+            <button type="button" data-evidence-answer="guess" aria-pressed="false">ניחוש</button>
+          </div>
+          <p class="evidence-card-result" hidden></p>
+        </div>
+        <div class="evidence-card" data-evidence-card="seen">
+          <p id="evidence-moved">רוני העבירה את הדף לשולחן ליד החלון.</p>
+          <div class="race-practice-actions" role="group" aria-labelledby="evidence-moved">
+            <button type="button" data-evidence-answer="seen" aria-pressed="false">ראינו</button>
+            <button type="button" data-evidence-answer="guess" aria-pressed="false">ניחוש</button>
+          </div>
+          <p class="evidence-card-result" hidden></p>
+        </div>
+        <div class="evidence-card" data-evidence-card="guess">
+          <p id="evidence-dislike">רוני לא אהבה את הציור של הקבוצה.</p>
+          <div class="race-practice-actions" role="group" aria-labelledby="evidence-dislike">
+            <button type="button" data-evidence-answer="seen" aria-pressed="false">ראינו</button>
+            <button type="button" data-evidence-answer="guess" aria-pressed="false">ניחוש</button>
+          </div>
+          <p class="evidence-card-result" hidden></p>
+        </div>
+      </div>
+      <div class="evidence-controls">
+        <button type="button" id="evidence-check" disabled>בדקו את המיון</button>
+        <span id="evidence-count">0 מתוך 3</span>
+      </div>
+      <p id="evidence-feedback" role="status" aria-atomic="true"></p>
     </details>
     <button type="button" data-practice-skip>סגרו את התרגול</button>
   </div>
