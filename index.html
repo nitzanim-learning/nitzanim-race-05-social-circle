@@ -145,7 +145,8 @@
         <h3>אדריכליות בעיניים עצומות</h3>
         <p class="activity-intro safety-note">לא מכסות עיניים ולא זזות ממקום למקום. רק האדריכלית רואה את המסך עד ההשוואה בסוף.</p>
         <div class="diagram-wrap"><svg id="diagram" viewBox="0 0 360 245" role="img" aria-label="תרשים הבנייה" hidden></svg><p id="diagram-note">אדריכלית, הפני את המסך אלייך ופתחי את התרשים. תארי אותו בלי להראות.</p></div>
-        <div class="actions"><button type="button" id="diagram-toggle" class="button" aria-controls="diagram" aria-expanded="false">הצגת תרשים</button><button type="button" id="diagram-new" class="button outline" aria-describedby="diagram-lock">הגרלת תרשים חדש</button></div><p id="diagram-lock" class="small-label" hidden>אפשר להגריל תרשים חדש רק לפני הפעלת הטיימר.</p>
+        <details class="more-panel" id="diagram-text" hidden><summary>תראו לי את התרשים במילים</summary><p>לעיני האדריכלית בלבד עד שלב ההשוואה.</p><ol id="diagram-text-cells"></ol></details>
+        <div class="actions"><button type="button" id="diagram-toggle" class="button" aria-controls="diagram diagram-text" aria-expanded="false">הצגת תרשים</button><button type="button" id="diagram-new" class="button outline" aria-describedby="diagram-lock">הגרלת תרשים חדש</button></div><p id="diagram-lock" class="small-label" hidden>אפשר להגריל תרשים חדש רק לפני הפעלת הטיימר.</p>
       </div>
       <div id="circle" hidden>
         <h3>מעגל ההחלטות</h3>
