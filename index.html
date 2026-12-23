@@ -12,7 +12,7 @@
 <script src="./js/race-practice.js" defer></script>
 <script src="./js/race-assist.js"></script>
 <link rel="stylesheet" href="css/tokens.css?v=5">
-<link rel="stylesheet" href="style.css?v=14">
+<link rel="stylesheet" href="style.css?v=15">
 <link rel="stylesheet" href="css/v5.css">
 <script type="module" src="js/station-main.js"></script>
 
@@ -357,6 +357,21 @@
   <summary>בונוס לתרגול בלבד (רשות): תור להקשיב</summary>
   <div class="race-practice-body">
     <p class="race-practice-note">אם המרוץ עוד נמשך, הזמן הכללי ממשיך לרוץ גם אחרי סיום התחנה. המשיכו לתחנה הבאה ושמרו את הבונוס לאחרי המרוץ.</p>
+    <fieldset id="practice-picker" hidden>
+      <legend>קיצור דרך לתרגול רשות</legend>
+      <label for="practice-picker-select">מה תרצו לתרגל?</label>
+      <div class="practice-picker-actions">
+        <select id="practice-picker-select">
+          <option value="">בחרו תרגיל</option>
+          <option value="practice-revoice">לחזור על בקשה במילים שלכן</option>
+          <option value="practice-split-clues">לשלב שני רמזים</option>
+          <option value="practice-clarify">לשאול על פרט חסר</option>
+          <option value="practice-support">להקשיב ואז להציע עזרה</option>
+          <option value="practice-turns">לחזור למי שביקשה עוד זמן</option>
+        </select>
+        <button type="button" id="practice-picker-open" disabled>פתחו תרגיל</button>
+      </div>
+    </fieldset>
     <p>התרגיל משתמש בסיפור דמיוני בלבד. אחת מקריאה משפט, והשנייה מחזירה את שלושת הפרטים ששמעה. אפשר לקרוא בדממה ולענות בכתב על נייר. לא מספרים על עצמכן.</p>
     <dl class="race-practice-items"><div><dt>כרטיס להקראה</dt><dd>ביום שלישי הכיתה נפגשת בספרייה ומביאה שלושה טושים.</dd></div><div><dt>אחרי ההקשבה</dt><dd>החליפו תפקידים: הקוראת שואלת מה היה היום, איפה נפגשים ומה מביאים.</dd></div></dl>
     <p>שמרו על תור הדיבור. החזירו את הפרטים בקול או על נייר, בלי להעלות דבר.</p>

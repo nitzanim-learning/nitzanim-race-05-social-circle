@@ -183,3 +183,11 @@ main .hero{padding-block:1rem}
 #practice-turns .turns-tracker dt { font-weight: 700; }
 #practice-turns .turns-tracker dd { margin: 0; }
 #practice-turns button { min-height: 44px; }
+#practice-picker { box-sizing: border-box; min-width: 0; background: #281c3d; color: #fff; margin: 0 0 .8rem; padding: .55rem .65rem .65rem; border: 1px solid #a988c8; border-radius: .6rem; }
+#practice-picker[hidden] { display: none; }
+#practice-picker legend { color: inherit; font-weight: 700; }
+#practice-picker label { display: block; min-height: 0; padding: 0; border: 0; color: #fff; background: #281c3d; cursor: default; font-weight: 700; }
+.practice-picker-actions { display: flex; flex-wrap: wrap; gap: .45rem; }
+#practice-picker select { flex: 0 1 17rem; min-width: 0; max-width: 100%; min-height: 44px; padding-inline: .4rem; color: #fff; background: #302247; border: 1px solid #a988c8; border-radius: .55rem; font: inherit; }
+#practice-picker select:focus-visible { outline: 3px solid #f8d882; outline-offset: 2px; }
+#practice-picker-open:disabled { opacity: .65; cursor: default; }
