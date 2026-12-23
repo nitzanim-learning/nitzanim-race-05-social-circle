@@ -765,3 +765,20 @@ test('optional check-back distinguishes the route from the same endpoint',async(
   await page.locator('#diagram-toggle').click(); await expect(task).toBeHidden();
   expect(posts).toEqual([]);
 });
+
+test('optional check-back shows the intermediate square for both orders and seats',async({page},testInfo)=>{
+  await open(page); await page.locator('[data-mode="architect"]').click();
+  await expect(page.locator('#roles-heading')).toBeFocused();
+  const game=page.locator('#perspective-practice'); await game.locator(':scope > summary').press('Enter');
+  const cells=game.locator('#perspective-board button'), mark=game.locator('[data-route-step]');
+  const confirm=game.locator('#checkback-practice'), step=confirm.locator('#checkback-step');
+  await cells.nth(6).click(); await confirm.locator('[data-checkback=turn]').click();
+  await expect(mark).toHaveText('4'); await expect(step).toContainText('במשבצת 4');
+  await confirm.locator('[data-checkback=forward]').click(); await expect(mark).toHaveText('8');
+  await expect(cells.nth(6)).toHaveAttribute('aria-pressed','true');
+  await game.locator('[data-seat-view=near]').click(); await expect(mark).toHaveCount(0); await expect(step).toBeEmpty();
+  await cells.nth(2).click(); await confirm.locator('[data-checkback=forward]').click(); await expect(mark).toHaveText('2');
+  await confirm.locator('[data-checkback=turn]').click(); await expect(mark).toHaveText('6');
+  await game.evaluate(el=>el.scrollIntoView({block:'center'})); await game.screenshot({path:testInfo.outputPath('station-05-round23.png')});
+  await page.locator('#diagram-toggle').click(); await expect(mark).toHaveCount(0); expect(posts).toEqual([]);
+});
