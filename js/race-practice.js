@@ -119,3 +119,37 @@ document.addEventListener('click', event => {
   practice.addEventListener('toggle',()=>{if(!practice.open) close();});
   practice.querySelector('[data-practice-skip]').addEventListener('click',close);
 })();
+
+(() => {
+  const puzzle=document.getElementById('practice-support');
+  if (!puzzle) return;
+  const practice=puzzle.closest('[data-station-practice]');
+  const first=[...puzzle.querySelectorAll('[data-support-first]')];
+  const second=[...puzzle.querySelectorAll('[data-support-next]')];
+  const phase=puzzle.querySelector('#practice-support-next');
+  const reply=puzzle.querySelector('#practice-support-first');
+  const result=puzzle.querySelector('#practice-support-result');
+  const replies={fix:'הצעת פתרון, אבל היא ביקשה קודם לספר.',listen:'נתת לה מקום לספר, כמו שביקשה.',dismiss:'המשפט לא נותן מקום לאכזבה שלה או למה שרצתה לספר.'};
+  const outcomes={delay:'כבר הקשבת. עכשיו היא ביקשה לחשוב יחד.',take:'זה פתרון במקומה. היא ביקשה שתחשבו יחד.',together:'הקשבת קודם. כשהיא ביקשה עזרה, הצעת לחשוב יחד בלי להחליט בשבילה.'};
+  const mark=(group,selected)=>group.forEach(button=>button.setAttribute('aria-pressed',String(button===selected)));
+  const revealFeedback=node=>{
+    const map=document.querySelector('body > .race-return-map');
+    const trigger=node.getBoundingClientRect().bottom-(map?.getBoundingClientRect().top??innerHeight)+8;
+    if(trigger>0) window.scrollBy({top:trigger,behavior:'instant'});
+  };
+  const resetSecond=()=>{result.textContent='';mark(second,null);};
+  const reset=()=>{reply.textContent='';phase.hidden=true;mark(first,null);resetSecond();};
+  const close=()=>{puzzle.open=false;reset();};
+  first.forEach(button=>button.addEventListener('click',()=>{
+    const key=button.dataset.supportFirst;
+    mark(first,button);reply.textContent=replies[key];
+    if(key!=='listen')resetSecond();
+    phase.hidden=key!=='listen';revealFeedback(reply);
+  }));
+  second.forEach(button=>button.addEventListener('click',()=>{
+    mark(second,button);result.textContent=outcomes[button.dataset.supportNext];revealFeedback(result);
+  }));
+  puzzle.addEventListener('toggle',()=>{if(!puzzle.open)reset();});
+  practice.addEventListener('toggle',()=>{if(!practice.open)close();});
+  practice.querySelector('[data-practice-skip]').addEventListener('click',close);
+})();
