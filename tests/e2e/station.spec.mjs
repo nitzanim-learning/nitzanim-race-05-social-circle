@@ -782,3 +782,21 @@ test('optional check-back shows the intermediate square for both orders and seat
   await game.evaluate(el=>el.scrollIntoView({block:'center'})); await game.screenshot({path:testInfo.outputPath('station-05-round23.png')});
   await page.locator('#diagram-toggle').click(); await expect(mark).toHaveCount(0); expect(posts).toEqual([]);
 });
+
+test('optional decision check offers spoken revision prompts only after a twist',async({page},testInfo)=>{
+  await page.clock.install(); await open(page); await page.locator('[data-mode="circle"]').click();
+  await page.locator('#draw').click(); const title=await page.locator('#dilemma-title').textContent();
+  const choice=page.locator('#decision-check'), revision=page.locator('#decision-revision');
+  await choice.locator(':scope > summary').click(); await expect(revision).toBeHidden();
+  await page.locator('#start').click(); await page.clock.fastForward(66_000); await page.locator('#rotate-roles').click();
+  await expect(page.locator('#dilemma-title')).toHaveText(title); await expect(page.locator('#twist')).toBeVisible();
+  await expect(revision).toBeVisible(); await expect(revision).toContainText('או עברו');
+  const prompts=revision.locator('details');
+  await prompts.first().locator('summary').press('Enter'); await expect(prompts.first().locator('p')).toBeVisible();
+  await prompts.last().locator('summary').click(); await expect(prompts.last().locator('p')).toBeVisible();
+  await expect(choice.locator('input,textarea')).toHaveCount(0);
+  const previous=await page.locator('#clock').textContent(); await page.clock.fastForward(3_000); await expect(page.locator('#clock')).not.toHaveText(previous);
+  await revision.screenshot({path:testInfo.outputPath('station-05-round24.png')});
+  await page.reload(); await choice.locator(':scope > summary').click(); await expect(revision).toBeVisible();
+  await expect(revision.locator('details[open]')).toHaveCount(0); expect(posts).toEqual([]);
+});
