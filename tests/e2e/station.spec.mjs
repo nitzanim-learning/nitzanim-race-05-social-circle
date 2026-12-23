@@ -639,7 +639,8 @@ test('optional clue filter removes repeated information then combines two distin
   const puzzle=page.locator('#clue-filter'), summary=puzzle.locator(':scope > summary');
   const clues=puzzle.locator('[data-filter-word]'), check=puzzle.locator('#filter-check');
   const status=puzzle.locator('#filter-status'), guess=puzzle.locator('#filter-guess');
-  await summary.press('Enter'); await expect(check).toBeDisabled(); await expect(guess).toBeHidden();
+  await expect(page.locator('#roles-heading')).toBeFocused();
+  await summary.press('Enter'); await expect(puzzle).toHaveAttribute('open',''); await expect(check).toBeDisabled(); await expect(guess).toBeHidden();
   await clues.nth(0).click(); await clues.nth(1).click(); await check.click();
   await expect(status).toContainText('אלה שני רמזים שונים'); await expect(guess).toBeHidden();
   await clues.nth(2).click(); await expect(status).toContainText('כבר בחרתן שני רמזים');
@@ -653,5 +654,27 @@ test('optional clue filter removes repeated information then combines two distin
   await summary.click(); await summary.press('Enter');
   await expect(check).toBeDisabled(); await expect(guess).toBeHidden();
   await expect(clues.nth(0)).toHaveAttribute('aria-pressed','false');
+  await expect(page.locator('#start')).toBeEnabled(); expect(posts).toEqual([]);
+});
+
+test('optional question budget needs two useful questions to identify one tag',async({page},testInfo)=>{
+  await open(page); await page.locator('[data-mode="circle"]').click();
+  await expect(page.locator('#roles-heading')).toBeFocused();
+  const game=page.locator('#question-budget'), summary=game.locator(':scope > summary');
+  const ask=key=>game.locator(`[data-budget-ask="${key}"]`);
+  const tags=game.locator('[data-budget-tag]'), result=game.getByRole('status'), reset=game.locator('#budget-reset');
+  await summary.press('Enter'); await expect(game).toHaveAttribute('open',''); await expect(tags.first()).toBeDisabled();
+  await ask('place').press('Enter'); await expect(result).toContainText('לא פסלה אף תג');
+  await ask('shape').click(); await expect(result).toContainText('השתמשתן בשתי השאלות');
+  await expect(ask('mark')).toBeDisabled(); await expect(reset).toBeFocused();
+  await tags.nth(2).click(); await expect(result).toContainText('יש עוד תג מתאים');
+  await reset.click(); await expect(ask('place')).toBeFocused();
+  await ask('shape').click(); await expect(tags.first()).toBeDisabled();
+  await ask('mark').click(); await expect(tags.nth(2)).toBeFocused(); await expect(tags.nth(3)).toBeDisabled();
+  await tags.nth(2).press('Enter'); await expect(result).toContainText('מצאתן את המשולש עם הכוכב');
+  await game.screenshot({path:testInfo.outputPath('station-05-round18.png')});
+  await summary.click(); await summary.press('Enter');
+  await expect(game.locator('#budget-count')).toContainText('4 תגים אפשריים');
+  await expect(tags.nth(2)).toBeDisabled(); await expect(result).toBeEmpty();
   await expect(page.locator('#start')).toBeEnabled(); expect(posts).toEqual([]);
 });
