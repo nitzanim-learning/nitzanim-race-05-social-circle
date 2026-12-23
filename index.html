@@ -12,7 +12,7 @@
 <script src="./js/race-practice.js" defer></script>
 <script src="./js/race-assist.js"></script>
 <link rel="stylesheet" href="css/tokens.css?v=5">
-<link rel="stylesheet" href="style.css?v=9">
+<link rel="stylesheet" href="style.css?v=10">
 <link rel="stylesheet" href="css/v5.css">
 <script type="module" src="js/station-main.js"></script>
 
@@ -361,6 +361,25 @@
     <dl class="race-practice-items"><div><dt>כרטיס להקראה</dt><dd>ביום שלישי הכיתה נפגשת בספרייה ומביאה שלושה טושים.</dd></div><div><dt>אחרי ההקשבה</dt><dd>החליפו תפקידים: הקוראת שואלת מה היה היום, איפה נפגשים ומה מביאים.</dd></div></dl>
     <p>שמרו על תור הדיבור. החזירו את הפרטים בקול או על נייר, בלי להעלות דבר.</p>
     
+    <details id="practice-revoice">
+      <summary>תרגיל רשות: החזירו את הבקשה ובדקו ששמעתן נכון</summary>
+      <p>אחת קוראת את דברי הדמות, ואחת מציעה תשובה. אם אתן לבד, קראו את שני התפקידים. אפשר לעבור, ולא צריך לשתף משהו אישי.</p>
+      <blockquote class="revoice-line">״אני רוצה לעזור לשרטט, אבל מעדיפה לא להציג מול הקבוצה.״</blockquote>
+      <p class="revoice-step">1. מה מחזיר את שני החלקים של הבקשה?</p>
+      <div class="race-practice-actions" role="group" aria-label="שיקוף הבקשה">
+        <button type="button" data-revoice="changed" aria-pressed="false">את מעדיפה לא להשתתף.</button>
+        <button type="button" data-revoice="faithful" aria-pressed="false">את רוצה לעזור בשרטוט בלי להציג.</button>
+      </div>
+      <p id="revoice-response" role="status" aria-atomic="true"></p>
+      <div id="revoice-check" hidden>
+        <p class="revoice-step">2. איך תיתנו לה לתקן את מה ששמעתן?</p>
+        <div class="race-practice-actions" role="group" aria-label="בדקו עם הדוברת">
+          <button type="button" data-revoice-check="order" aria-pressed="false">החלטנו, את משרטטת.</button>
+          <button type="button" data-revoice-check="ask" aria-pressed="false">הבנתי נכון, או שתרצי לתקן משהו?</button>
+        </div>
+        <p id="revoice-confirmation" role="status" aria-atomic="true"></p>
+      </div>
+    </details>
     <button type="button" data-practice-skip>סגרו את התרגול</button>
   </div>
 </details>
