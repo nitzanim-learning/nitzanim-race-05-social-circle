@@ -82,3 +82,40 @@ document.addEventListener('click', event => {
   practice.addEventListener('toggle',()=>{if(!practice.open) close();});
   practice.querySelector('[data-practice-skip]').addEventListener('click',close);
 })();
+
+(() => {
+  const puzzle=document.getElementById('practice-clarify');
+  if(!puzzle) return;
+  const practice=puzzle.closest('[data-station-practice]');
+  const questions=[...puzzle.querySelectorAll('[data-clarify]')];
+  const plans=[...puzzle.querySelectorAll('[data-clarify-plan]')];
+  const plansBox=puzzle.querySelector('#practice-clarify-plans');
+  const reply=puzzle.querySelector('#practice-clarify-reply');
+  const result=puzzle.querySelector('#practice-clarify-result');
+  const facts={board:puzzle.querySelector('#practice-clarify-board'),break:puzzle.querySelector('#practice-clarify-break')};
+  const known=new Set();
+  const values={board:'לוח הספרייה',break:'הפסקת האוכל'};
+  const responses={board:'התכוונתי ללוח הספרייה.',break:'התכוונתי להפסקת האוכל.',assume:'זה ניחוש. שאלו לאיזה לוח התכוונה.',color:'הצבע לא עוזר לדעת איפה או מתי לתלות.'};
+  const outcomes={entrance:'הזמן מתאים, אבל הדמות אמרה לוח הספרייה.',morning:'הלוח מתאים, אבל הדמות אמרה אחרי הפסקת האוכל.',match:'נכון. התוכנית מתאימה גם ללוח וגם להפסקה שעליהם שאלתן.'};
+  function reset() {
+    known.clear();
+    for(const fact of Object.values(facts)) fact.textContent='עוד לא ידוע';
+    for(const plan of plans) plan.setAttribute('aria-pressed','false');
+    plansBox.hidden=true; reply.textContent=''; result.textContent='';
+  }
+  questions.forEach(question=>question.addEventListener('click',()=>{
+    const key=question.dataset.clarify;
+    reply.textContent=responses[key];
+    if(!Object.hasOwn(facts,key)) return;
+    known.add(key); facts[key].textContent=values[key];
+    plansBox.hidden=known.size!==2;
+  }));
+  plans.forEach(plan=>plan.addEventListener('click',()=>{
+    for(const button of plans) button.setAttribute('aria-pressed',String(button===plan));
+    result.textContent=outcomes[plan.dataset.clarifyPlan];
+  }));
+  const close=()=>{puzzle.open=false;reset();};
+  puzzle.addEventListener('toggle',()=>{if(!puzzle.open) reset();});
+  practice.addEventListener('toggle',()=>{if(!practice.open) close();});
+  practice.querySelector('[data-practice-skip]').addEventListener('click',close);
+})();

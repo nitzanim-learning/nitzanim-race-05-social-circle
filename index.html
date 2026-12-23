@@ -12,7 +12,7 @@
 <script src="./js/race-practice.js" defer></script>
 <script src="./js/race-assist.js"></script>
 <link rel="stylesheet" href="css/tokens.css?v=5">
-<link rel="stylesheet" href="style.css?v=11">
+<link rel="stylesheet" href="style.css?v=12">
 <link rel="stylesheet" href="css/v5.css">
 <script type="module" src="js/station-main.js"></script>
 
@@ -403,6 +403,31 @@
           <button type="button" aria-pressed="false" data-split-envelope="plain-circle">חלקה ועיגול</button>
         </div>
         <p id="split-clue-feedback" role="status" aria-atomic="true"></p>
+      </div>
+    </details>
+    <details id="practice-clarify">
+      <summary>תרגיל רשות: שאלו לפני שבוחרים</summary>
+      <p>דמות דמיונית ביקשה עזרה. אילו שאלות יעזרו להבין אותה? אפשר לענות בקול, לקרוא לבד או לדלג.</p>
+      <blockquote class="clarify-line">״תלו את ההודעה ליד הלוח אחרי ההפסקה.״</blockquote>
+      <div class="race-practice-actions" role="group" aria-label="בחרו שאלת הבהרה">
+        <button type="button" data-clarify="assume">ליד הכניסה, נכון?</button>
+        <button type="button" data-clarify="board">לאיזה לוח התכוונת?</button>
+        <button type="button" data-clarify="color">באיזה צבע ההודעה?</button>
+        <button type="button" data-clarify="break">אחרי איזו הפסקה?</button>
+      </div>
+      <p id="practice-clarify-reply" role="status" aria-atomic="true"></p>
+      <dl class="clarify-facts">
+        <div><dt>איזה לוח?</dt><dd id="practice-clarify-board">עוד לא ידוע</dd></div>
+        <div><dt>איזו הפסקה?</dt><dd id="practice-clarify-break">עוד לא ידוע</dd></div>
+      </dl>
+      <div id="practice-clarify-plans" hidden>
+        <p>עכשיו בחרו מה לעשות לפי שתי התשובות:</p>
+        <div class="race-practice-actions" role="group" aria-label="בחרו פעולה לפי התשובות">
+          <button type="button" data-clarify-plan="entrance" aria-pressed="false">לוח הכניסה אחרי הפסקת האוכל</button>
+          <button type="button" data-clarify-plan="morning" aria-pressed="false">לוח הספרייה אחרי הפסקת הבוקר</button>
+          <button type="button" data-clarify-plan="match" aria-pressed="false">לוח הספרייה אחרי הפסקת האוכל</button>
+        </div>
+        <p id="practice-clarify-result" role="status" aria-atomic="true"></p>
       </div>
     </details>
     <button type="button" data-practice-skip>סגרו את התרגול</button>
