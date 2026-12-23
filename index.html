@@ -12,7 +12,7 @@
 <script src="./js/race-practice.js" defer></script>
 <script src="./js/race-assist.js"></script>
 <link rel="stylesheet" href="css/tokens.css?v=5">
-<link rel="stylesheet" href="style.css?v=13">
+<link rel="stylesheet" href="style.css?v=14">
 <link rel="stylesheet" href="css/v5.css">
 <script type="module" src="js/station-main.js"></script>
 
@@ -449,6 +449,30 @@
           <button type="button" data-support-next="together" aria-pressed="false">נחשוב יחד, ואת תבחרי מה מתאים לך.</button>
         </div>
         <p id="practice-support-result" role="status" aria-atomic="true"></p>
+      </div>
+    </details>
+    <details id="practice-turns">
+      <summary>תרגיל רשות: למי חוזרים בסוף הסבב?</summary>
+      <p>שלוש דמויות בוחרות שם לקבוצה. אפשר להקריא, לקרוא לבד או לדלג.</p>
+      <dl class="turns-tracker">
+        <div><dt>נועה</dt><dd id="turns-later">״תשאלו אותי בסוף.״</dd></div>
+        <div><dt>יעל</dt><dd>״אני מוותרת על התור.״</dd></div>
+        <div><dt>עדן</dt><dd id="turns-ready">״יש לי רעיון!״</dd></div>
+      </dl>
+      <p>מה עושים עכשיו?</p>
+      <div class="race-practice-actions" role="group" aria-label="בחרו מי בתור עכשיו">
+        <button type="button" data-turns-now="insist" aria-pressed="false">מבקשות מנועה לענות עכשיו.</button>
+        <button type="button" data-turns-now="ready" aria-pressed="false">מקשיבות לעדן, וחוזרות לנועה בסוף.</button>
+        <button type="button" data-turns-now="forget" aria-pressed="false">מקשיבות לעדן וסוגרות את הסבב.</button>
+      </div>
+      <p id="turns-now-note" role="status" aria-atomic="true"></p>
+      <div id="turns-return" hidden>
+        <p>עדן הציעה את השם ״קבוצת הכוכבות״. נועה אומרת: ״תודה שחזרתן אליי. הפעם אוותר.״</p>
+        <div class="race-practice-actions" role="group" aria-label="בחרו תגובה לנועה">
+          <button type="button" data-turns-end="force" aria-pressed="false">חייבת להיות לך לפחות הצעה אחת.</button>
+          <button type="button" data-turns-end="leave" aria-pressed="false">זה בסדר. אפשר לעבור.</button>
+        </div>
+        <p id="turns-end-note" role="status" aria-atomic="true"></p>
       </div>
     </details>
     <button type="button" data-practice-skip>סגרו את התרגול</button>
