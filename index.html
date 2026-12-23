@@ -12,7 +12,7 @@
 <script src="./js/race-practice.js" defer></script>
 <script src="./js/race-assist.js"></script>
 <link rel="stylesheet" href="css/tokens.css?v=5">
-<link rel="stylesheet" href="style.css?v=10">
+<link rel="stylesheet" href="style.css?v=11">
 <link rel="stylesheet" href="css/v5.css">
 <script type="module" src="js/station-main.js"></script>
 
@@ -378,6 +378,31 @@
           <button type="button" data-revoice-check="ask" aria-pressed="false">הבנתי נכון, או שתרצי לתקן משהו?</button>
         </div>
         <p id="revoice-confirmation" role="status" aria-atomic="true"></p>
+      </div>
+    </details>
+    <details id="practice-split-clues">
+      <summary>תרגיל רשות: שני רמזים, מעטפה אחת</summary>
+      <p>בחרו את המעטפה של צוות דמיוני. כל אחת פותחת כרטיס אחר. סגרו את הכרטיס לפני שמעבירים את המסך, ואז ספרו זו לזו מה קראתן. אפשר גם לקרוא את שני הכרטיסים לבד או לדלג.</p>
+      <div class="split-clue-cards" aria-label="שני כרטיסי רמז" role="group">
+        <details data-split-clue="a">
+          <summary>כרטיס א׳</summary>
+          <p>המעטפה הנכונה חלקה, בלי פסים.</p>
+        </details>
+        <details data-split-clue="b">
+          <summary>כרטיס ב׳</summary>
+          <p>על המעטפה הנכונה יש עיגול.</p>
+        </details>
+      </div>
+      <p id="split-clue-progress" role="status" aria-atomic="true">פתחו את שני כרטיסי הרמזים, אחד בכל פעם.</p>
+      <div id="split-clue-answers" hidden>
+        <p class="split-clue-question">איזו מעטפה מתאימה לשני הרמזים?</p>
+        <div class="race-practice-actions" role="group" aria-label="בחרו מעטפה">
+          <button type="button" aria-pressed="false" data-split-envelope="striped-square">פסים וריבוע</button>
+          <button type="button" aria-pressed="false" data-split-envelope="plain-square">חלקה וריבוע</button>
+          <button type="button" aria-pressed="false" data-split-envelope="striped-circle">פסים ועיגול</button>
+          <button type="button" aria-pressed="false" data-split-envelope="plain-circle">חלקה ועיגול</button>
+        </div>
+        <p id="split-clue-feedback" role="status" aria-atomic="true"></p>
       </div>
     </details>
     <button type="button" data-practice-skip>סגרו את התרגול</button>
