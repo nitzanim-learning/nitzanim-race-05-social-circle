@@ -716,7 +716,7 @@ test('optional puzzle shelf keeps the main activity visible and preserves an ope
   const game=shelf.locator('#question-budget'), check=page.locator('#decision-check > summary'), start=page.locator('#start');
   await expect(check).toBeVisible(); await expect(start).toBeVisible(); await expect(start).toBeEnabled();
   await expect(game).toBeHidden(); await summary.press('Enter'); await expect(shelf).toHaveAttribute('open','');
-  await expect(shelf.locator(':scope > details')).toHaveCount(3);
+  expect(await shelf.locator(':scope > details').evaluateAll(cards=>cards.map(card=>card.id))).toEqual(['listening-order','clue-bounds','clue-filter','question-budget']);
   await shelf.screenshot({path:testInfo.outputPath('station-05-round20.png')});
   await game.locator('summary').click(); await game.locator('[data-budget-ask=shape]').click();
   await expect(game.locator('#budget-count')).toContainText('2 תגים אפשריים');
