@@ -987,7 +987,7 @@ test('optional speaking turns returns only to the character who asked',async({pa
   expect(await page.evaluate(()=>JSON.stringify(localStorage))).toBe(snapshot); expect(posts).toEqual([]);
 });
 
-test('optional exercise picker opens all seven goals only when activated',async({page,context},testInfo)=>{
+test('optional exercise picker opens all eight goals only when activated',async({page,context},testInfo)=>{
   await page.addInitScript(team=>localStorage.setItem(`nitzanim_v1_station05_team_${team}`,JSON.stringify({pass:'activity'})),time);
   await page.emulateMedia({reducedMotion:'reduce'}); await open(page);
   const practice=page.locator('#practice-05'), outer=practice.locator(':scope > summary'); await outer.click();
@@ -1002,7 +1002,7 @@ test('optional exercise picker opens all seven goals only when activated',async(
   await expect(supportSummary).toBeFocused();
   await page.screenshot({path:testInfo.outputPath('station-05-round32-target.png')});
   await supportSummary.click();
-  for(const id of ['practice-revoice','practice-split-clues','practice-clarify','practice-support','practice-turns','practice-repair','practice-group-plan']){
+  for(const id of ['practice-revoice','practice-split-clues','practice-clarify','practice-support','practice-turns','practice-repair','practice-group-plan','practice-evidence']){
     const current=practice.locator(`#${id}`), summary=current.locator(':scope > summary');
     await select.selectOption(id); await expect(current).not.toHaveAttribute('open','');
     await expect(summary).not.toBeFocused(); await openButton.press('Enter');
@@ -1080,4 +1080,35 @@ test('optional group proposal considers a concern before checking the revised id
   await page.waitForFunction(async()=>Boolean(navigator.serviceWorker.controller&&await caches.match('./js/race-practice.js')));
   await context.setOffline(true);await page.reload();await outer.click();await heading.click();
   await ask('invite').click();await choice('wall').click();await expect(result).toContainText('נשאר משהו שלא הבאנו בחשבון');
+});
+
+test('optional evidence sort keeps two possible motives separate from what was seen',async({page,context},testInfo)=>{
+  await page.addInitScript(team=>localStorage.setItem(`nitzanim_v1_station05_team_${team}`,JSON.stringify({pass:'activity'})),time);
+  await page.emulateMedia({reducedMotion:'reduce'});await open(page);
+  const practice=page.locator('#practice-05'), outer=practice.locator(':scope > summary');await outer.click();
+  const panel=practice.locator('#practice-evidence'), heading=panel.locator(':scope > summary');await heading.click();
+  const check=panel.locator('#evidence-check'), count=panel.locator('#evidence-count'), feedback=panel.locator('#evidence-feedback');
+  const cards=panel.locator('[data-evidence-card]'), pick=(i,value)=>cards.nth(i).locator(`[data-evidence-answer=${value}]`);
+  const saved=await page.evaluate(()=>JSON.stringify(localStorage));await expect(check).toBeDisabled();
+  await pick(0,'seen').press('Enter');await pick(1,'seen').click();await expect(count).toHaveText('2 מתוך 3');await expect(check).toBeDisabled();
+  await pick(2,'guess').click();await expect(count).toHaveText('3 מתוך 3');
+  if(testInfo.project.use.hasTouch)await check.tap();else await check.press('Enter');
+  await expect(feedback).toContainText('2 מתוך 3 מתאימים');
+  await expect(cards.first().locator('.evidence-card-result')).toContainText('כדאי לשנות');
+  await expect(cards.last().locator('.evidence-card-result')).toContainText('מתאים');
+  await pick(0,'guess').click();await expect(feedback).toBeEmpty();await expect(pick(0,'seen')).toHaveAttribute('aria-pressed','false');
+  await expect(pick(0,'guess')).toHaveAttribute('aria-pressed','true');
+  await check.click();await expect(feedback).toContainText('הדף עבר ליד החלון. עוד לא ידוע למה');
+  const message=await feedback.boundingBox(), map=await page.locator('body > .race-return-map').boundingBox();
+  expect(message.y+message.height).toBeLessThanOrEqual(map.y);
+  const audit=await new AxeBuilder({page}).include('#practice-evidence').withTags(['wcag2a','wcag2aa','wcag21a','wcag21aa']).analyze();
+  expect(audit.violations.map(issue=>issue.id)).toEqual([]);
+  await panel.screenshot({path:testInfo.outputPath('station-05-round35.png')});
+  await practice.locator('[data-practice-skip]').click();await outer.click();await heading.click();
+  await expect(check).toBeDisabled();await expect(count).toHaveText('0 מתוך 3');
+  expect(await page.evaluate(()=>JSON.stringify(localStorage))).toBe(saved);expect(posts).toEqual([]);
+  await page.waitForFunction(async()=>Boolean(navigator.serviceWorker.controller&&await caches.match('./js/race-practice.js')));
+  await context.setOffline(true);await page.reload();await outer.click();await heading.click();
+  await pick(0,'guess').click();await pick(1,'seen').click();await pick(2,'guess').click();await check.click();
+  await expect(feedback).toContainText('שני ההסברים אפשריים');
 });
