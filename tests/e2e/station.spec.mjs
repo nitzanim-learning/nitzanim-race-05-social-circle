@@ -318,7 +318,7 @@ test('UX keeps two options above the fold and shows only the selected round', as
     expect(y + height).toBeLessThanOrEqual(page.viewportSize().height);
     expect(Math.min(height,width)).toBeGreaterThanOrEqual(44);
   }
-  await expect(architect).toContainText('צריך דף ועט');
+  await expect(architect).toContainText('דף ועט או לוח בטלפון');
   await expect(circle).toContainText('צריך רק טלפון');
   await expect(page.locator('#roles')).toBeHidden();
   if (await page.locator('script[src="js/station-main.js"]').count()) {
