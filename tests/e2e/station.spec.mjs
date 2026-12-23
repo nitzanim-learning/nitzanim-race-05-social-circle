@@ -868,3 +868,35 @@ test('optional revoicing checks the full request and asks the speaker to confirm
   await expect(second).toBeHidden(); await expect(card.locator('[aria-pressed=true]')).toHaveCount(0);
   expect(await page.evaluate(()=>JSON.stringify(localStorage))).toBe(storage); expect(posts).toHaveLength(1);
 });
+
+test('optional split clues hides the other card and uses both answers',async({page},testInfo)=>{
+  await page.addInitScript(team=>localStorage.setItem(`nitzanim_v1_station05_team_${team}`,JSON.stringify({pass:'activity'})),time);
+  await page.emulateMedia({reducedMotion:'reduce'});
+  await open(page);
+  const practice=page.locator('#practice-05'), outer=practice.locator(':scope > summary');
+  await outer.click();
+  const puzzle=practice.locator('#practice-split-clues'), inner=puzzle.locator(':scope > summary');
+  await inner.press('Enter');
+  const one=puzzle.locator('[data-split-clue=a]'), two=puzzle.locator('[data-split-clue=b]');
+  const answers=puzzle.locator('#split-clue-answers'), feedback=puzzle.locator('#split-clue-feedback');
+  const snapshot=await page.evaluate(()=>JSON.stringify(localStorage));
+  await one.locator('summary').press('Enter');
+  await expect(one.locator('p')).toBeVisible(); await expect(two.locator('p')).toBeHidden(); await expect(answers).toBeHidden();
+  await two.locator('summary').press('Enter');
+  await expect(two.locator('p')).toBeVisible(); await expect(one.locator('p')).toBeHidden(); await expect(answers).toBeVisible();
+  await one.locator('summary').click(); await expect(two.locator('p')).toBeHidden();
+  await one.locator('summary').click(); await expect(one.locator('p')).toBeHidden();
+  for(const [choice,text] of [['striped-square','שני הפרטים לא מתאימים'],['plain-square','כתוב עיגול'],['striped-circle','המעטפה חלקה'],['plain-circle','חלקה לפי כרטיס א׳, ועיגול לפי כרטיס ב׳']]){
+    const button=answers.locator(`[data-split-envelope=${choice}]`);
+    await button.press('Enter'); await expect(button).toHaveAttribute('aria-pressed','true');
+    await expect(answers.locator('[aria-pressed=true]')).toHaveCount(1); await expect(feedback).toContainText(text);
+  }
+  await expect(puzzle.locator('input,textarea')).toHaveCount(0);
+  const audit=await new AxeBuilder({page}).include('#practice-split-clues').withTags(['wcag2a','wcag2aa','wcag21a','wcag21aa']).analyze();
+  expect(audit.violations.map(issue=>issue.id)).toEqual([]);
+  await puzzle.screenshot({path:testInfo.outputPath('station-05-round28.png')});
+  await practice.locator('[data-practice-skip]').click(); await outer.click(); await inner.click();
+  await expect(one.locator('p')).toBeHidden(); await expect(two.locator('p')).toBeHidden(); await expect(answers).toBeHidden();
+  await expect(answers.locator('[aria-pressed=true]')).toHaveCount(0);
+  expect(await page.evaluate(()=>JSON.stringify(localStorage))).toBe(snapshot); expect(posts).toEqual([]);
+});
