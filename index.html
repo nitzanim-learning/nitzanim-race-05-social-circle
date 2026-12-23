@@ -217,6 +217,22 @@
             <p class="small-label" id="listening-current" role="status" aria-atomic="true"></p>
             <button type="button" class="button outline" id="listening-check" disabled>בדקו את הסדר</button>
             <p id="listening-reply" role="status" aria-atomic="true"></p>
+            <details class="more-panel" id="listening-cards" hidden>
+              <summary>שלושה רמזים לארבעה קלפים (רשות)</summary>
+              <p>סדרו ארבעה קלפים מהראשון לאחרון. כל קוראת יכולה לפתוח רמז אחד ולספר אותו במילים שלה, או לעבור. אם אתן לבד, פתחו את כל הרמזים.</p>
+              <details class="more-panel"><summary>רמז 1</summary><p>העץ מופיע לפני הענן, אבל לא בהכרח צמוד אליו.</p></details>
+              <details class="more-panel"><summary>רמז 2</summary><p>הכוכב נמצא מיד לפני הענן.</p></details>
+              <details class="more-panel"><summary>רמז 3</summary><p>הירח הוא לא הראשון ולא האחרון.</p></details>
+              <div class="actions" role="group" aria-label="בחירת קלפים לפי הסדר">
+                <button type="button" class="button outline" data-card-order="cloud" aria-pressed="false">ענן</button>
+                <button type="button" class="button outline" data-card-order="tree" aria-pressed="false">עץ</button>
+                <button type="button" class="button outline" data-card-order="star" aria-pressed="false">כוכב</button>
+                <button type="button" class="button outline" data-card-order="moon" aria-pressed="false">ירח</button>
+              </div>
+              <p class="small-label" id="card-order-current" role="status" aria-atomic="true"></p>
+              <button type="button" class="button outline" id="card-order-check" disabled>בדקו את סדר הקלפים</button>
+              <p id="card-order-reply" role="status" aria-atomic="true"></p>
+            </details>
           </details>
           <details class="more-panel" id="clue-filter">
             <summary>אתגר רשות: מה מוסיף רמז חדש?</summary>
