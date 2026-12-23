@@ -725,3 +725,25 @@ test('optional puzzle shelf keeps the main activity visible and preserves an ope
   await expect(game.locator('#budget-count')).toContainText('2 תגים אפשריים');
   await expect(start).toBeEnabled(); expect(posts).toEqual([]);
 });
+
+test('optional perspective puzzle mirrors the endpoint and protects the real diagram',async({page},testInfo)=>{
+  await open(page); await page.locator('[data-mode="architect"]').click();
+  await expect(page.locator('#roles-heading')).toBeFocused();
+  const toggle=page.locator('#diagram-toggle'), diagram=page.locator('#diagram');
+  const game=page.locator('#perspective-practice'), summary=game.locator(':scope > summary');
+  const cells=game.locator('#perspective-board button'), result=game.getByRole('status');
+  await toggle.click(); await expect(diagram).toBeVisible();
+  await summary.press('Enter'); await expect(game).toHaveAttribute('open','');
+  await expect(diagram).toBeHidden(); await expect(diagram.locator(':scope > *')).toHaveCount(0);
+  await expect(cells.nth(4)).toBeDisabled();
+  await cells.nth(2).click(); await expect(result).toContainText('מנקודת המבט של הקוראת השנייה');
+  await cells.nth(6).press('Enter'); await expect(result).toContainText('בדיוק');
+  await game.locator('[data-seat-view=near]').click(); await expect(result).toBeEmpty();
+  await expect(cells.nth(6)).toHaveAttribute('aria-pressed','false');
+  await cells.nth(2).click(); await expect(result).toContainText('בדיוק');
+  await game.evaluate(node=>node.scrollIntoView({block:'center'}));
+  await game.screenshot({path:testInfo.outputPath('station-05-round21.png')});
+  await toggle.click(); await expect(diagram).toBeVisible(); await expect(game).not.toHaveAttribute('open','');
+  await summary.click(); await expect(result).toBeEmpty(); await expect(diagram).toBeHidden();
+  await expect(page.locator('#start')).toBeEnabled(); expect(posts).toEqual([]);
+});
