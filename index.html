@@ -157,6 +157,17 @@
           <button type="button" class="button outline" id="builder-rows" hidden>קבלו רמז לפי שורה</button>
           <p id="builder-rows-feedback" class="small-label" role="status" aria-atomic="true"></p>
         </details>
+        <details class="more-panel" id="clarify-practice">
+          <summary>תרגול רשות: איזו שאלה פותרת את הבלבול?</summary>
+          <p>מתרגלות על דוגמה נפרדת מהתרשים שלכן. באותה שורה יש מקום פנוי ליד הריבוע גם מימין וגם משמאל.</p>
+          <p class="small-label">האדריכלית אמרה: ״שימי את העיגול ליד הריבוע.״</p>
+          <div class="actions" role="group" aria-label="בחירת שאלת הבהרה">
+            <button type="button" class="button outline" data-clarify="repeat" aria-pressed="false">תוכלי להגיד שוב?</button>
+            <button type="button" class="button outline" data-clarify="side" aria-pressed="false">העיגול מימין לריבוע או משמאלו?</button>
+            <button type="button" class="button outline" data-clarify="color" aria-pressed="false">באיזה צבע העיגול?</button>
+          </div>
+          <p id="clarify-reply" role="status" aria-atomic="true"></p>
+        </details>
       </div>
       <div id="circle" hidden>
         <h3>מעגל ההחלטות</h3>

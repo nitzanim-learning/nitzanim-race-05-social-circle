@@ -589,3 +589,23 @@ test('local six-station completion stops only the display and points to official
   await page.evaluate(() => {localStorage.removeItem('nitzanim_v1_station06_complete');window.dispatchEvent(new Event('storage'));});
   await expect(timer).toBeVisible(); await expect(finish).toBeHidden();
 });
+
+test('fictional clarification exercise responds without uncovering the real diagram',async({page},testInfo)=>{
+  await open(page); await page.locator('[data-mode="architect"]').click();
+  const drill=page.locator('#clarify-practice'), choices=drill.getByRole('button'), reply=drill.getByRole('status');
+  const diagram=page.locator('#diagram'), toggle=page.locator('#diagram-toggle');
+  await expect(reply).toBeHidden();
+  await toggle.click(); await expect(diagram).toBeVisible();
+  await drill.locator('summary').press('Enter'); await expect(diagram).toBeHidden();
+  await expect(page.locator('#diagram-text-cells li')).toHaveCount(0);
+  await choices.nth(2).click(); await expect(reply).toContainText('הצבע לא אומר');
+  await choices.nth(0).press('Enter'); await expect(reply).toContainText('עדיין יש שני מקומות');
+  await choices.nth(1).click(); await expect(reply).toContainText('השאלה מבחינה בין שני המקומות');
+  await expect(choices.nth(1)).toHaveAttribute('aria-pressed','true');
+  await expect(choices.nth(0)).toHaveAttribute('aria-pressed','false');
+  await drill.screenshot({path:testInfo.outputPath('station-05-round15.png')});
+  await toggle.click(); await expect(diagram).toBeVisible(); await expect(drill).not.toHaveAttribute('open','');
+  await drill.locator('summary').click(); await expect(reply).toBeEmpty();
+  await expect(choices.nth(1)).toHaveAttribute('aria-pressed','false');
+  await expect(page.locator('#start')).toBeEnabled(); expect(posts).toEqual([]);
+});
