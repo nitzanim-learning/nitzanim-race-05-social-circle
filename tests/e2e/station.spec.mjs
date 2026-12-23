@@ -609,3 +609,24 @@ test('fictional clarification exercise responds without uncovering the real diag
   await expect(choices.nth(1)).toHaveAttribute('aria-pressed','false');
   await expect(page.locator('#start')).toBeEnabled(); expect(posts).toEqual([]);
 });
+
+test('optional listening sequence combines two spoken clues and resets without writes',async({page},testInfo)=>{
+  await open(page); await page.locator('[data-mode="circle"]').click();
+  const card=page.locator('#listening-order'), summary=card.locator(':scope > summary');
+  const check=card.locator('#listening-check'), reply=card.locator('#listening-reply');
+  const pick=key=>card.locator(`[data-order-choice="${key}"]`);
+  await summary.press('Enter'); await expect(check).toBeDisabled();
+  for(const clue of await card.locator('details > summary').all()) await clue.press('Enter');
+  await expect(card.locator('details[open]')).toHaveCount(2);
+  await pick('door').click(); await pick('bell').click(); await pick('light').click(); await check.click();
+  await expect(reply).toContainText('בדקו שוב את הרמז הראשון');
+  await pick('door').click(); await pick('door').click(); await check.click();
+  await expect(reply).toContainText('בדקו שוב את הרמז השני');
+  await pick('bell').press('Enter'); await expect(check).toBeDisabled();
+  await pick('bell').click(); await check.click(); await expect(reply).toContainText('שני הרמזים מתאימים');
+  await expect(card.locator('#listening-current')).toContainText('1. להדליק את האור');
+  await card.screenshot({path:testInfo.outputPath('station-05-round16.png')});
+  await summary.click(); await summary.press('Enter'); await expect(check).toBeDisabled();
+  await expect(card.locator('details[open]')).toHaveCount(0); await expect(reply).toBeEmpty();
+  await expect(page.locator('#start')).toBeEnabled(); expect(posts).toEqual([]);
+});

@@ -365,6 +365,40 @@ function rememberDilemma() {
   if (!currentCard()) dealCard();
   if (!state.cardSnapshot) state.cardSnapshot = snapshotCard(currentCard());
 }
+const listening=$('listening-order'), listeningReply=$('listening-reply');
+const listeningCheck=$('listening-check'), listeningChoices=[...listening.querySelectorAll('[data-order-choice]')];
+const actionLabels={light:'להדליק את האור',door:'לפתוח את הדלת',bell:'לצלצל בפעמון'};
+let listeningActions=[];
+function paintListening() {
+  listeningChoices.forEach(button=>{
+    const chosen=listeningActions.includes(button.dataset.orderChoice);
+    button.setAttribute('aria-pressed',String(chosen));
+    button.classList.toggle('outline',!chosen);
+  });
+  listeningCheck.disabled=listeningActions.length!==listeningChoices.length;
+  const order=listeningActions.map((key,i)=>`${i+1}. ${actionLabels[key]}`);
+  text('listening-current',order.length?`הסדר שבחרתן: ${order.join(' · ')}`:'עדיין לא בחרתן פעולות.');
+}
+function clearListening() {
+  listeningActions=[]; listeningReply.textContent='';
+  listening.querySelectorAll('details').forEach(clue=>{clue.open=false;}); paintListening();
+}
+function resetListening() { listening.open=false; clearListening(); }
+listening.querySelector(':scope > summary').addEventListener('click',()=>{if(listening.open) clearListening();});
+listening.addEventListener('toggle',()=>{if(!listening.open) clearListening();});
+listeningChoices.forEach(button=>button.addEventListener('click',()=>{
+  const action=button.dataset.orderChoice;
+  listeningActions=listeningActions.includes(action)?listeningActions.filter(key=>key!==action):[...listeningActions,action];
+  listeningReply.textContent=''; paintListening();
+}));
+listeningCheck.addEventListener('click',()=>{
+  if(listeningCheck.disabled || !listening.open) return;
+  const position=key=>listeningActions.indexOf(key);
+  listeningReply.textContent=position('light')>position('door')?'בדקו שוב את הרמז הראשון: מה צריך לקרות לפני פתיחת הדלת?':position('door')>position('bell')?'בדקו שוב את הרמז השני: מה צריך לקרות לפני הצלצול?':'שני הרמזים מתאימים לסדר הזה. הסבירו למה אי אפשר להחליף בין שתי הפעולות האחרונות.';
+  const returnTop=document.querySelector('body > .race-return-map')?.getBoundingClientRect().top ?? innerHeight;
+  if(listeningReply.getBoundingClientRect().bottom>returnTop) listeningReply.scrollIntoView({block:'center',behavior:'instant'});
+});
+paintListening();
 function updatePressure() {
   const challenge = $('pressure-challenge');
   const enabled = state.mode === 'circle' && state.round === 2 && Boolean(currentCard()) && !state.pass;
@@ -531,7 +565,7 @@ function pass(method) {
 }
 buttons.forEach(btn => btn.addEventListener('click', () => {
   if (state.timer || state.pass) return;
-  state.mode = btn.dataset.mode; view = null; diagramVisible = false; clarify.open=false; save();
+  state.mode = btn.dataset.mode; view = null; diagramVisible = false; clarify.open=false; resetListening(); save();
   transition(() => { render(); $('roles-heading').focus(); }); cue();
 }));
 roles.forEach((role,i) => role.addEventListener('toggle', () => {
@@ -615,7 +649,7 @@ $('demo-exit').addEventListener('click', () => {
   clearSpin(); render(); $('staff-logo').focus();
 });
 function switchTeam(id) {
-  board.open = false; clarify.open=false; resetClarify(); boardStatus.textContent = '';
+  board.open = false; clarify.open=false; resetClarify(); boardStatus.textContent = ''; resetListening();
   save(); team = id; state = readTeam(team); peer = peerEnabled ? readPeer(team) : defaultPeer(); view = null; diagramVisible = false;
   const url = new URL(location.href); url.searchParams.set('teamId', team); history.replaceState(null, '', url);
   clearSpin(); setActive(); $('team-dialog').close(); render(); $('page-title').scrollIntoView({block:'start'});
