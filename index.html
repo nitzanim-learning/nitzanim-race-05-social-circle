@@ -12,7 +12,7 @@
 <script src="./js/race-practice.js" defer></script>
 <script src="./js/race-assist.js"></script>
 <link rel="stylesheet" href="css/tokens.css?v=5">
-<link rel="stylesheet" href="style.css?v=7">
+<link rel="stylesheet" href="style.css?v=8">
 <link rel="stylesheet" href="css/v5.css">
 <script type="module" src="js/station-main.js"></script>
 
@@ -115,7 +115,7 @@
     <h2 id="choose-heading" tabindex="-1">מה עושים עכשיו</h2>
     <p class="next-action">בחרו פעילות אחת.</p><p>בכל פעילות יש שני סבבים.</p>
     <div class="mode-grid">
-      <button type="button" class="mode" data-mode="architect" aria-pressed="false"><strong>אדריכליות בעיניים עצומות</strong><span class="mode-gear">צריך דף ועט</span><span>כ־2 דקות לסבב · 4 דקות בסך הכול</span><span data-mode-state hidden>נבחר</span></button>
+      <button type="button" class="mode" data-mode="architect" aria-pressed="false"><strong>אדריכליות בעיניים עצומות</strong><span class="mode-gear">דף ועט או לוח בטלפון</span><span>כ־2 דקות לסבב · 4 דקות בסך הכול</span><span data-mode-state hidden>נבחר</span></button>
       <button type="button" class="mode mode-olive" data-mode="circle" aria-pressed="false"><strong>מעגל ההחלטות</strong><span class="mode-gear">צריך רק טלפון</span><span>כדקה וחצי לסבב · 3 דקות בסך הכול</span><span data-mode-state hidden>נבחר</span></button>
     </div>
   </section>
@@ -147,6 +147,14 @@
         <div class="diagram-wrap"><svg id="diagram" viewBox="0 0 360 245" role="img" aria-label="תרשים הבנייה" hidden></svg><p id="diagram-note">אדריכלית, הפני את המסך אלייך ופתחי את התרשים. תארי אותו בלי להראות.</p></div>
         <details class="more-panel" id="diagram-text" hidden><summary>תראו לי את התרשים במילים</summary><p>לעיני האדריכלית בלבד עד שלב ההשוואה.</p><ol id="diagram-text-cells"></ol></details>
         <div class="actions"><button type="button" id="diagram-toggle" class="button" aria-controls="diagram diagram-text" aria-expanded="false">הצגת תרשים</button><button type="button" id="diagram-new" class="button outline" aria-describedby="diagram-lock">הגרלת תרשים חדש</button></div><p id="diagram-lock" class="small-label" hidden>אפשר להגריל תרשים חדש רק לפני הפעלת הטיימר.</p>
+        <details class="more-panel" id="builder-board">
+          <summary>לוח בנייה בטלפון (במקום דף)</summary>
+          <p id="builder-instructions">אדריכלית, הסתירי את התרשים ותארי את הצורות. הבונות בוחרות צורה לכל משבצת לפי התיאור. לא צריך להתאים צבע או זווית. בסבב השני אפשר לבדוק את הבנייה.</p>
+          <div id="builder-grid"></div>
+          <div class="actions"><button class="button outline" type="button" id="builder-compare" aria-describedby="builder-hint">השוו צורות ומיקום</button></div>
+          <p class="small-label" id="builder-hint"></p>
+          <p id="builder-feedback" role="status" aria-atomic="true"></p>
+        </details>
       </div>
       <div id="circle" hidden>
         <h3>מעגל ההחלטות</h3>

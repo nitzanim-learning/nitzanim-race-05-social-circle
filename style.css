@@ -131,3 +131,10 @@ main .hero{padding-block:1rem}
 .demo-banner:not([hidden])~#play :is(#roles-heading,#round-label),.demo-banner:not([hidden])~#wrapup #peer-heading,.demo-banner:not([hidden])~#result{scroll-margin-block-start:8rem}
 @media(max-width:600px){.hero .hero-art span,.mast .mast-label{display:none}.hero .nitzi-greeting img{inline-size:33px;block-size:33px}.hero .nitzi-greeting p{font-size:1rem}}
 @media print{.print-backup{padding:6mm}.print-backup h2{margin-top:3mm}.print-lines li{min-height:8mm}}
+
+#builder-grid{display:grid;gap:.5rem;max-width:620px}
+.builder-row{min-width:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.35rem;border:1px solid var(--border);border-radius:8px;padding:.5rem;margin:0}
+.builder-row legend{font-weight:700;padding-inline:.25rem}
+.builder-cell{display:grid;gap:.18rem;font-size:.84rem;font-weight:700;min-width:0}
+.builder-cell select{min-height:44px;width:100%;min-width:0;border:1px solid #8d735a;border-radius:6px;background:#fffaf0;color:var(--ink);font:inherit}
+.builder-cell select:focus-visible{outline:3px solid #326b90;outline-offset:2px}
