@@ -150,3 +150,11 @@ main .hero{padding-block:1rem}
 #practice-revoice p { color: #f8f4ff; font: inherit; margin-block: .6rem; }
 #practice-revoice .revoice-line { margin: .6rem 0; padding: .65rem; border-inline-start: 3px solid #d2adff; border-radius: .45rem; background: #302247; color: #fff; }
 #practice-revoice .revoice-step, #practice-revoice [role="status"] { font-weight: 700; }
+#practice-split-clues > summary { color: #fff; font-weight: 700; }
+#practice-split-clues .split-clue-cards { display: grid; gap: .45rem; margin-block: .65rem; }
+#practice-split-clues .split-clue-cards > details { padding: .2rem .7rem; border: 1px solid #a988c8; border-radius: .6rem; background: #302247; color: #fff; }
+#practice-split-clues .split-clue-cards summary { min-height: 44px; padding-block: .45rem; color: #fff; font-weight: 700; }
+#practice-split-clues .split-clue-question { color: #fff; font-weight: 700; }
+#practice-split-clues button { min-height: 44px; }
+#split-clue-progress,#split-clue-feedback { color: #fff; }
+#split-clue-feedback:empty { display: none; }
