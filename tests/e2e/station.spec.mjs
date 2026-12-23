@@ -190,7 +190,7 @@ test('eight unique peer cards, distinct insights, timer, rotation and normal fin
   await scan(page);
 });
 
-test('V5 offline mystery storyteller, mobile swipe, no persistent answers', async ({page,context}) => {
+test('V5 offline mystery storyteller, mobile swipe, no persistent answers', async ({page,context},testInfo) => {
   await open(page);
   test.skip(!await page.locator('#mystery-dialog').count(), 'V5 assets staged only');
   await page.waitForFunction(async () => Boolean(navigator.serviceWorker.controller && await caches.match('./data/social-circle.json')));
@@ -220,6 +220,22 @@ test('V5 offline mystery storyteller, mobile swipe, no persistent answers', asyn
   await page.locator('#mystery-close').click();
   await expect(page.locator('#mystery-open')).toBeFocused();
   await expect(page.locator('#mystery-clue')).toHaveText('');
+  await page.locator('#mystery-open').click();
+  await page.locator('#mystery-answer').fill(privateAnswer);
+  await page.locator('#mystery-fiction-open').press('Enter');
+  const fiction=page.locator('#mystery-fiction'), options=fiction.getByRole('button');
+  await expect(page.locator('#mystery-fiction-heading')).toBeFocused();
+  await expect(page.locator('#mystery-answer')).toHaveValue('');
+  await expect(page.locator('#mystery-answer')).toBeHidden();
+  const clue=await fiction.locator('#mystery-fiction-clue').textContent();
+  await options.nth(0).click(); await expect(fiction.getByRole('status')).toContainText('עוד לא');
+  await options.nth(1).click(); await expect(fiction.getByRole('status')).toContainText('אפשר להראות דרך בעזרת מפה');
+  await scan(page);
+  await fiction.screenshot({path:testInfo.outputPath('station-05-round8.png')});
+  await page.locator('#mystery-fiction-next').click();
+  await expect(fiction.locator('#mystery-fiction-clue')).not.toHaveText(clue);
+  await expect(fiction.getByRole('status')).toHaveText('');
+  await page.locator('#mystery-close').click();
   const card = await page.locator('#peer-prompt').textContent();
   if (test.info().project.name.includes('mobile')) {
     const tile = page.locator('#peer-tile');
