@@ -10,6 +10,9 @@ const checks = [...document.querySelectorAll('[data-check]')];
 const roles = [...document.querySelectorAll('.role-grid details')];
 const diagram = $('diagram');
 const hasRounds = Boolean($('round-label'));
+const cardFields = ['title','prompt','tag','twist'];
+const snapshotCard = card => card && cardFields.every(key => typeof card[key] === 'string' && card[key].trim() && card[key].length <= 600)
+  ? Object.fromEntries(cardFields.map(key => [key,card[key]])) : null;
 const ROTATE_MS = 30_000;
 const teamPattern = /^[A-Z0-9]{3,12}$/;
 const validTeam = team => typeof team === 'string' && teamPattern.test(team);
@@ -27,7 +30,7 @@ const newId = () => {
   do { id = Array.from({length:6}, () => 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'[Math.floor(Math.random() * 32)]).join(''); } while (read(`team_${id}`));
   return id;
 };
-const initial = () => ({ mode:null, timer:null, checks:[false,false,false], pass:null, roles:[false,false,false], layout:null, deck:[], card:null, round:1 });
+const initial = () => ({ mode:null, timer:null, checks:[false,false,false], pass:null, roles:[false,false,false], layout:null, deck:[], card:null, cardSnapshot:null, round:1 });
 const requestedId = new URLSearchParams(location.search).get('teamId')?.toUpperCase();
 const previousId = read('active_team');
 let team = validTeam(requestedId) ? requestedId : validTeam(previousId) ? previousId : newId();
@@ -156,6 +159,7 @@ function readTeam(id) {
       layout:Array.isArray(saved.layout) && saved.layout.length === 6 ? saved.layout : null,
       deck:Array.isArray(saved.deck) ? saved.deck.filter(n => Number.isInteger(n) && n >= 0 && n < 8) : [],
       card:Number.isInteger(saved.card) && saved.card >= -1 && saved.card < 8 ? saved.card : null,
+      cardSnapshot:snapshotCard(saved.cardSnapshot),
       round: saved.round === 2 ? 2 : 1 };
   } catch { return initial(); }
 }
@@ -196,7 +200,7 @@ async function loadContent() {
     if (!response.ok) throw new Error('content unavailable');
     const candidate = await response.json();
     if (candidate.version !== 2 || !Array.isArray(candidate.dilemmas) || candidate.dilemmas.length !== 8 ||
-      !candidate.dilemmas.every(card => card && ['title','prompt','tag','twist'].every(key => isText(card[key]))) ||
+      !candidate.dilemmas.every(card => snapshotCard(card)) ||
       !['architect','circle'].every(mode => Array.isArray(candidate.rounds?.[mode]) && candidate.rounds[mode].length === 2 && candidate.rounds[mode].every(isText))) {
       throw new Error('invalid content');
     }
@@ -264,15 +268,20 @@ function updateDiagram() {
 }
 function currentCard() {
   if (state.card === null) return null;
-  return content?.dilemmas[state.card] ?? backupCard;
+  return state.cardSnapshot ?? content?.dilemmas[state.card] ?? backupCard;
 }
 function dealCard() {
-  if (!content) { state.card = -1; return; }
+  if (!content) { state.card = -1; state.cardSnapshot = snapshotCard(backupCard); return; }
   if (!state.deck.length) {
     state.deck = shuffle(content.dilemmas.map((_,i)=>i));
     if (state.deck.at(-1) === state.card) state.deck.unshift(state.deck.pop());
   }
   state.card = state.deck.pop();
+  state.cardSnapshot = snapshotCard(content.dilemmas[state.card]);
+}
+function rememberDilemma() {
+  if (!currentCard()) dealCard();
+  if (!state.cardSnapshot) state.cardSnapshot = snapshotCard(currentCard());
 }
 function updateCard() {
   const card = currentCard();
@@ -282,7 +291,7 @@ function updateCard() {
   $('draw').textContent = card ? 'שליפת כרטיס נוסף' : 'שליפת כרטיס';
   $('draw').disabled = deckStatus === 'loading' || (hasRounds && Boolean(state.timer || state.pass)) || (deckStatus === 'fallback' && Boolean(card));
   $('draw-lock').hidden = !$('draw').disabled;
-  text('draw-lock', deckStatus === 'loading' ? 'המתינו שהכרטיסים ייטענו.' : state.timer || state.pass ? 'אפשר להחליף כרטיס רק לפני שמפעילות את הטיימר. בסבב השני ממשיכות עם אותו כרטיס.' : 'זה כרטיס הגיבוי. המשיכו איתו.');
+  text('draw-lock', deckStatus === 'loading' ? 'המתינו שהכרטיסים ייטענו.' : state.timer || state.pass ? 'אפשר להחליף כרטיס רק לפני שמפעילות את הטיימר. בסבב השני ממשיכות עם אותו כרטיס.' : 'כבר יש לכן כרטיס. המשיכו איתו.');
   if ($('twist')) {
     $('twist').hidden = state.round !== 2 || !card;
     $('twist-text').textContent = state.round === 2 ? card?.twist ?? '' : '';
@@ -326,6 +335,9 @@ function updateClock() {
   const activityStarted = Boolean(state.timer);
   $('data-loading').hidden = state.mode !== 'circle' || deckStatus !== 'loading';
   $('data-fallback').hidden = state.mode !== 'circle' || deckStatus !== 'fallback';
+  if (!$('data-fallback').hidden) text('data-fallback', state.cardSnapshot && state.card >= 0
+    ? 'החפיסה לא נטענה, אבל הכרטיס שבחרתן נשמר. אפשר להמשיך איתו.'
+    : 'החפיסה לא נטענה. אפשר להמשיך עם כרטיס הגיבוי.');
   $('start').hidden = !state.mode || activityStarted || Boolean(state.pass);
   $('start').disabled = state.mode === 'circle' && deckStatus === 'loading';
   text('clock-status', !activityStarted ? ($('start').disabled ? 'טוענות את כרטיסי ההחלטות…' : 'כשכולן מוכנות, הפעילו את השעון פעם אחת לשני הסבבים.') : time < duration ? (state.mode === 'architect' && state.round === 2 && (duration - time) <= 60_000 ? 'דקה אחרונה. פתחו והשוו לתרשים.' : hasRounds && state.round === 1 && time >= duration / 2 ? 'עברה מחצית הזמן. העבירו תפקידים והתחילו סבב שני.' : 'הפעילות בעיצומה. הטלפון יכול לנוח.') : 'הזמן נגמר. סגרו את הפעילות יחד.');
@@ -373,7 +385,7 @@ const assists = [['choice',['choice']],['roles',['roles']],['play-sheet',['round
       if (step === 'choice') {
         state.mode ||= 'circle'; view='play'; save(); render(); $('roles-heading').focus();
       } else if (step === 'roles') {
-        if (state.mode === 'circle' && !currentCard()) dealCard();
+        if (state.mode === 'circle') rememberDilemma();
         state.timer = startTimer(); save(); render(); $('round-label').focus();
       } else if (step === 'round-1') {
         state.round = 2; diagramVisible=false; save(); render(); $('round-label').focus();
@@ -430,7 +442,7 @@ roles.forEach((role,i) => role.addEventListener('toggle', () => {
 checks.forEach((check,i) => check.addEventListener('change', () => { state.checks[i]=check.checked; save(); updateClock(); }));
 $('start').addEventListener('click', () => {
   if (!state.mode || state.timer || state.pass || (state.mode === 'circle' && deckStatus === 'loading')) return;
-  if (state.mode === 'circle' && !currentCard()) dealCard();
+  if (state.mode === 'circle') rememberDilemma();
   state.timer = startTimer(); save(); render(); $('round-label').focus(); cue(); toast('הטיימר התחיל.');
 });
 $('rotate-roles')?.addEventListener('click', () => {
