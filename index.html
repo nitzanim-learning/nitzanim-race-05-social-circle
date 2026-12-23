@@ -195,6 +195,23 @@
           <button type="button" class="button outline" id="listening-check" disabled>בדקו את הסדר</button>
           <p id="listening-reply" role="status" aria-atomic="true"></p>
         </details>
+        <details class="more-panel" id="clue-filter">
+          <summary>אתגר רשות: מה מוסיף רמז חדש?</summary>
+          <p>ארבע דמויות מתארות פריט בלי להגיד את שמו. שני רמזים זהים לא מוסיפים מידע. סמנו את שניהם, ואז נסו לשלב את שני הרמזים השונים. אפשר לדלג.</p>
+          <div class="actions" role="group" aria-label="בחירת שני רמזים זהים">
+            <button type="button" class="button outline" data-filter-word="turn" aria-pressed="false" aria-label="רמז 1: סיבוב">1. סיבוב</button>
+            <button type="button" class="button outline" data-filter-word="needle" aria-pressed="false" aria-label="רמז 2: מחט">2. מחט</button>
+            <button type="button" class="button outline" data-filter-word="north" aria-pressed="false" aria-label="רמז 3: צפון">3. צפון</button>
+            <button type="button" class="button outline" data-filter-word="turn" aria-pressed="false" aria-label="רמז 4: סיבוב">4. סיבוב</button>
+          </div>
+          <div class="actions"><button type="button" class="button outline" id="filter-check" disabled>בדקו את הזוג</button></div>
+          <p id="filter-status" role="status" aria-atomic="true"></p>
+          <div id="filter-guess" hidden>
+            <p>מה קשור גם למחט וגם לצפון?</p>
+            <div class="actions" role="group" aria-label="בחירת פריט"><button type="button" class="button outline" data-filter-guess="map" aria-pressed="false">מפה</button><button type="button" class="button outline" data-filter-guess="compass" aria-pressed="false">מצפן</button><button type="button" class="button outline" data-filter-guess="sewing" aria-pressed="false">ערכת תפירה</button></div>
+            <p id="filter-guess-status" role="status" aria-atomic="true"></p>
+          </div>
+        </details>
         <details class="more-panel" id="pressure-challenge" hidden>
           <summary>אתגר נוסף: שתי הפתעות</summary>
           <p>בחרו הצעה מהסבב ונסו לשמור על מה שטוב בה גם כשהמצב משתנה. מדברות על הדמויות בלבד. השעון ממשיך לרוץ בזמן האתגר, ואפשר לדלג לסיום בכל רגע.</p>
