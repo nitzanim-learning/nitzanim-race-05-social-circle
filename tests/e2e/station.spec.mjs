@@ -557,7 +557,7 @@ test('one local PIN, one assistance step, and optional practice after the real f
   await page.locator('#staff-release').click();
   await expect(practice).toBeVisible();
   await expect.poll(() => posts).toEqual([{team_name:'צוות תרגול',station:5}]);
-  await practice.locator('summary').click();
+  await practice.locator(':scope > summary').click();
   await expect(practice).toContainText('שלושה טושים');
   const before = await page.evaluate(() => JSON.stringify(localStorage));
   await practice.locator('[data-practice-skip]').click();
@@ -837,4 +837,34 @@ test('optional listening claims distinguish always sometimes and never',async({p
   await expect(card.locator(':scope > summary')).toBeVisible(); await card.locator(':scope > summary').click();
   await expect(card.locator('#clue-bounds-step')).toHaveText('טענה 1 מתוך 3'); await expect(next).toBeHidden();
   await expect(card.locator('input,textarea')).toHaveCount(0); expect(posts).toEqual([]);
+});
+
+test('optional revoicing checks the full request and asks the speaker to confirm',async({page},testInfo)=>{
+  await page.addInitScript(()=>{
+    localStorage.setItem('nitzanim_v1_team_name','צוות בדיקת שיקוף');
+    localStorage.setItem('nitzanim_v1_hub_registered_team','צוות בדיקת שיקוף');
+  });
+  await page.emulateMedia({reducedMotion:'reduce'});
+  await open(page);
+  const practice=page.locator('#practice-05'); await expect(practice).toBeHidden();
+  await longPress(page); await page.locator('#staff-pin').fill(facilitatorPin);
+  await page.locator('#staff-form button[type=submit]').click(); await page.locator('#staff-release').click();
+  await expect(practice).toBeVisible(); await expect.poll(()=>posts.length).toBe(1);
+  await practice.locator(':scope > summary').click();
+  const card=practice.locator('#practice-revoice'), second=card.locator('#revoice-check');
+  const storage=await page.evaluate(()=>JSON.stringify(localStorage));
+  await card.locator(':scope > summary').press('Enter'); await expect(second).toBeHidden();
+  await card.locator('[data-revoice=changed]').click();
+  await expect(card.locator('#revoice-response')).toContainText('הדמות ביקשה לעזור'); await expect(second).toBeHidden();
+  await card.locator('[data-revoice=faithful]').press('Enter'); await expect(second).toBeVisible();
+  await second.locator('[data-revoice-check=order]').click(); await expect(second.getByRole('status')).toContainText('זו החלטה עבורה');
+  await second.locator('[data-revoice-check=ask]').click(); await expect(second.getByRole('status')).toContainText('מקום לאשר, לתקן או לא לענות');
+  await expect(page.locator('#station-toast')).toBeHidden();
+  const audit=await new AxeBuilder({page}).include('#practice-revoice').withTags(['wcag2a','wcag2aa','wcag21a','wcag21aa']).analyze();
+  expect(audit.violations.map(issue=>issue.id)).toEqual([]);
+  await card.screenshot({path:testInfo.outputPath('station-05-round27.png')});
+  await practice.locator('[data-practice-skip]').click(); await practice.locator(':scope > summary').click();
+  await expect(card).not.toHaveAttribute('open',''); await card.locator(':scope > summary').click();
+  await expect(second).toBeHidden(); await expect(card.locator('[aria-pressed=true]')).toHaveCount(0);
+  expect(await page.evaluate(()=>JSON.stringify(localStorage))).toBe(storage); expect(posts).toHaveLength(1);
 });

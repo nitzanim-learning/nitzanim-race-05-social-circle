@@ -144,3 +144,9 @@ main .hero{padding-block:1rem}
 .builder-cell{display:grid;gap:.18rem;font-size:.84rem;font-weight:700;min-width:0}
 .builder-cell select{min-height:44px;width:100%;min-width:0;border:1px solid #8d735a;border-radius:6px;background:#fffaf0;color:var(--ink);font:inherit}
 .builder-cell select:focus-visible{outline:3px solid #326b90;outline-offset:2px}
+
+#practice-revoice { margin-block: .85rem; }
+#practice-revoice > summary { padding-block: .45rem; font-weight: 700; cursor: pointer; }
+#practice-revoice p { color: #f8f4ff; font: inherit; margin-block: .6rem; }
+#practice-revoice .revoice-line { margin: .6rem 0; padding: .65rem; border-inline-start: 3px solid #d2adff; border-radius: .45rem; background: #302247; color: #fff; }
+#practice-revoice .revoice-step, #practice-revoice [role="status"] { font-weight: 700; }
