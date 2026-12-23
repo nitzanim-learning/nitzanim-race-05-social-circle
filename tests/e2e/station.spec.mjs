@@ -360,6 +360,24 @@ test('architect text never gives the diagram away while hidden', async ({page}, 
   await expect(cells.first()).toHaveText(first);
 });
 
+test.describe('without a station cache', () => {
+  test.use({serviceWorkers:'block'});
+  test('keeps the chosen dilemma when its deck is missing on reload', async ({page},testInfo) => {
+    await page.clock.install(); await open(page);
+    await page.locator('[data-mode="circle"]').click(); await page.locator('#draw').click();
+    const title=await page.locator('#dilemma-title').textContent();
+    await page.locator('#start').click(); await page.clock.fastForward(66_000); await page.locator('#rotate-roles').click();
+    const twist=await page.locator('#twist-text').textContent();
+    await page.route('**/data/social-circle.json',route=>route.fulfill({json:{}}));
+    await page.reload();
+    await expect(page.locator('#data-fallback')).toContainText('הכרטיס שבחרתן נשמר');
+    await expect(page.locator('#dilemma-title')).toHaveText(title);
+    await expect(page.locator('#twist-text')).toHaveText(twist);
+    await expect(page.locator('#draw')).toBeDisabled();
+    await page.locator('#dilemma').screenshot({path:testInfo.outputPath('station-05-round5.png')});
+  });
+});
+
 test('inactivity hints change when the team chooses an activity', async ({page}) => {
   await page.emulateMedia({reducedMotion:'reduce'});
   await page.clock.install();
