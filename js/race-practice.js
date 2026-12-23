@@ -189,3 +189,27 @@ document.addEventListener('click', event => {
   practice.addEventListener('toggle',()=>{if(!practice.open)close();});
   practice.querySelector('[data-practice-skip]').addEventListener('click',close);
 })();
+
+(() => {
+  const picker=document.getElementById('practice-picker');
+  if(!picker)return;
+  const practice=picker.closest('[data-station-practice]');
+  const select=picker.querySelector('#practice-picker-select');
+  const open=picker.querySelector('#practice-picker-open');
+  const target=()=>Array.from(practice.querySelectorAll(':scope > .race-practice-body > details')).find(details=>details.id===select.value);
+  const sync=()=>{open.disabled=!target();};
+  const reset=()=>{select.value='';sync();};
+  select.addEventListener('change',sync);
+  open.addEventListener('click',()=>{
+    const details=target();
+    if(!details || !practice.open)return;
+    details.open=true;
+    const summary=details.querySelector(':scope > summary');
+    if(!summary)return;
+    summary.focus({preventScroll:true});
+    summary.scrollIntoView({block:'center',behavior:'instant'});
+  });
+  practice.addEventListener('toggle',()=>{if(!practice.open)reset();});
+  practice.querySelector('[data-practice-skip]').addEventListener('click',reset);
+  picker.hidden=false;reset();
+})();

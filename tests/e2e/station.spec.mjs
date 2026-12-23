@@ -986,3 +986,41 @@ test('optional speaking turns returns only to the character who asked',async({pa
   await expect(puzzle.locator('[aria-pressed=true]')).toHaveCount(0); await expect(last).toBeEmpty();
   expect(await page.evaluate(()=>JSON.stringify(localStorage))).toBe(snapshot); expect(posts).toEqual([]);
 });
+
+test('optional exercise picker opens all five goals only when activated',async({page,context},testInfo)=>{
+  await page.addInitScript(team=>localStorage.setItem(`nitzanim_v1_station05_team_${team}`,JSON.stringify({pass:'activity'})),time);
+  await page.emulateMedia({reducedMotion:'reduce'}); await open(page);
+  const practice=page.locator('#practice-05'), outer=practice.locator(':scope > summary'); await outer.click();
+  const picker=practice.locator('#practice-picker'), select=picker.locator('select'), openButton=picker.locator('button');
+  const snapshot=await page.evaluate(()=>JSON.stringify(localStorage));
+  await expect(openButton).toBeDisabled();
+  const support=practice.locator('#practice-support'), supportSummary=support.locator(':scope > summary');
+  await select.selectOption('practice-support');
+  await picker.screenshot({path:testInfo.outputPath('station-05-round32.png')});
+  if(testInfo.project.use.hasTouch)await openButton.tap();
+  else await openButton.click();
+  await expect(supportSummary).toBeFocused();
+  await page.screenshot({path:testInfo.outputPath('station-05-round32-target.png')});
+  await supportSummary.click();
+  for(const id of ['practice-revoice','practice-split-clues','practice-clarify','practice-support','practice-turns']){
+    const current=practice.locator(`#${id}`), summary=current.locator(':scope > summary');
+    await select.selectOption(id); await expect(current).not.toHaveAttribute('open','');
+    await expect(summary).not.toBeFocused(); await openButton.press('Enter');
+    await expect(current).toHaveAttribute('open',''); await expect(summary).toBeFocused();
+    const rect=await summary.boundingBox(), map=await page.locator('body > .race-return-map').boundingBox();
+    expect(rect.y).toBeGreaterThanOrEqual(0); expect(rect.y+rect.height).toBeLessThanOrEqual(map.y);
+  }
+  await support.locator('[data-support-first=listen]').click(); await expect(support.locator('#practice-support-next')).toBeVisible();
+  await select.selectOption('practice-support'); await openButton.click();
+  await expect(support.locator('#practice-support-next')).toBeVisible();
+  const audit=await new AxeBuilder({page}).include('#practice-picker').withTags(['wcag2a','wcag2aa','wcag21a','wcag21aa']).analyze();
+  expect(audit.violations.map(issue=>[issue.id,issue.nodes.map(node=>[node.target,node.failureSummary])])).toEqual([]);
+  await practice.locator('[data-practice-skip]').click(); await outer.click();
+  await expect(select).toHaveValue(''); await expect(openButton).toBeDisabled(); await expect(support).not.toHaveAttribute('open','');
+  expect(await page.evaluate(()=>JSON.stringify(localStorage))).toBe(snapshot); expect(posts).toEqual([]);
+  await page.waitForFunction(async()=>Boolean(navigator.serviceWorker.controller && await caches.match('./js/race-practice.js')));
+  await context.setOffline(true); await page.reload(); await outer.click();
+  await select.selectOption('practice-turns'); await openButton.click();
+  await expect(practice.locator('#practice-turns > summary')).toBeFocused();
+  await expect(practice.locator('#practice-turns')).toHaveAttribute('open','');
+});
