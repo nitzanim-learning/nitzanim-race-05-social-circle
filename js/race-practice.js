@@ -42,3 +42,43 @@ document.addEventListener('click', event => {
   practice.addEventListener('toggle',()=>{if(!practice.open) close();});
   practice.querySelector('[data-practice-skip]').addEventListener('click',close);
 })();
+
+(() => {
+  const puzzle=document.getElementById('practice-split-clues');
+  if(!puzzle) return;
+  const practice=puzzle.closest('[data-station-practice]');
+  const clues=[...puzzle.querySelectorAll('[data-split-clue]')];
+  const options=[...puzzle.querySelectorAll('[data-split-envelope]')];
+  const answers=puzzle.querySelector('#split-clue-answers');
+  const progress=puzzle.querySelector('#split-clue-progress');
+  const feedback=puzzle.querySelector('#split-clue-feedback');
+  const seen=new Set();
+  const start='פתחו את שני כרטיסי הרמזים, אחד בכל פעם.';
+  const replies={
+    'striped-square':'במעטפה הזאת יש פסים וריבוע. שני הפרטים לא מתאימים לרמזים.',
+    'plain-square':'נכון שהיא חלקה. אבל בכרטיס ב׳ כתוב עיגול, לא ריבוע.',
+    'striped-circle':'נכון שיש עיגול. אבל בכרטיס א׳ כתוב שהמעטפה חלקה, בלי פסים.',
+    'plain-circle':'מצאתן: חלקה לפי כרטיס א׳, ועיגול לפי כרטיס ב׳.'
+  };
+  function reset() {
+    seen.clear();
+    for(const clue of clues) clue.open=false;
+    for(const option of options) option.setAttribute('aria-pressed','false');
+    answers.hidden=true; progress.textContent=start; feedback.textContent='';
+  }
+  clues.forEach(clue=>clue.addEventListener('toggle',()=>{
+    if(!clue.open || !puzzle.open || !practice.open) return;
+    for(const other of clues) if(other!==clue) other.open=false;
+    seen.add(clue);
+    answers.hidden=seen.size!==clues.length;
+    progress.textContent=answers.hidden?'רמז אחד נקרא. סגרו את הכרטיס, והעבירו את המסך לרמז השני.':'שני הרמזים נקראו. אפשר לחזור לכל כרטיס לפני הבחירה.';
+  }));
+  options.forEach(option=>option.addEventListener('click',()=>{
+    for(const button of options) button.setAttribute('aria-pressed',String(button===option));
+    feedback.textContent=replies[option.dataset.splitEnvelope];
+  }));
+  puzzle.addEventListener('toggle',()=>{if(!puzzle.open) reset();});
+  const close=()=>{puzzle.open=false; reset();};
+  practice.addEventListener('toggle',()=>{if(!practice.open) close();});
+  practice.querySelector('[data-practice-skip]').addEventListener('click',close);
+})();
