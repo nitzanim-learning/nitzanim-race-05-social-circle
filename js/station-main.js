@@ -262,6 +262,9 @@ function drawDiagram() {
 }
 const board = $('builder-board');
 const boardStatus = $('builder-feedback');
+const rowHint = $('builder-rows'), rowStatus = $('builder-rows-feedback');
+function clearBuilderFeedback() { boardStatus.textContent=''; rowStatus.textContent=''; rowHint.hidden=true; }
+
 const builderFields = ['שורה עליונה','שורה תחתונה'].flatMap((row, r) => {
   const group = document.createElement('fieldset'); group.className = 'builder-row'; group.dir = 'ltr';
   const legend = document.createElement('legend'); legend.dir = 'rtl'; legend.textContent = row; group.append(legend);
@@ -272,7 +275,7 @@ const builderFields = ['שורה עליונה','שורה תחתונה'].flatMap(
     field.append(new Option('צורה',''),...shapes.map(shape => new Option(shapeNames[shape],shape)));
     field.addEventListener('change', () => {
       if (!state.layout) state.layout = makeLayout();
-      state.builder[r*3+c] = field.value; save(); boardStatus.textContent = ''; updateBuilder();
+      state.builder[r*3+c] = field.value; save(); clearBuilderFeedback(); updateBuilder();
     });
     label.append(column,field); group.append(label); return field;
   });
@@ -285,17 +288,26 @@ function updateBuilder() {
   text('builder-hint', state.round !== 2 ? 'ההשוואה תיפתח בסבב השני.' : count < 6 ? `בחרתן צורה ב־${count} מתוך 6 משבצות.` : 'בדקו כמה צורות נמצאות במיקום הנכון.');
 }
 board.addEventListener('toggle', () => {
-  boardStatus.textContent = '';
+  clearBuilderFeedback();
   if (board.open && diagramVisible) { diagramVisible=false; updateDiagram(); }
 });
 $('builder-compare').addEventListener('click', () => {
   if ($('builder-compare').disabled || !board.open || diagramVisible) return;
   const exact = state.builder.filter((choice,i) => choice === state.layout[i]?.[0]).length;
+  rowStatus.textContent=''; rowHint.hidden=exact===6;
   boardStatus.textContent = exact === 6 ? 'כל שש הצורות במקום. איזו הוראה עזרה לכן?' : `${exact} מתוך 6 צורות במקום. חזרו על הוראה אחת ושנו משהו בלוח אם צריך.`;
   const returnLink = document.querySelector('body > .race-return-map');
   const statusBox = boardStatus.getBoundingClientRect();
   const returnBox = returnLink?.getBoundingClientRect();
   if (statusBox.bottom > (returnBox?.top ?? innerHeight)) boardStatus.scrollIntoView({block:'center',behavior:'instant'});
+});
+rowHint.addEventListener('click', () => {
+  if(rowHint.hidden || $('builder-compare').disabled || !board.open || diagramVisible) return;
+  const matches=state.builder.map((choice,i)=>choice===state.layout[i]?.[0]);
+  const upper=matches.slice(0,3).filter(Boolean).length, lower=matches.slice(3).filter(Boolean).length;
+  rowStatus.textContent=`בשורה העליונה: ${upper} מתוך 3. בשורה התחתונה: ${lower} מתוך 3. דברו על ההוראות בלי לפתוח את התרשים.`;
+  const returnLink=document.querySelector('body > .race-return-map');
+  if(rowStatus.getBoundingClientRect().bottom>(returnLink?.getBoundingClientRect().top ?? innerHeight)) rowStatus.scrollIntoView({block:'center',behavior:'instant'});
 });
 function updateDiagram() {
   diagram.toggleAttribute('hidden', !diagramVisible);
