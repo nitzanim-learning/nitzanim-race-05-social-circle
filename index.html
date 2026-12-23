@@ -234,6 +234,19 @@
               <p id="card-order-reply" role="status" aria-atomic="true"></p>
             </details>
           </details>
+          <details class="more-panel" id="clue-bounds">
+            <summary>אתגר רשות: מה הרמז לא אומר?</summary>
+            <p>סימני המשחק הם עלה, טיפה ופנס. הרמז היחיד: <strong>העלה מופיע לפני הטיפה.</strong> כל סימן מופיע פעם אחת. קראו טענה בקול והחליטו יחד: תמיד, לפעמים או אף פעם? אפשר גם לבד, או לעבור.</p>
+            <p id="clue-bounds-step" class="small-label"></p>
+            <p id="clue-bounds-claim"></p>
+            <div class="actions" role="group" aria-labelledby="clue-bounds-claim">
+              <button type="button" class="button outline" data-clue-bounds="always">תמיד</button>
+              <button type="button" class="button outline" data-clue-bounds="sometimes">לפעמים</button>
+              <button type="button" class="button outline" data-clue-bounds="never">אף פעם</button>
+            </div>
+            <p id="clue-bounds-status" role="status" aria-atomic="true"></p>
+            <div class="actions"><button type="button" class="button outline" id="clue-bounds-next" hidden>לטענה הבאה</button></div>
+          </details>
           <details class="more-panel" id="clue-filter">
             <summary>אתגר רשות: מה מוסיף רמז חדש?</summary>
             <p>ארבע דמויות מתארות פריט בלי להגיד את שמו. שני רמזים זהים לא מוסיפים מידע. סמנו את שניהם, ואז נסו לשלב את שני הרמזים השונים. אפשר לדלג.</p>

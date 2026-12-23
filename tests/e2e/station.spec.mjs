@@ -716,7 +716,7 @@ test('optional puzzle shelf keeps the main activity visible and preserves an ope
   const game=shelf.locator('#question-budget'), check=page.locator('#decision-check > summary'), start=page.locator('#start');
   await expect(check).toBeVisible(); await expect(start).toBeVisible(); await expect(start).toBeEnabled();
   await expect(game).toBeHidden(); await summary.press('Enter'); await expect(shelf).toHaveAttribute('open','');
-  await expect(shelf.locator(':scope > details')).toHaveCount(3);
+  expect(await shelf.locator(':scope > details').evaluateAll(cards=>cards.map(card=>card.id))).toEqual(['listening-order','clue-bounds','clue-filter','question-budget']);
   await shelf.screenshot({path:testInfo.outputPath('station-05-round20.png')});
   await game.locator('summary').click(); await game.locator('[data-budget-ask=shape]').click();
   await expect(game.locator('#budget-count')).toContainText('2 תגים אפשריים');
@@ -817,4 +817,24 @@ test('optional four-card listening round combines relative and adjacent clues',a
   await cards.screenshot({path:testInfo.outputPath('station-05-round25.png')});
   await order.locator(':scope > summary').click(); await order.locator(':scope > summary').click(); await expect(cards).toBeHidden();
   expect(posts).toEqual([]);
+});
+
+test('optional listening claims distinguish always sometimes and never',async({page},testInfo)=>{
+  await open(page); await page.locator('[data-mode="circle"]').click();
+  const shelf=page.locator('#puzzle-shelf'); await shelf.locator(':scope > summary').click();
+  const card=shelf.locator('#clue-bounds'); await card.locator(':scope > summary').press('Enter');
+  const reply=card.locator('#clue-bounds-status'), next=card.locator('#clue-bounds-next');
+  const choose=key=>card.locator(`[data-clue-bounds=${key}]`);
+  await expect(card.locator('#clue-bounds-step')).toHaveText('טענה 1 מתוך 3');
+  await choose('sometimes').click(); await expect(reply).toContainText('שני סדרים'); await expect(next).toBeHidden();
+  await choose('always').press('Enter'); await expect(reply).toContainText('בדיוק מה שנאמר'); await expect(next).toBeFocused(); await next.press('Enter');
+  await choose('sometimes').click(); await expect(reply).toContainText('פנס, עלה, טיפה'); await expect(reply).toContainText('עלה, טיפה, פנס');
+  await card.screenshot({path:testInfo.outputPath('station-05-round26.png')});
+  await next.click(); await choose('never').click(); await expect(reply).toContainText('לא נשאר מקום');
+  await next.click(); await expect(card.locator('#clue-bounds-step')).toHaveText('טענה 1 מתוך 3');
+  await choose('always').click(); await next.click();
+  await shelf.locator(':scope > summary').click(); await shelf.locator(':scope > summary').click();
+  await expect(card.locator(':scope > summary')).toBeVisible(); await card.locator(':scope > summary').click();
+  await expect(card.locator('#clue-bounds-step')).toHaveText('טענה 1 מתוך 3'); await expect(next).toBeHidden();
+  await expect(card.locator('input,textarea')).toHaveCount(0); expect(posts).toEqual([]);
 });
