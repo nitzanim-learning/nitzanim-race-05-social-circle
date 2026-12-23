@@ -275,3 +275,47 @@ document.addEventListener('click', event => {
   practice.addEventListener('toggle',()=>{if(!practice.open)close();});
   practice.querySelector('[data-practice-skip]').addEventListener('click',close);
 })();
+
+(() => {
+  const panel=document.getElementById('practice-evidence');
+  if(!panel)return;
+  const practice=panel.closest('[data-station-practice]');
+  const cards=[...panel.querySelectorAll('[data-evidence-card]')];
+  const check=panel.querySelector('#evidence-check'), count=panel.querySelector('#evidence-count'), feedback=panel.querySelector('#evidence-feedback');
+  const buttons=card=>[...card.querySelectorAll('[data-evidence-answer]')];
+  const choice=card=>buttons(card).find(button=>button.getAttribute('aria-pressed')==='true');
+  const select=(card,which)=>buttons(card).forEach(button=>button.setAttribute('aria-pressed',String(button===which)));
+  function clearResult(){
+    feedback.textContent='';
+    cards.forEach(card=>{
+      const result=card.querySelector('.evidence-card-result');result.hidden=true;result.textContent='';
+    });
+  }
+  function update(){
+    const n=cards.filter(choice).length;
+    check.disabled=n!==cards.length;count.textContent=`${n} מתוך ${cards.length}`;
+  }
+  const reset=()=>{cards.forEach(card=>select(card,null));clearResult();update();};
+  cards.forEach(card=>buttons(card).forEach(button=>button.addEventListener('click',()=>{
+    if(choice(card)===button)return;
+    select(card,button);clearResult();update();
+  })));
+  check.addEventListener('click',()=>{
+    if(check.disabled)return;
+    let matches=0;
+    cards.forEach(card=>{
+      const seen=card.dataset.evidenceCard==='seen', correct=choice(card).dataset.evidenceAnswer===card.dataset.evidenceCard;
+      const result=card.querySelector('.evidence-card-result');
+      matches+=Number(correct);result.hidden=false;
+      result.textContent=`${correct?'מתאים.':'כדאי לשנות.'} ${seen?'זה מה שקרה לפי הסיפור.':'הסיפור לא אומר מה רוני חשבה או רצתה.'}`;
+    });
+    feedback.textContent=matches===cards.length?'שני ההסברים אפשריים, אבל אין לנו תשובה. אפשר לומר: הדף עבר ליד החלון. עוד לא ידוע למה.':`${matches} מתוך ${cards.length} מתאימים. ראינו לאן הדף עבר, אבל הסיפור לא אומר למה.`;
+    const top=document.querySelector('body > .race-return-map')?.getBoundingClientRect().top??innerHeight;
+    const gap=feedback.getBoundingClientRect().bottom-top+8;
+    if(gap>0)window.scrollBy({top:gap,behavior:'instant'});
+  });
+  const close=()=>{panel.open=false;reset();};
+  panel.addEventListener('toggle',()=>{if(!panel.open)reset();});
+  practice.addEventListener('toggle',()=>{if(!practice.open)close();});
+  practice.querySelector('[data-practice-skip]').addEventListener('click',close);
+})();

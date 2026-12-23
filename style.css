@@ -203,3 +203,13 @@ main .hero{padding-block:1rem}
 #practice-group-plan .group-plan-feedback { padding: .4rem .65rem; border-inline-start: 3px solid #d2adff; border-radius: .45rem; background: #302247; }
 #practice-group-plan .group-plan-feedback:empty { display: none; }
 #group-plan-next[hidden] { display: none; }
+
+#practice-evidence .evidence-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr)); gap: .4rem; }
+#practice-evidence .evidence-card { padding: .35rem .55rem; border: 1px solid #a988c8; border-radius: .5rem; background: #302247; }
+#practice-evidence .evidence-card > p { margin-block: .18rem .38rem; }
+#practice-evidence .race-practice-actions { margin-block-start: .2rem; }
+#practice-evidence button { min-height: 44px; }
+#practice-evidence .evidence-controls { display: flex; align-items: center; flex-wrap: wrap; gap: .45rem; margin-block-start: .45rem; }
+#evidence-check:disabled { opacity: .65; cursor: default; }
+#evidence-feedback:empty, #practice-evidence .evidence-card-result[hidden] { display: none; }
+#evidence-feedback { padding: .4rem .65rem; border-inline-start: 3px solid #d2adff; border-radius: .45rem; background: #302247; }
