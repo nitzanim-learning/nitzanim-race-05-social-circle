@@ -671,7 +671,7 @@ function pass(method) {
 }
 buttons.forEach(btn => btn.addEventListener('click', () => {
   if (state.timer || state.pass) return;
-  state.mode = btn.dataset.mode; view = null; diagramVisible = false; clarify.open=false; resetListening(); clueFilter.open=false; resetFilter(); budget.open=false; resetBudget(true); save();
+  state.mode = btn.dataset.mode; view = null; diagramVisible = false; clarify.open=false; resetListening(); clueFilter.open=false; resetFilter(); budget.open=false; resetBudget(true); $('puzzle-shelf').open=false; save();
   transition(() => { render(); $('roles-heading').focus(); }); cue();
 }));
 roles.forEach((role,i) => role.addEventListener('toggle', () => {
@@ -755,7 +755,7 @@ $('demo-exit').addEventListener('click', () => {
   clearSpin(); render(); $('staff-logo').focus();
 });
 function switchTeam(id) {
-  board.open = false; clarify.open=false; resetClarify(); boardStatus.textContent = ''; resetListening(); clueFilter.open=false; resetFilter(); budget.open=false; resetBudget(true);
+  board.open = false; clarify.open=false; resetClarify(); boardStatus.textContent = ''; resetListening(); clueFilter.open=false; resetFilter(); budget.open=false; resetBudget(true); $('puzzle-shelf').open=false;
   save(); team = id; state = readTeam(team); peer = peerEnabled ? readPeer(team) : defaultPeer(); view = null; diagramVisible = false;
   const url = new URL(location.href); url.searchParams.set('teamId', team); history.replaceState(null, '', url);
   clearSpin(); setActive(); $('team-dialog').close(); render(); $('page-title').scrollIntoView({block:'start'});

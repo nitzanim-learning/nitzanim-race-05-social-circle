@@ -616,6 +616,7 @@ test('optional listening sequence combines two spoken clues and resets without w
   const check=card.locator('#listening-check'), reply=card.locator('#listening-reply');
   const pick=key=>card.locator(`[data-order-choice="${key}"]`);
   await expect(page.locator('#roles-heading')).toBeFocused();
+  await page.locator('#puzzle-shelf > summary').click();
   await summary.press('Enter'); await expect(card).toHaveAttribute('open',''); await expect(check).toBeDisabled();
   for(const clue of await card.locator('details > summary').all()) {
     await clue.press('Enter'); await expect(clue.locator('..')).toHaveAttribute('open','');
@@ -640,6 +641,7 @@ test('optional clue filter removes repeated information then combines two distin
   const clues=puzzle.locator('[data-filter-word]'), check=puzzle.locator('#filter-check');
   const status=puzzle.locator('#filter-status'), guess=puzzle.locator('#filter-guess');
   await expect(page.locator('#roles-heading')).toBeFocused();
+  await page.locator('#puzzle-shelf > summary').click();
   await summary.press('Enter'); await expect(puzzle).toHaveAttribute('open',''); await expect(check).toBeDisabled(); await expect(guess).toBeHidden();
   await clues.nth(0).click(); await clues.nth(1).click(); await check.click();
   await expect(status).toContainText('אלה שני רמזים שונים'); await expect(guess).toBeHidden();
@@ -660,6 +662,7 @@ test('optional clue filter removes repeated information then combines two distin
 test('optional question budget needs two useful questions to identify one tag',async({page},testInfo)=>{
   await open(page); await page.locator('[data-mode="circle"]').click();
   await expect(page.locator('#roles-heading')).toBeFocused();
+  await page.locator('#puzzle-shelf > summary').click();
   const game=page.locator('#question-budget'), summary=game.locator(':scope > summary');
   const ask=key=>game.locator(`[data-budget-ask="${key}"]`);
   const tags=game.locator('[data-budget-tag]'), result=game.getByRole('status'), reset=game.locator('#budget-reset');
@@ -682,6 +685,7 @@ test('optional question budget needs two useful questions to identify one tag',a
 test('optional question budget rotates three boards with different useful questions',async({page},testInfo)=>{
   await open(page); await page.locator('[data-mode="circle"]').click();
   await expect(page.locator('#roles-heading')).toBeFocused();
+  await page.locator('#puzzle-shelf > summary').click();
   const game=page.locator('#question-budget'), summary=game.locator(':scope > summary');
   const ask=key=>game.locator(`[data-budget-ask="${key}"]`);
   const next=game.locator('#budget-next'), reset=game.locator('#budget-reset');
@@ -703,4 +707,21 @@ test('optional question budget rotates three boards with different useful questi
   await expect(next).toHaveText('לחידה הראשונה'); await next.click(); await expect(index).toHaveText('חידה 1 מתוך 3');
   await summary.click(); await summary.press('Enter'); await expect(index).toHaveText('חידה 1 מתוך 3');
   expect(posts).toEqual([]);
+});
+
+test('optional puzzle shelf keeps the main activity visible and preserves an open puzzle',async({page},testInfo)=>{
+  await open(page); await page.locator('[data-mode="circle"]').click();
+  await expect(page.locator('#roles-heading')).toBeFocused();
+  const shelf=page.locator('#puzzle-shelf'), summary=shelf.locator(':scope > summary');
+  const game=shelf.locator('#question-budget'), check=page.locator('#decision-check > summary'), start=page.locator('#start');
+  await expect(check).toBeVisible(); await expect(start).toBeVisible(); await expect(start).toBeEnabled();
+  await expect(game).toBeHidden(); await summary.press('Enter'); await expect(shelf).toHaveAttribute('open','');
+  await expect(shelf.locator(':scope > details')).toHaveCount(3);
+  await shelf.screenshot({path:testInfo.outputPath('station-05-round20.png')});
+  await game.locator('summary').click(); await game.locator('[data-budget-ask=shape]').click();
+  await expect(game.locator('#budget-count')).toContainText('2 תגים אפשריים');
+  await summary.click(); await expect(game).toBeHidden(); await expect(check).toBeVisible();
+  await summary.press('Space'); await expect(game).toHaveAttribute('open','');
+  await expect(game.locator('#budget-count')).toContainText('2 תגים אפשריים');
+  await expect(start).toBeEnabled(); expect(posts).toEqual([]);
 });
