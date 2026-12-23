@@ -180,6 +180,21 @@
           <ol><li>כל אחת בתורה יכולה לומר: ״מתאים לי״, ״יש לי הצעה לשינוי״ או ״אני עוברת״.</li><li>אם עלתה הצעה לשינוי, חזרו עליה במילים שלכן ובדקו אם אפשר לשלב אותה.</li></ol>
           <p>גם אם לא כולן מסכימות, אפשר להמשיך. לא צריך לכתוב מי אמרה מה.</p>
         </details>
+        <details class="more-panel" id="listening-order">
+          <summary>אתגר רשות: חברו שני רמזים לסדר אחד</summary>
+          <p>שלוש דמויות מכינות חדר למפגש. כל אחת קוראת רמז אחר, ואז מספרת אותו במילים שלה. אם אתן משחקות לבד, קראו את שני הרמזים. הטיימר לא נעצר ואפשר לדלג.</p>
+          <details class="more-panel"><summary>הרמז של הקוראת הראשונה</summary><p>מדליקים את האור לפני שפותחים את הדלת.</p></details>
+          <details class="more-panel"><summary>הרמז של הקוראת השנייה</summary><p>פותחים את הדלת לפני שמצלצלים בפעמון.</p></details>
+          <p>לחצו על הפעולות לפי הסדר. לחצו שוב על פעולה כדי להוציא אותה מהסדר.</p>
+          <div class="actions" role="group" aria-label="בחירת פעולות לפי הסדר">
+            <button type="button" class="button outline" data-order-choice="bell" aria-pressed="false">לצלצל בפעמון</button>
+            <button type="button" class="button outline" data-order-choice="light" aria-pressed="false">להדליק את האור</button>
+            <button type="button" class="button outline" data-order-choice="door" aria-pressed="false">לפתוח את הדלת</button>
+          </div>
+          <p class="small-label" id="listening-current" role="status" aria-atomic="true"></p>
+          <button type="button" class="button outline" id="listening-check" disabled>בדקו את הסדר</button>
+          <p id="listening-reply" role="status" aria-atomic="true"></p>
+        </details>
         <details class="more-panel" id="pressure-challenge" hidden>
           <summary>אתגר נוסף: שתי הפתעות</summary>
           <p>בחרו הצעה מהסבב ונסו לשמור על מה שטוב בה גם כשהמצב משתנה. מדברות על הדמויות בלבד. השעון ממשיך לרוץ בזמן האתגר, ואפשר לדלג לסיום בכל רגע.</p>
