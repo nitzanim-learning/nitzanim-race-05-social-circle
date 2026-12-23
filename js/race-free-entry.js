@@ -22,16 +22,16 @@
     const start = Number(read('start_time'));
     return team && team === read(marker) && Number.isFinite(start) && start > 0 ? { team, start } : null;
   };
-  window.RaceFreeEntry = Object.freeze({ progressTeam: () => official()?.team || 'קבוצה' });
-  const begun = () => [1, 2, 3, 4, 5, 6].some(station => ['true', '1'].includes(read(`station0${station}_complete`)));
+  const localCompletionCount = () => [1, 2, 3, 4, 5, 6].filter(station => ['true', '1'].includes(read(`station0${station}_complete`))).length;
+  window.RaceFreeEntry = Object.freeze({ progressTeam: () => official()?.team || 'קבוצה', localCompletionCount });
   let busy = false;
   const tell = text => { status.textContent = text; };
   const repaint = () => {
     const registered = official();
-    const alreadyStarted = begun();
+    const count = localCompletionCount(), alreadyStarted = count > 0;
     const online = navigator.onLine;
     const saved = currentName();
-    greeting.textContent = registered ? 'כינוי הקבוצה נשמר והזמן רץ' : saved ? 'כינוי הקבוצה והדירוג' : 'התחלתן כאן? בחרו כינוי לפני המשימה';
+    greeting.textContent = registered ? (count === 6 ? 'כינוי הקבוצה נשמר · 6 מתוך 6 במכשיר' : 'כינוי הקבוצה נשמר והזמן רץ') : saved ? 'כינוי הקבוצה והדירוג' : 'התחלתן כאן? בחרו כינוי לפני המשימה';
     form.hidden = !!registered || (alreadyStarted && !!saved);
     rank.disabled = busy || !online || alreadyStarted;
     local.disabled = busy;
@@ -72,7 +72,7 @@
   });
   const register = async team => {
     if (official()) { tell('הקבוצה כבר רשומה במכשיר הזה.'); return; }
-    if (!navigator.onLine || begun()) { tell('לא ניתן להתחיל דירוג במצב הזה.'); return; }
+    if (!navigator.onLine || localCompletionCount() > 0) { tell('לא ניתן להתחיל דירוג במצב הזה.'); return; }
     if (!write('race_storage_probe', '1')) { tell('הדפדפן לא מאפשר לשמור רישום. נסו בדפדפן אחר.'); return; }
     try { localStorage.removeItem(`${prefix}race_storage_probe`); } catch { /* already confirmed storage */ }
     tell('שומרות כינוי ומקבלות זמן התחלה מהשרת…');
@@ -126,6 +126,6 @@
   root.hidden = false;
   repaint();
   if (!read('race_opening_seen') && write('race_opening_seen', '1')) {
-    if (!official() && !begun() && !matchMedia('(prefers-reduced-motion: reduce)').matches) root.classList.add('race-entry-arrival');
+    if (!official() && localCompletionCount() === 0 && !matchMedia('(prefers-reduced-motion: reduce)').matches) root.classList.add('race-entry-arrival');
   }
 })();

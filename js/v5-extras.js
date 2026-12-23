@@ -123,15 +123,21 @@ export function setupExtras(isDemo) {
     const raw = name && name === local('nitzanim_v1_hub_registered_team') && local('nitzanim_v1_start_time');
     const start = raw ? Number(raw) : NaN;
     const valid = Number.isFinite(start) && start > 0 && start < Date.now() + 1000;
-    $('race-clock').hidden = !valid;
-    if (!valid) return;
+    const allSaved = valid && window.RaceFreeEntry?.localCompletionCount?.() === 6;
+    const finish = $('race-local-finish');
+    $('race-clock').hidden = !valid || allSaved;
+    if (finish.hidden === allSaved) {
+      finish.hidden = !allSaved;
+      $('race-local-finish-status').textContent = allSaved ? '6 מתוך 6 שמורות במכשיר. את הזמן לדירוג בדקו בחיבור לרשת:' : '';
+    }
+    if (!valid || allSaved) { $('race-elapsed').textContent = ''; return; }
     const seconds = Math.max(0, Math.floor((Date.now() - start) / 1000));
     const pad = n => String(n).padStart(2,'0');
     const elapsed = `${pad(Math.floor(seconds / 3600))}:${pad(Math.floor(seconds / 60) % 60)}:${pad(seconds % 60)}`;
     if ($('race-elapsed').textContent !== elapsed) $('race-elapsed').textContent = elapsed;
   };
   updateTeam(); setInterval(updateTeam, 1000);
-  window.addEventListener('race:registration', updateTeam);
+  for (const event of ['race:registration','race:station-complete','pageshow','storage']) window.addEventListener(event, updateTeam);
   const splash = $('station-splash');
   const closeSplash = () => { splash.hidden = true; };
   splash.addEventListener('click', closeSplash);
