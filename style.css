@@ -171,3 +171,9 @@ main .hero{padding-block:1rem}
   #practice-clarify > .race-practice-actions,#practice-clarify .clarify-facts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
   #practice-clarify > .race-practice-actions button { padding-inline: .35rem; }
 }
+#practice-support > summary { color: #fff; font-weight: 700; }
+#practice-support .support-line { margin: .6rem 0; padding: .65rem; border-inline-start: 3px solid #d2adff; border-radius: .45rem; background: #302247; color: #fff; }
+#practice-support .support-step { font-weight: 700; }
+#practice-support button { min-height: 44px; }
+#practice-support-first,#practice-support-result { color: #fff; }
+#practice-support-first:empty,#practice-support-result:empty { display: none; }
