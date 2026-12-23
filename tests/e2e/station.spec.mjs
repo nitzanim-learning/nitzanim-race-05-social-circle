@@ -378,6 +378,38 @@ test.describe('without a station cache', () => {
   });
 });
 
+test('two optional surprises build on the same decision without blocking the race', async ({page,context},testInfo) => {
+  await page.clock.install(); await open(page);
+  await page.locator('[data-mode="circle"]').click();
+  const challenge = page.locator('#pressure-challenge');
+  await expect(challenge).toBeHidden();
+  await page.locator('#start').click(); await page.clock.fastForward(35_000); await page.locator('#rotate-roles').click();
+  await expect(challenge).toBeVisible();
+  await expect(challenge).not.toHaveAttribute('open','');
+  await expect(page.locator('#open-wrapup')).toBeEnabled();
+  await challenge.locator('summary').click();
+  const draw=challenge.locator('#pressure-draw');
+  const first=challenge.locator('#pressure-first');
+  const second=challenge.locator('#pressure-second');
+  await draw.press('Enter');
+  await expect(first).not.toHaveText(''); await expect(second).toBeHidden();
+  const firstText=await first.textContent();
+  await draw.press('Enter'); await expect(second).not.toHaveText('');
+  const secondText=await second.textContent();
+  expect(secondText).not.toBe(firstText);
+  await expect(draw).toBeFocused(); await expect(draw).toBeDisabled();
+  await expect(page.locator('#open-wrapup')).toBeEnabled();
+  await expect(page.locator('#clock')).not.toHaveText('00:00');
+  await page.waitForFunction(() => Boolean(navigator.serviceWorker.controller));
+  await context.setOffline(true); await page.reload();
+  await challenge.locator('summary').click();
+  await expect(first).toHaveText(firstText); await expect(second).toHaveText(secondText);
+  await scan(page);
+  await page.screenshot({path:testInfo.outputPath('station-05-round6.png')});
+  await page.locator('#open-wrapup').click();
+  await expect(page.locator('#peer-heading')).toBeVisible();
+});
+
 test('inactivity hints change when the team chooses an activity', async ({page}) => {
   await page.emulateMedia({reducedMotion:'reduce'});
   await page.clock.install();

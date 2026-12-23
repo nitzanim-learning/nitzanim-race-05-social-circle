@@ -13,6 +13,14 @@ const hasRounds = Boolean($('round-label'));
 const cardFields = ['title','prompt','tag','twist'];
 const snapshotCard = card => card && cardFields.every(key => typeof card[key] === 'string' && card[key].trim() && card[key].length <= 600)
   ? Object.fromEntries(cardFields.map(key => [key,card[key]])) : null;
+const pressureCards = [
+  'נשארה רק דקה להחליט. איזה חלק בתוכנית אפשר לעשות מיד?',
+  'חצי מהציוד לא זמין. מה אפשר לעשות עם מה שנשאר?',
+  'דמות חדשה מצטרפת ורוצה לעזור. איך תתנו גם לה תפקיד?',
+  'דמות אחת לא שמעה את ההסבר. איך תעדכנו אותה בלי להתחיל מחדש?',
+  'הצעה אחת לא נוחה לאחת הדמויות. מה תשנו כדי שתוכל להשתתף?',
+  'הצוות צריך להסביר את הבחירה במשפט אחד. מהו הצעד הכי חשוב?'
+];
 const ROTATE_MS = 30_000;
 const teamPattern = /^[A-Z0-9]{3,12}$/;
 const validTeam = team => typeof team === 'string' && teamPattern.test(team);
@@ -30,7 +38,7 @@ const newId = () => {
   do { id = Array.from({length:6}, () => 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'[Math.floor(Math.random() * 32)]).join(''); } while (read(`team_${id}`));
   return id;
 };
-const initial = () => ({ mode:null, timer:null, checks:[false,false,false], pass:null, roles:[false,false,false], layout:null, deck:[], card:null, cardSnapshot:null, round:1 });
+const initial = () => ({ mode:null, timer:null, checks:[false,false,false], pass:null, roles:[false,false,false], layout:null, deck:[], card:null, cardSnapshot:null, round:1, pressure:[] });
 const requestedId = new URLSearchParams(location.search).get('teamId')?.toUpperCase();
 const previousId = read('active_team');
 let team = validTeam(requestedId) ? requestedId : validTeam(previousId) ? previousId : newId();
@@ -160,6 +168,7 @@ function readTeam(id) {
       deck:Array.isArray(saved.deck) ? saved.deck.filter(n => Number.isInteger(n) && n >= 0 && n < 8) : [],
       card:Number.isInteger(saved.card) && saved.card >= -1 && saved.card < 8 ? saved.card : null,
       cardSnapshot:snapshotCard(saved.cardSnapshot),
+      pressure:Array.isArray(saved.pressure) ? [...new Set(saved.pressure.filter(i => Number.isInteger(i) && i >= 0 && i < pressureCards.length))].slice(0,2) : [],
       round: saved.round === 2 ? 2 : 1 };
   } catch { return initial(); }
 }
@@ -283,6 +292,21 @@ function rememberDilemma() {
   if (!currentCard()) dealCard();
   if (!state.cardSnapshot) state.cardSnapshot = snapshotCard(currentCard());
 }
+function updatePressure() {
+  const challenge = $('pressure-challenge');
+  const enabled = state.mode === 'circle' && state.round === 2 && Boolean(currentCard()) && !state.pass;
+  challenge.hidden = !enabled;
+  if (!enabled) { challenge.open = false; return; }
+  const count = state.pressure.length;
+  $('pressure-cards').hidden = count === 0;
+  $('pressure-second-line').hidden = count < 2;
+  text('pressure-first', pressureCards[state.pressure[0]] ?? '');
+  text('pressure-second', pressureCards[state.pressure[1]] ?? '');
+  text('pressure-action', count === 1 ? 'תקנו את ההצעה כך שתתאים גם להפתעה הזאת.' : count === 2 ? 'התוכנית צריכה להתאים לשתיהן. מה השארתן מהרעיון המקורי, ומה שיניתן?' : '');
+  const draw = $('pressure-draw');
+  draw.setAttribute('aria-disabled', String(count === 2));
+  text('pressure-draw', count === 0 ? 'שלפו הפתעה ראשונה' : count === 1 ? 'שלפו הפתעה שנייה' : 'שתי ההפתעות פתוחות');
+}
 function updateCard() {
   const card = currentCard();
   $('dilemma-tag').textContent = card?.tag ?? 'חפיסת החלטות';
@@ -296,6 +320,7 @@ function updateCard() {
     $('twist').hidden = state.round !== 2 || !card;
     $('twist-text').textContent = state.round === 2 ? card?.twist ?? '' : '';
   }
+  updatePressure();
 }
 const activityNames = {architect:'אדריכליות בעיניים עצומות', circle:'מעגל ההחלטות'};
 const roundSteps = {
@@ -462,6 +487,12 @@ $('diagram-new').addEventListener('click', () => {
 $('draw').addEventListener('click', () => {
   if ($('draw').disabled) return;
   dealCard(); save(); updateCard(); cue();
+});
+$('pressure-draw').addEventListener('click', () => {
+  if ($('pressure-challenge').hidden || state.pressure.length >= 2) return;
+  const remaining = pressureCards.map((_, i) => i).filter(i => !state.pressure.includes(i));
+  state.pressure.push(remaining[Math.floor(Math.random() * remaining.length)]);
+  save(); updatePressure(); cue();
 });
 $('peer-draw')?.addEventListener('click', dealPeerCard);
 insightToggles.forEach((toggle, i) => toggle.addEventListener('click', () => {
