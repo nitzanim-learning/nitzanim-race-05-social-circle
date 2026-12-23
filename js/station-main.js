@@ -487,6 +487,42 @@ listeningCheck.addEventListener('click',()=>{
   if(listeningReply.getBoundingClientRect().bottom>returnTop) listeningReply.scrollIntoView({block:'center',behavior:'instant'});
 });
 paintListening();
+const clueBounds=$('clue-bounds'), boundsNext=$('clue-bounds-next'), boundsClaim=$('clue-bounds-claim');
+const boundsButtons=[...clueBounds.querySelectorAll('[data-clue-bounds]')];
+const boundsRounds=[
+  {claim:'העלה מופיע לפני הטיפה.', answer:'always', why:'תמיד. זה בדיוק מה שנאמר ברמז.'},
+  {claim:'הפנס מופיע ראשון.', answer:'sometimes', why:'לפעמים. פנס, עלה, טיפה מתאים לרמז. גם עלה, טיפה, פנס מתאים.'},
+  {claim:'הטיפה מופיעה ראשונה.', answer:'never', why:'אף פעם. אם הטיפה ראשונה, לא נשאר מקום לפניה לעלה.'}
+];
+let boundsStep=0;
+function paintBounds() {
+  text('clue-bounds-step',`טענה ${boundsStep+1} מתוך ${boundsRounds.length}`);
+  boundsClaim.textContent=boundsRounds[boundsStep].claim;
+  text('clue-bounds-status',''); boundsNext.hidden=true;
+  boundsButtons.forEach(button=>{button.disabled=false;});
+}
+function resetBounds() { boundsStep=0; paintBounds(); }
+function closeBounds() { clueBounds.open=false; resetBounds(); }
+clueBounds.addEventListener('toggle',()=>{if(!clueBounds.open) resetBounds();});
+$('puzzle-shelf').addEventListener('toggle',()=>{if(!$('puzzle-shelf').open) closeBounds();});
+boundsButtons.forEach(button=>button.addEventListener('click',()=>{
+  if(!clueBounds.open || button.disabled) return;
+  const round=boundsRounds[boundsStep];
+  if(button.dataset.clueBounds!==round.answer) {
+    text('clue-bounds-status',button.dataset.clueBounds==='always'?'נסו למצוא סדר שמכבד את הרמז אבל לא את הטענה.':button.dataset.clueBounds==='never'?'נסו למצוא סדר אחד שמכבד גם את הרמז וגם את הטענה.':'כדי לענות לפעמים צריך שני סדרים שמתאימים לרמז: אחד עם הטענה ואחד בלעדיה.');
+    return;
+  }
+  text('clue-bounds-status',round.why);
+  boundsButtons.forEach(choice=>{choice.disabled=true;});
+  boundsNext.textContent=boundsStep===boundsRounds.length-1?'התחילו מחדש':'לטענה הבאה';
+  boundsNext.hidden=false;
+  boundsNext.focus();
+}));
+boundsNext.addEventListener('click',()=>{
+  if(!clueBounds.open || boundsNext.hidden) return;
+  boundsStep=(boundsStep+1)%boundsRounds.length; paintBounds(); boundsButtons[0].focus();
+});
+paintBounds();
 const clueFilter=$('clue-filter'), checkFilter=$('filter-check'), guessFilter=$('filter-guess');
 const filterButtons=[...clueFilter.querySelectorAll('[data-filter-word]')];
 const filterChoices=new Set();
@@ -762,7 +798,7 @@ function pass(method) {
 }
 buttons.forEach(btn => btn.addEventListener('click', () => {
   if (state.timer || state.pass) return;
-  state.mode = btn.dataset.mode; view = null; diagramVisible = false; clarify.open=false; perspective.open=false; resetPerspective(); resetListening(); clueFilter.open=false; resetFilter(); budget.open=false; resetBudget(true); $('puzzle-shelf').open=false; save();
+  state.mode = btn.dataset.mode; view = null; diagramVisible = false; clarify.open=false; perspective.open=false; resetPerspective(); resetListening(); closeBounds(); clueFilter.open=false; resetFilter(); budget.open=false; resetBudget(true); $('puzzle-shelf').open=false; save();
   transition(() => { render(); $('roles-heading').focus(); }); cue();
 }));
 roles.forEach((role,i) => role.addEventListener('toggle', () => {
@@ -846,7 +882,7 @@ $('demo-exit').addEventListener('click', () => {
   clearSpin(); render(); $('staff-logo').focus();
 });
 function switchTeam(id) {
-  board.open = false; clarify.open=false; resetClarify(); perspective.open=false; resetPerspective(); boardStatus.textContent = ''; resetListening(); clueFilter.open=false; resetFilter(); budget.open=false; resetBudget(true); $('puzzle-shelf').open=false;
+  board.open = false; clarify.open=false; resetClarify(); perspective.open=false; resetPerspective(); boardStatus.textContent = ''; resetListening(); closeBounds(); clueFilter.open=false; resetFilter(); budget.open=false; resetBudget(true); $('puzzle-shelf').open=false;
   save(); team = id; state = readTeam(team); peer = peerEnabled ? readPeer(team) : defaultPeer(); view = null; diagramVisible = false;
   const url = new URL(location.href); url.searchParams.set('teamId', team); history.replaceState(null, '', url);
   clearSpin(); setActive(); $('team-dialog').close(); render(); $('page-title').scrollIntoView({block:'start'});
