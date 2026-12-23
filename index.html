@@ -303,6 +303,15 @@
 <dialog id="mystery-dialog" aria-labelledby="mystery-title">
   <h2 id="mystery-title">מספרת המסתורין</h2><p>גלו כישרון שימושי שלא הייתן מנחשות שיש למישהי בצוות.</p><p class="small-label">משחק רשות. אם אתן עוד במרוץ, הזמן הכללי ממשיך לרוץ גם כאן.</p>
   <div id="mystery-private"><p>מובילת הסבב מוסרת את הטלפון בלי להסתכל. מי שקיבלה אותו כותבת תשובה קצרה רק אם נוח לה, בלי שמות או פרטים מזהים. התשובה לא נשמרת ולא נשלחת.</p><label for="mystery-answer">הכישרון שלי</label><input id="mystery-answer" maxlength="100" autocomplete="off"><p class="small-label" id="mystery-lock">כתבו תשובה קצרה כדי להסתיר אותה ולהחזיר את הטלפון.</p><button type="button" class="button" id="mystery-hide" aria-describedby="mystery-lock" disabled>הסתרת התשובה והחזרת הטלפון</button></div>
+  <button type="button" class="button outline" id="mystery-fiction-open">בחרו חידה על דמויות דמיוניות</button>
+  <section id="mystery-fiction" aria-labelledby="mystery-fiction-heading" hidden>
+    <h3 id="mystery-fiction-heading" tabindex="-1">מי מסתתרת מאחורי הרמז?</h3>
+    <p>קראו בקול, אמרו מה גרם לכן לחשוב על דמות מסוימת, ואז בחרו יחד. לא צריך לשתף שום דבר אישי.</p>
+    <p id="mystery-fiction-clue" class="dilemma"></p>
+    <div id="mystery-fiction-options" class="trivia-options" role="group" aria-label="בחרו דמות"></div>
+    <p id="mystery-fiction-status" role="status" aria-atomic="true"></p>
+    <button type="button" class="button outline" id="mystery-fiction-next">חידה נוספת</button>
+  </section>
   <div id="mystery-handoff" hidden><p>התשובה מוסתרת. העבירו את הטלפון בחזרה בלי לומר מי כתבה.</p><button type="button" class="button" id="mystery-read">הצגת התשובה לקבוצה</button></div>
   <div id="mystery-guess" hidden><p id="mystery-clue" dir="auto"></p><p>של מי הכישרון? נחשו בקול. מי שכתבה יכולה לבחור אם להזדהות, או להשאיר את זה בגדר תעלומה.</p></div>
   <form method="dialog" class="actions"><button type="submit" class="button outline" id="mystery-close">דילוג וחזרה לקלף</button></form>
