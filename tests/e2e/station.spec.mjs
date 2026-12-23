@@ -507,3 +507,24 @@ test('one local PIN, one assistance step, and optional practice after the real f
   await expect(practice).toBeVisible();
   expect(posts).toHaveLength(1);
 });
+
+test('local six-station completion stops only the display and points to official results', async ({page}) => {
+  await page.goto('./');
+  await page.evaluate(() => {
+    const seed=(key,value)=>localStorage.setItem(`nitzanim_v1_${key}`,value);
+    seed('team_name','Local test'); seed('hub_registered_team','Local test'); seed('start_time',Date.now()-30000);
+    for(let i=1;i<=5;i++) seed(`station0${i}_complete`,i===1?'1':'true');
+  });
+  await page.reload();
+  const timer=page.locator('#race-elapsed'), finish=page.locator('#race-local-finish');
+  await expect(timer).toBeVisible(); await expect(finish).toBeHidden();
+  const before=await timer.textContent(); await expect(timer).not.toHaveText(before);
+  await page.evaluate(() => {localStorage.setItem('nitzanim_v1_station06_complete','true');window.dispatchEvent(new Event('race:station-complete'));});
+  await expect(timer).toBeHidden(); await expect(timer).toHaveText('');
+  await expect(finish).toBeVisible(); await expect(finish).toContainText('6 מתוך 6 שמורות במכשיר');
+  await expect(finish.getByRole('link')).toHaveAttribute('href','https://nitzanim-learning.github.io/nitzanim-race-hub/scoreboard.html');
+  await expect(page.locator('[data-race-entry-summary]')).toContainText('6 מתוך 6 במכשיר');
+  await page.reload(); await expect(finish).toBeVisible(); await expect(timer).toBeHidden();
+  await page.evaluate(() => {localStorage.removeItem('nitzanim_v1_station06_complete');window.dispatchEvent(new Event('storage'));});
+  await expect(timer).toBeVisible(); await expect(finish).toBeHidden();
+});

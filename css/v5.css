@@ -64,3 +64,5 @@ body{isolation:isolate}
 }
 .success .button.outline{background:#fff8de;color:var(--olive)}
 .success .button.outline:hover{background:#f3e2ba}
+
+.race-clock-finish:not([hidden]){display:inline-block;max-inline-size:100%;white-space:normal}.race-clock-finish a{color:inherit;text-underline-offset:.15em}
