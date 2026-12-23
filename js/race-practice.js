@@ -319,3 +319,36 @@ document.addEventListener('click', event => {
   practice.addEventListener('toggle',()=>{if(!practice.open)close();});
   practice.querySelector('[data-practice-skip]').addEventListener('click',close);
 })();
+
+(() => {
+  const panel=document.getElementById('practice-permission');
+  if(!panel)return;
+  const practice=panel.closest('[data-station-practice]');
+  const groups=['audience','detail'].map(key=>[...panel.querySelectorAll(`[data-permission-${key}]`)]);
+  const preview=panel.querySelector('.permission-preview'), message=panel.querySelector('#permission-message'), note=panel.querySelector('#permission-note');
+  const chosen=[null,null];
+  function render(){
+    const [who,what]=chosen;
+    preview.hidden=!who||!what;
+    if(!who||!what){message.textContent='';note.textContent='';return;}
+    const own=who==='class', noName=what==='idea';
+    message.textContent=noName?'יש הצעה להכין שלט עם ציור של כוכב.':'דנה הציעה להכין שלט עם ציור של כוכב.';
+    if(own&&noName)note.textContent='זה מתאים למה שדנה ביקשה: לספר לכיתה שלנו על הרעיון, בלי לציין שם.';
+    else if(own)note.textContent='זו הכיתה שדנה בחרה, אבל היא ביקשה שלא יזכירו את שמה. השאירו רק את הרעיון.';
+    else if(noName)note.textContent='לא הזכרתן שם, אבל דנה הסכימה לספר רק לכיתה שלה. שאלו אותה לפני שמשתפות כיתה אחרת.';
+    else note.textContent='גם הכיתה וגם השם לא נכללו במה שדנה הסכימה לו. בלי תשובה חדשה, לא משתפים כך.';
+    const top=document.querySelector('body > .race-return-map')?.getBoundingClientRect().top??innerHeight;
+    const gap=note.getBoundingClientRect().bottom-top+8;
+    if(gap>0)window.scrollBy({top:gap,behavior:'instant'});
+  }
+  const reset=()=>{chosen.fill(null);groups.flat().forEach(button=>button.setAttribute('aria-pressed','false'));render();};
+  groups.forEach((buttons,i)=>buttons.forEach(button=>button.addEventListener('click',()=>{
+    buttons.forEach(choice=>choice.setAttribute('aria-pressed',String(choice===button)));
+    chosen[i]=i===0?button.dataset.permissionAudience:button.dataset.permissionDetail;
+    render();
+  })));
+  const close=()=>{panel.open=false;reset();};
+  panel.addEventListener('toggle',()=>{if(!panel.open)reset();});
+  practice.addEventListener('toggle',()=>{if(!practice.open)close();});
+  practice.querySelector('[data-practice-skip]').addEventListener('click',close);
+})();
