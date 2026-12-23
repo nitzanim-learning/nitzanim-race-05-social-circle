@@ -10,6 +10,7 @@ const checks = [...document.querySelectorAll('[data-check]')];
 const roles = [...document.querySelectorAll('.role-grid details')];
 const diagram = $('diagram');
 const hasRounds = Boolean($('round-label'));
+const shapes = ['circle','triangle','square','diamond','bar','arch'];
 const cardFields = ['title','prompt','tag','twist'];
 const snapshotCard = card => card && cardFields.every(key => typeof card[key] === 'string' && card[key].trim() && card[key].length <= 600)
   ? Object.fromEntries(cardFields.map(key => [key,card[key]])) : null;
@@ -38,7 +39,7 @@ const newId = () => {
   do { id = Array.from({length:6}, () => 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'[Math.floor(Math.random() * 32)]).join(''); } while (read(`team_${id}`));
   return id;
 };
-const initial = () => ({ mode:null, timer:null, checks:[false,false,false], pass:null, roles:[false,false,false], layout:null, deck:[], card:null, cardSnapshot:null, round:1, pressure:[] });
+const initial = () => ({ mode:null, timer:null, checks:[false,false,false], pass:null, roles:[false,false,false], layout:null, deck:[], card:null, cardSnapshot:null, round:1, pressure:[], builder:Array(6).fill('') });
 const requestedId = new URLSearchParams(location.search).get('teamId')?.toUpperCase();
 const previousId = read('active_team');
 let team = validTeam(requestedId) ? requestedId : validTeam(previousId) ? previousId : newId();
@@ -168,6 +169,7 @@ function readTeam(id) {
       deck:Array.isArray(saved.deck) ? saved.deck.filter(n => Number.isInteger(n) && n >= 0 && n < 8) : [],
       card:Number.isInteger(saved.card) && saved.card >= -1 && saved.card < 8 ? saved.card : null,
       cardSnapshot:snapshotCard(saved.cardSnapshot),
+      builder:Array.from({length:6}, (_,i) => shapes.includes(saved.builder?.[i]) ? saved.builder[i] : ''),
       pressure:Array.isArray(saved.pressure) ? [...new Set(saved.pressure.filter(i => Number.isInteger(i) && i >= 0 && i < pressureCards.length))].slice(0,2) : [],
       round: saved.round === 2 ? 2 : 1 };
   } catch { return initial(); }
@@ -179,7 +181,6 @@ function shuffle(values) {
   for (let i=copy.length-1; i>0; i--) { const j = Math.floor(Math.random()*(i+1)); [copy[i],copy[j]] = [copy[j],copy[i]]; }
   return copy;
 }
-const shapes = ['circle','triangle','square','diamond','bar','arch'];
 const shapeNames = {circle:'עיגול',triangle:'משולש',square:'ריבוע',diamond:'מעוין',bar:'מלבן צר',arch:'קשת'};
 const colors = ['#8f402e','#3f533d','#80581f','#6d5475','#305971','#8c5238'];
 const colorNames = ['אדמדם','ירוק כהה','חום זהוב','סגול','כחול','חום נחושת'];
@@ -259,6 +260,43 @@ function drawDiagram() {
   description.textContent = `גריד של שתי שורות ושלושה טורים. ${positions.join('. ')}.`;
   $('diagram-text-cells').replaceChildren(...positions.map(position => Object.assign(document.createElement('li'),{textContent:position})));
 }
+const board = $('builder-board');
+const boardStatus = $('builder-feedback');
+const builderFields = ['שורה עליונה','שורה תחתונה'].flatMap((row, r) => {
+  const group = document.createElement('fieldset'); group.className = 'builder-row'; group.dir = 'ltr';
+  const legend = document.createElement('legend'); legend.dir = 'rtl'; legend.textContent = row; group.append(legend);
+  const fields = ['משמאל','במרכז','מימין'].map((column,c) => {
+    const label = document.createElement('label'); label.className = 'builder-cell'; label.dir = 'rtl';
+    const field = document.createElement('select');
+    field.setAttribute('aria-label',`${row}, ${column}`);
+    field.append(new Option('צורה',''),...shapes.map(shape => new Option(shapeNames[shape],shape)));
+    field.addEventListener('change', () => {
+      if (!state.layout) state.layout = makeLayout();
+      state.builder[r*3+c] = field.value; save(); boardStatus.textContent = ''; updateBuilder();
+    });
+    label.append(column,field); group.append(label); return field;
+  });
+  $('builder-grid').append(group); return fields;
+});
+function updateBuilder() {
+  builderFields.forEach((field,i) => { if (field.value !== state.builder[i]) field.value = state.builder[i]; });
+  const count = state.builder.filter(Boolean).length;
+  $('builder-compare').disabled = state.round !== 2 || count !== 6 || !state.layout;
+  text('builder-hint', state.round !== 2 ? 'ההשוואה תיפתח בסבב השני.' : count < 6 ? `בחרתן צורה ב־${count} מתוך 6 משבצות.` : 'בדקו כמה צורות נמצאות במיקום הנכון.');
+}
+board.addEventListener('toggle', () => {
+  boardStatus.textContent = '';
+  if (board.open && diagramVisible) { diagramVisible=false; updateDiagram(); }
+});
+$('builder-compare').addEventListener('click', () => {
+  if ($('builder-compare').disabled || !board.open || diagramVisible) return;
+  const exact = state.builder.filter((choice,i) => choice === state.layout[i]?.[0]).length;
+  boardStatus.textContent = exact === 6 ? 'כל שש הצורות במקום. איזו הוראה עזרה לכן?' : `${exact} מתוך 6 צורות במקום. חזרו על הוראה אחת ושנו משהו בלוח אם צריך.`;
+  const returnLink = document.querySelector('body > .race-return-map');
+  const statusBox = boardStatus.getBoundingClientRect();
+  const returnBox = returnLink?.getBoundingClientRect();
+  if (statusBox.bottom > (returnBox?.top ?? innerHeight)) boardStatus.scrollIntoView({block:'center',behavior:'instant'});
+});
 function updateDiagram() {
   diagram.toggleAttribute('hidden', !diagramVisible);
   $('diagram-text').hidden = !diagramVisible;
@@ -266,6 +304,7 @@ function updateDiagram() {
   $('diagram-toggle').textContent = diagramVisible ? 'הסתרת תרשים' : 'הצגת תרשים';
   $('diagram-toggle').setAttribute('aria-expanded', String(diagramVisible));
   if (diagramVisible) {
+    board.open = false;
     diagram.setAttribute('aria-describedby', 'diagram-description');
     drawDiagram();
   } else {
@@ -325,8 +364,8 @@ function updateCard() {
 const activityNames = {architect:'אדריכליות בעיניים עצומות', circle:'מעגל ההחלטות'};
 const roundSteps = {
   architect:[
-    ['בחרו אדריכלית שתפתח את התרשים.', 'האדריכלית מתארת את הצורות ואת המקום שלהן.', 'כולן מציירות לפי ההוראות ומסמנות מה לא היה ברור.'],
-    ['חזרו על הוראה אחת במילים שלכן.', 'בחרו פרט אחד שלא היה ברור. למשל: ״העיגול בתוך הריבוע או לידו?״', 'אחרי ההבהרה, תקנו את הציור. בסוף פתחו את התרשים והשוו.']
+    ['בחרו אדריכלית שתפתח את התרשים.', 'האדריכלית מתארת את הצורות ואת המקום שלהן.', 'הבונות מציירות בדף או בוחרות צורות בלוח הטלפון. ציינו מה לא היה ברור.'],
+    ['חזרו על הוראה אחת במילים שלכן.', 'בחרו פרט אחד שלא היה ברור. למשל: ״העיגול בתוך הריבוע או לידו?״', 'אחרי ההבהרה, תקנו את הציור או את הלוח. בסוף השוו לתרשים.']
   ],
   circle:[
     ['מובילת הסבב, שלפי כרטיס וקראי אותו בקול.', 'כל אחת יכולה להציע רעיון או לעבור. לפני שעונות, חזרו בקצרה על מה ששמעתן.', 'המתעדת מסכמת הצעה אחת ומספרת למי היא עוזרת.'],
@@ -440,7 +479,7 @@ function render() {
   $('diagram-new').disabled = hasRounds && Boolean(state.timer || state.pass);
   $('diagram-lock').hidden = !$('diagram-new').disabled;
   ['architect','circle'].forEach(id => { $(id).hidden = state.mode !== id; });
-  updateDiagram(); updateCard(); renderPeer(); updateClock(); renderPass();
+  updateDiagram(); updateBuilder(); updateCard(); renderPeer(); updateClock(); renderPass();
 }
 function renderPass(focus = false) {
   $('practice-05').hidden = demo || !state.pass;
@@ -482,7 +521,7 @@ $('diagram-toggle').addEventListener('click', () => {
 });
 $('diagram-new').addEventListener('click', () => {
   if (hasRounds && (state.timer || state.pass)) return;
-  state.layout = makeLayout(); save(); updateDiagram();
+  state.layout = makeLayout(); state.builder.fill(''); boardStatus.textContent = ''; save(); updateDiagram(); updateBuilder();
 });
 $('draw').addEventListener('click', () => {
   if ($('draw').disabled) return;
@@ -542,6 +581,7 @@ $('demo-exit').addEventListener('click', () => {
   clearSpin(); render(); $('staff-logo').focus();
 });
 function switchTeam(id) {
+  board.open = false; boardStatus.textContent = '';
   save(); team = id; state = readTeam(team); peer = peerEnabled ? readPeer(team) : defaultPeer(); view = null; diagramVisible = false;
   const url = new URL(location.href); url.searchParams.set('teamId', team); history.replaceState(null, '', url);
   clearSpin(); setActive(); $('team-dialog').close(); render(); $('page-title').scrollIntoView({block:'start'});
