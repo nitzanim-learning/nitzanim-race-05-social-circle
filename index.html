@@ -12,7 +12,7 @@
 <script src="./js/race-practice.js" defer></script>
 <script src="./js/race-assist.js"></script>
 <link rel="stylesheet" href="css/tokens.css?v=5">
-<link rel="stylesheet" href="style.css?v=19">
+<link rel="stylesheet" href="style.css?v=20">
 <link rel="stylesheet" href="css/v5.css">
 <script type="module" src="js/station-main.js"></script>
 
@@ -333,6 +333,16 @@
   <section class="sheet finish-sheet" aria-labelledby="finish-heading">
     <div class="section-title"><span class="folio" aria-hidden="true">04</span><div><h2 id="finish-heading">סוגרות מעגל</h2><p class="small-label">מה עושים עכשיו</p><p class="next-action">ענו יחד על שאלת הסיום.</p><p>אחר כך סמנו מה עשיתן. כשתסמנו את כל האישורים, תוכלו לפתוח את קוד המעבר אם מילאתן שלוש תובנות ועברה לפחות דקה.</p></div></div>
     <div class="discussion"><p class="small-label">שאלת שיח קבוצתית</p><p id="discussion-question">מה מישהי אמרה או עשתה שעזר לכן לבנות או להחליט? איך תשתמשו בזה בפעם הבאה שתכתבו קוד יחד?</p><p class="small-label" id="discussion-next-action">אם נתקעתן, השלימו בקול: ״בפעם הבאה ש___, ננסה ___״. לא צריך לכתוב תשובה.</p><button type="button" class="text-button" id="open-discussion" aria-haspopup="dialog" hidden>פתחו את השאלה במסך נפרד</button></div>
+    <details class="more-panel" id="coding-handoff">
+      <summary>רשות: קחו רעיון אחד למשימת הקוד הבאה</summary>
+      <p>בחרו מצב דמיוני כדי לראות משפט שאפשר לנסות. אפשר גם לעבור, בלי לענות ובלי לכתוב.</p>
+      <div class="coding-handoff-choices" role="group" aria-label="בחרו מצב במשימת הקוד הבאה">
+        <button type="button" class="button outline" data-handoff="start" aria-pressed="false">מתחילות לעבוד</button>
+        <button type="button" class="button outline" data-handoff="stuck" aria-pressed="false">נתקענו</button>
+        <button type="button" class="button outline" data-handoff="two" aria-pressed="false">יש שני פתרונות</button>
+      </div>
+      <p id="coding-handoff-tip" role="status" aria-atomic="true"></p>
+    </details>
     <fieldset id="checklist" disabled><legend class="sr-only">אישור חברות הצוות</legend>
       <label><input type="checkbox" data-check="0"> חילקנו תפקידים והעברנו אותם בסבב השני.</label>
       <label><input type="checkbox" data-check="1"> נתנו לכל אחת הזדמנות להשתתף או לעבור.</label>

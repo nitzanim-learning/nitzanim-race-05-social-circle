@@ -352,3 +352,28 @@ document.addEventListener('click', event => {
   practice.addEventListener('toggle',()=>{if(!practice.open)close();});
   practice.querySelector('[data-practice-skip]').addEventListener('click',close);
 })();
+
+(() => {
+  const panel=document.getElementById('coding-handoff');
+  if(!panel)return;
+  const buttons=[...panel.querySelectorAll('[data-handoff]')];
+  const tip=panel.querySelector('#coding-handoff-tip');
+  const examples={
+    start:'נסו לומר: ״אחת מקלידה ואחת עוקבת ושואלת. אחרי הבדיקה הראשונה נתחלף.״',
+    stuck:'נסו לומר: ״מה חשבנו שיקרה, ומה קרה בפועל? נבדוק שינוי אחד בכל פעם.״',
+    two:'נסו לומר: ״כל אחת תסביר מה הרעיון שלה בודק. ננסה את שניהם על אותה דוגמה.״'
+  };
+  function reset(){
+    buttons.forEach(button=>button.setAttribute('aria-pressed','false'));
+    tip.textContent='';
+  }
+  buttons.forEach(button=>button.addEventListener('click',()=>{
+    buttons.forEach(choice=>choice.setAttribute('aria-pressed',String(choice===button)));
+    tip.textContent=examples[button.dataset.handoff];
+    const mapTop=document.querySelector('body > .race-return-map')?.getBoundingClientRect().top??innerHeight;
+    const shift=tip.getBoundingClientRect().bottom-mapTop+8;
+    if(shift>0)window.scrollBy({top:shift,behavior:'instant'});
+  }));
+  panel.addEventListener('toggle',()=>{if(!panel.open)reset();});
+  document.getElementById('back-to-round')?.addEventListener('click',()=>{panel.open=false;reset();});
+})();
