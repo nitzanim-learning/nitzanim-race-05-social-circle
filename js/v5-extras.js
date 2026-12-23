@@ -48,6 +48,27 @@ function setupMystery() {
     'גזרתי לשוניות קטנות והשחלתי כל אחת לתוך חריץ.',
     'לא אמרתי מי צודקת. שאלתי מה הדבר שחשוב לשתיהן.'
   ];
+  const replyDeck = [
+    {line:'אני מכירה רק את הדרך לחדר האוכל. את שאר השבילים אני עדיין לומדת.', options:['מכירה דרך אחת? תרצי שנגלה יחד עוד דרך?','יש לי מפה, אז נמשיך בלי לעצור.','כל השבילים פשוטים, אין צורך להתעכב.'], answer:0, why:'התגובה חוזרת על מה שנאמר ושואלת לפני שמציעה עזרה.'},
+    {line:'בדקתי שהסימן נשמע מהבמה, אבל אני לא בטוחה ששמעו אותי מאחורה.', options:['אם שמעו מקדימה, אפשר כבר להתחיל.','את רוצה לבדוק אם שמעו גם מאחורה. מי תוכל לעמוד שם ולספר לנו?','לחלק מהקבוצה תמיד קשה לשמוע.'], answer:1, why:'התגובה מתייחסת לבדיקה שכבר עשתה ומציעה צעד שמתאים למה שחסר.'},
+    {line:'הלשוניות שלי החזיקו את הגשר, אבל בקצה אחד הוא עדיין מתנדנד.', options:['נבנה אותו מחדש מהר יותר.','אם הוא עומד, לא צריך לבדוק.','המרכז מחזיק והקצה מתנדנד. תרצי שנבדוק יחד את הקצה?'], answer:2, why:'התגובה משקפת מה עבד ומה עדיין מפריע, במקום למחוק את העבודה.'},
+    {line:'שתיהן רוצות להשתתף, ואחת עדיין לא הספיקה לדבר.', options:['עוד לא שמענו מה חשוב לה. נשאיר לה זמן לפני שנבחר?','מי שדיברה ראשונה כבר הציעה פתרון, נבחר בו.','יש הרבה דעות. עדיף שנפסיק לדבר.'], answer:0, why:'התגובה מפנה מקום לקול שחסר לפני שמחליטות.'}
+  ];
+  const reply=$('mystery-reply'), replyLine=$('mystery-reply-line'), replyOptions=$('mystery-reply-options'), replyStatus=$('mystery-reply-status');
+  function clearReply() {
+    reply.hidden=true; reply.open=false; replyLine.textContent=''; replyOptions.replaceChildren(); replyStatus.textContent='';
+  }
+  function offerReply(index) {
+    if(!reply.hidden) return;
+    const item=replyDeck[index];
+    replyLine.textContent=item.line;
+    replyOptions.replaceChildren(...item.options.map((text,i)=>{
+      const choice=Object.assign(document.createElement('button'),{type:'button',textContent:text,className:'button outline'});
+      choice.addEventListener('click',()=>{replyStatus.textContent=i===item.answer?item.why:'נסו תגובה שמזכירה משהו שהדמות אמרה ואז נותנת לה זמן לענות.';});
+      return choice;
+    }));
+    reply.hidden=false;
+  }
   const extraButton = $('mystery-fiction-second'), extraNote = $('mystery-second-clue');
   const clearExtra = () => { extraButton.hidden = false; extraNote.hidden = true; extraNote.textContent = ''; };
   extraButton.addEventListener('click', () => {
@@ -61,13 +82,14 @@ function setupMystery() {
     fictionIndex = (fictionIndex+1)%fictionDeck.length;
     const puzzle = fictionDeck[fictionIndex];
     $('mystery-fiction-clue').textContent = puzzle.clue;
-    clearExtra();
+    clearExtra(); clearReply();
     $('mystery-fiction-status').textContent = '';
     const options = $('mystery-fiction-options');
     options.replaceChildren(...puzzle.choices.map((choice,i) => {
       const button = Object.assign(document.createElement('button'),{type:'button',textContent:choice,className:'button outline'});
       button.addEventListener('click', () => {
         $('mystery-fiction-status').textContent = i === puzzle.answer ? `נכון. ${puzzle.why}` : 'עוד לא. איזה פרט ברמז עוזר לבחור דמות אחרת?';
+        if(i===puzzle.answer) offerReply(fictionIndex);
       });
       return button;
     }));
@@ -83,7 +105,7 @@ function setupMystery() {
     secret = answer.value = $('mystery-clue').textContent = '';
     $('mystery-private').hidden = false;
     $('mystery-fiction-open').hidden = false;
-    fiction.hidden = true; clearExtra(); $('mystery-fiction-clue').textContent = ''; $('mystery-fiction-options').replaceChildren(); $('mystery-fiction-status').textContent = '';
+    fiction.hidden = true; clearExtra(); clearReply(); $('mystery-fiction-clue').textContent = ''; $('mystery-fiction-options').replaceChildren(); $('mystery-fiction-status').textContent = '';
     $('mystery-handoff').hidden = $('mystery-guess').hidden = true;
     $('mystery-hide').disabled = true;
     $('mystery-close').textContent = 'דילוג וחזרה לקלף';
