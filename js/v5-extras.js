@@ -42,12 +42,26 @@ function setupMystery() {
     {clue:'לכל הצוות היו רק חתיכות קרטון. שיניתי את צורתן, והן החזיקו יחד גשר קטן בלי דבק.', choices:['בונת הדגמים','מספרת הסיפורים','מדריכת המסלולים'], answer:0, why:'החיבור בין חלקים ללא דבק מתאים לבנייה של דגם.'},
     {clue:'שתי דמויות ביקשו דברים שונים. חזרתי בקול על מה שכל אחת אמרה, ורק אז הן מצאו מה שתיהן רוצות.', choices:['אוספת החידות','מגשרת הצוות','שומרת הזמן'], answer:1, why:'המגשרת משתמשת בהקשבה כדי למצוא מה משותף לשני הצדדים.'}
   ];
+  const extraClues = [
+    'על המחברת שלי יש סימנים לשבילים שאפשר לעקוב אחריהם באצבע.',
+    'לא נגעתי במתג התאורה. את הסימן השמעתי בדפיקות על שולחן.',
+    'גזרתי לשוניות קטנות והשחלתי כל אחת לתוך חריץ.',
+    'לא אמרתי מי צודקת. שאלתי מה הדבר שחשוב לשתיהן.'
+  ];
+  const extraButton = $('mystery-fiction-second'), extraNote = $('mystery-second-clue');
+  const clearExtra = () => { extraButton.hidden = false; extraNote.hidden = true; extraNote.textContent = ''; };
+  extraButton.addEventListener('click', () => {
+    if (fictionIndex < 0) return;
+    extraNote.textContent = `הרמז של הקוראת השנייה: ${extraClues[fictionIndex]}`;
+    extraButton.hidden = true; extraNote.hidden = false; extraNote.focus();
+  });
   let fictionIndex = -1;
   let secret = '';
   function nextFiction() {
     fictionIndex = (fictionIndex+1)%fictionDeck.length;
     const puzzle = fictionDeck[fictionIndex];
     $('mystery-fiction-clue').textContent = puzzle.clue;
+    clearExtra();
     $('mystery-fiction-status').textContent = '';
     const options = $('mystery-fiction-options');
     options.replaceChildren(...puzzle.choices.map((choice,i) => {
@@ -69,7 +83,7 @@ function setupMystery() {
     secret = answer.value = $('mystery-clue').textContent = '';
     $('mystery-private').hidden = false;
     $('mystery-fiction-open').hidden = false;
-    fiction.hidden = true; $('mystery-fiction-clue').textContent = ''; $('mystery-fiction-options').replaceChildren(); $('mystery-fiction-status').textContent = '';
+    fiction.hidden = true; clearExtra(); $('mystery-fiction-clue').textContent = ''; $('mystery-fiction-options').replaceChildren(); $('mystery-fiction-status').textContent = '';
     $('mystery-handoff').hidden = $('mystery-guess').hidden = true;
     $('mystery-hide').disabled = true;
     $('mystery-close').textContent = 'דילוג וחזרה לקלף';
