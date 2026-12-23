@@ -731,7 +731,7 @@ test('optional perspective puzzle mirrors the endpoint and protects the real dia
   await expect(page.locator('#roles-heading')).toBeFocused();
   const toggle=page.locator('#diagram-toggle'), diagram=page.locator('#diagram');
   const game=page.locator('#perspective-practice'), summary=game.locator(':scope > summary');
-  const cells=game.locator('#perspective-board button'), result=game.getByRole('status');
+  const cells=game.locator('#perspective-board button'), result=game.locator('#perspective-reply');
   await toggle.click(); await expect(diagram).toBeVisible();
   await summary.press('Enter'); await expect(game).toHaveAttribute('open','');
   await expect(diagram).toBeHidden(); await expect(diagram.locator(':scope > *')).toHaveCount(0);
@@ -746,4 +746,22 @@ test('optional perspective puzzle mirrors the endpoint and protects the real dia
   await toggle.click(); await expect(diagram).toBeVisible(); await expect(game).not.toHaveAttribute('open','');
   await summary.click(); await expect(result).toBeEmpty(); await expect(diagram).toBeHidden();
   await expect(page.locator('#start')).toBeEnabled(); expect(posts).toEqual([]);
+});
+
+test('optional check-back distinguishes the route from the same endpoint',async({page},testInfo)=>{
+  await open(page); await page.locator('[data-mode="architect"]').click();
+  await expect(page.locator('#roles-heading')).toBeFocused();
+  const game=page.locator('#perspective-practice'); await game.locator(':scope > summary').click();
+  const cells=game.locator('#perspective-board button'), task=game.locator('#checkback-practice');
+  const feedback=task.getByRole('status');
+  await expect(task).toBeHidden(); await cells.nth(2).click(); await expect(task).toBeHidden();
+  await cells.nth(6).click(); await expect(task).toBeVisible();
+  await task.locator('[data-checkback=turn]').press('Enter'); await expect(feedback).toContainText('הסדר התהפך');
+  await task.locator('[data-checkback=forward]').click(); await expect(feedback).toContainText('שחזרתן את סדר הצעדים');
+  await task.evaluate(el=>el.scrollIntoView({block:'center'}));
+  await task.screenshot({path:testInfo.outputPath('station-05-round22.png')});
+  await game.locator('[data-seat-view=near]').click(); await expect(task).toBeHidden();
+  await cells.nth(2).click(); await expect(task).toBeVisible(); await expect(feedback).toBeEmpty();
+  await page.locator('#diagram-toggle').click(); await expect(task).toBeHidden();
+  expect(posts).toEqual([]);
 });
