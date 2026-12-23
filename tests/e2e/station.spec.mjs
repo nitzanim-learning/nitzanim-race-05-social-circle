@@ -228,18 +228,24 @@ test('V5 offline mystery storyteller, mobile swipe, no persistent answers', asyn
   await expect(page.locator('#mystery-answer')).toHaveValue('');
   await expect(page.locator('#mystery-answer')).toBeHidden();
   const clue=await fiction.locator('#mystery-fiction-clue').textContent();
-  await options.nth(0).click(); await expect(fiction.getByRole('status')).toContainText('עוד לא');
+  await options.nth(0).click(); await expect(fiction.locator('#mystery-fiction-status')).toContainText('עוד לא');
   const extra=fiction.locator('#mystery-second-clue');
   await expect(extra).toBeHidden();
   await fiction.locator('#mystery-fiction-second').press('Enter');
   await expect(extra).toHaveText(/הקוראת השנייה.*סימנים לשבילים/); await expect(extra).toBeFocused();
-  await options.nth(1).click(); await expect(fiction.getByRole('status')).toContainText('אפשר להראות דרך בעזרת מפה');
+  await options.nth(1).click(); await expect(fiction.locator('#mystery-fiction-status')).toContainText('אפשר להראות דרך בעזרת מפה');
+  const reply=fiction.locator('#mystery-reply');
+  await reply.locator('summary').press('Enter');
+  await expect(reply.locator('#mystery-reply-line')).toContainText('הדרך לחדר האוכל');
+  await reply.getByRole('button').nth(2).click(); await expect(reply.getByRole('status')).toContainText('נסו תגובה');
+  await reply.getByRole('button').first().click(); await expect(reply.getByRole('status')).toContainText('שואלת לפני שמציעה עזרה');
   await scan(page);
-  await fiction.screenshot({path:testInfo.outputPath('station-05-round10.png')});
+  await reply.screenshot({path:testInfo.outputPath('station-05-round11.png')});
   await page.locator('#mystery-fiction-next').click();
   await expect(fiction.locator('#mystery-fiction-clue')).not.toHaveText(clue);
   await expect(extra).toBeHidden(); await expect(extra).toHaveText('');
-  await expect(fiction.getByRole('status')).toHaveText('');
+  await expect(reply).toBeHidden(); await expect(reply.locator('#mystery-reply-line')).toHaveText('');
+  await expect(fiction.locator('#mystery-fiction-status')).toHaveText('');
   await page.locator('#mystery-close').click();
   const card = await page.locator('#peer-prompt').textContent();
   if (test.info().project.name.includes('mobile')) {
