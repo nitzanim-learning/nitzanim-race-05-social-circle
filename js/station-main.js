@@ -283,6 +283,20 @@ clarifyChoices.forEach(button=>button.addEventListener('click',()=>{
   if(clarifyReply.getBoundingClientRect().bottom>returnTop) clarifyReply.scrollIntoView({block:'center',behavior:'instant'});
 }));
 const perspective=$('perspective-practice'), perspectiveViews=[...perspective.querySelectorAll('[data-seat-view]')];
+const checkback=$('checkback-practice'), checkbackButtons=[...checkback.querySelectorAll('[data-checkback]')];
+function resetCheckback(show=false) {
+  checkback.hidden=!show;
+  checkbackButtons.forEach(button=>button.setAttribute('aria-pressed','false'));
+  text('checkback-status','');
+}
+checkbackButtons.forEach(button=>button.addEventListener('click',()=>{
+  if(checkback.hidden || !perspective.open || diagramVisible) return;
+  checkbackButtons.forEach(option=>option.setAttribute('aria-pressed',String(option===button)));
+  text('checkback-status',button.dataset.checkback==='forward'?'נכון. שחזרתן את סדר הצעדים. אפשר לשאול: ״קודם לפנים ואז לימין שלך, נכון?״':'אותה משבצת, אבל הסדר התהפך. חזרו להוראה ובדקו מה נאמר קודם.');
+  const reply=$('checkback-status');
+  const returnTop=document.querySelector('body > .race-return-map')?.getBoundingClientRect().top ?? innerHeight;
+  if(reply.getBoundingClientRect().bottom>returnTop) reply.scrollIntoView({block:'center',behavior:'instant'});
+}));
 let seat='far';
 const perspectiveCells=Array.from({length:9},(_,i)=>{
   const cell=document.createElement('button'); cell.type='button'; cell.className='button outline';
@@ -300,6 +314,7 @@ function selectPerspectiveCell(cell,i) {
     other.classList.toggle('outline',other!==cell); other.setAttribute('aria-pressed',String(other===cell));
   });
   const end=seat==='far'?6:2, other=seat==='far'?2:6;
+  resetCheckback(i===end);
   text('perspective-reply',i===end?'בדיוק. כשמחליפים את נקודת המבט, גם הכיוון לפנים וגם הצד הימני מתהפכים.':i===other?'זה המקום מנקודת המבט של הקוראת השנייה. נסו לדמיין שאתן במקום של הקוראת שבחרתן.':'התחילו מהכוכב. חפשו קודם את הכיוון שלפנים, ורק אז את הימין של הקוראת.');
 }
 function resetPerspective(view='far') {
@@ -311,6 +326,7 @@ function resetPerspective(view='far') {
   perspectiveCells.forEach(cell=>{cell.classList.add('outline'); cell.setAttribute('aria-pressed','false');});
   text('perspective-view',seat==='far'?'הקוראת בקצה העליון מסתכלת כלפי מטה, אל המרכז.':'הקוראת בקצה התחתון מסתכלת כלפי מעלה, אל המרכז.');
   text('perspective-reply','');
+  resetCheckback();
 }
 perspectiveViews.forEach(button=>button.addEventListener('click',()=>resetPerspective(button.dataset.seatView)));
 perspective.querySelector(':scope > summary').addEventListener('click',()=>{
