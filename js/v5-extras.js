@@ -35,10 +35,41 @@ export function setupWheel(onSwipe) {
 function setupMystery() {
   const dialog = $('mystery-dialog');
   const answer = $('mystery-answer');
+  const fiction = $('mystery-fiction');
+  const fictionDeck = [
+    {clue:'ביום הראשון במחנה לא הכרתי את השבילים. בערב כבר יכולתי להראות לכל הקבוצה איפה חדר האוכל בלי לומר מילה.', choices:['סורגת הכפר','מציירת המפות','אספנית הצלילים'], answer:1, why:'אפשר להראות דרך בעזרת מפה, גם בלי לדבר.'},
+    {clue:'האור כבה על הבמה, ובכל זאת הצוות ידע בדיוק מתי להיכנס. נתתי סימן שנשמע כמו שלוש טיפות גשם.', choices:['מסדרת התלבושות','טכנאית התאורה','יוצרת הצלילים'], answer:2, why:'רמז הקול עזר לצוות גם כשלא ראו את הבמה.'},
+    {clue:'לכל הצוות היו רק חתיכות קרטון. שיניתי את צורתן, והן החזיקו יחד גשר קטן בלי דבק.', choices:['בונת הדגמים','מספרת הסיפורים','מדריכת המסלולים'], answer:0, why:'החיבור בין חלקים ללא דבק מתאים לבנייה של דגם.'},
+    {clue:'שתי דמויות ביקשו דברים שונים. חזרתי בקול על מה שכל אחת אמרה, ורק אז הן מצאו מה שתיהן רוצות.', choices:['אוספת החידות','מגשרת הצוות','שומרת הזמן'], answer:1, why:'המגשרת משתמשת בהקשבה כדי למצוא מה משותף לשני הצדדים.'}
+  ];
+  let fictionIndex = -1;
   let secret = '';
+  function nextFiction() {
+    fictionIndex = (fictionIndex+1)%fictionDeck.length;
+    const puzzle = fictionDeck[fictionIndex];
+    $('mystery-fiction-clue').textContent = puzzle.clue;
+    $('mystery-fiction-status').textContent = '';
+    const options = $('mystery-fiction-options');
+    options.replaceChildren(...puzzle.choices.map((choice,i) => {
+      const button = Object.assign(document.createElement('button'),{type:'button',textContent:choice,className:'button outline'});
+      button.addEventListener('click', () => {
+        $('mystery-fiction-status').textContent = i === puzzle.answer ? `נכון. ${puzzle.why}` : 'עוד לא. איזה פרט ברמז עוזר לבחור דמות אחרת?';
+      });
+      return button;
+    }));
+    $('mystery-fiction-heading').focus();
+  }
+  $('mystery-fiction-open').addEventListener('click', () => {
+    secret = answer.value = '';
+    $('mystery-private').hidden = $('mystery-fiction-open').hidden = true;
+    fiction.hidden = false; nextFiction();
+  });
+  $('mystery-fiction-next').addEventListener('click',nextFiction);
   const reset = () => {
     secret = answer.value = $('mystery-clue').textContent = '';
     $('mystery-private').hidden = false;
+    $('mystery-fiction-open').hidden = false;
+    fiction.hidden = true; $('mystery-fiction-clue').textContent = ''; $('mystery-fiction-options').replaceChildren(); $('mystery-fiction-status').textContent = '';
     $('mystery-handoff').hidden = $('mystery-guess').hidden = true;
     $('mystery-hide').disabled = true;
     $('mystery-close').textContent = 'דילוג וחזרה לקלף';
@@ -48,7 +79,7 @@ function setupMystery() {
   $('mystery-hide').addEventListener('click', () => {
     if (!answer.value.trim()) return;
     secret = answer.value.trim(); answer.value = '';
-    $('mystery-private').hidden = true;
+    $('mystery-private').hidden = $('mystery-fiction-open').hidden = true;
     $('mystery-handoff').hidden = false;
     $('mystery-read').focus();
   });
