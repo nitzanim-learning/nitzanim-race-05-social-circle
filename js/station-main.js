@@ -399,6 +399,45 @@ listeningCheck.addEventListener('click',()=>{
   if(listeningReply.getBoundingClientRect().bottom>returnTop) listeningReply.scrollIntoView({block:'center',behavior:'instant'});
 });
 paintListening();
+const clueFilter=$('clue-filter'), checkFilter=$('filter-check'), guessFilter=$('filter-guess');
+const filterButtons=[...clueFilter.querySelectorAll('[data-filter-word]')];
+const filterChoices=new Set();
+function showFilteredChoices() {
+  filterButtons.forEach(button=>{
+    const chosen=filterChoices.has(button);
+    button.setAttribute('aria-pressed',String(chosen)); button.classList.toggle('outline',!chosen);
+  });
+  checkFilter.disabled=filterChoices.size!==2;
+}
+const filterAnswers=[...guessFilter.querySelectorAll('[data-filter-guess]')];
+function showGuessSelection(chosen=null) {
+  filterAnswers.forEach(button=>{
+    button.setAttribute('aria-pressed',String(button===chosen)); button.classList.toggle('outline',button!==chosen);
+  });
+}
+function clearFilteredAnswer() { guessFilter.hidden=true; text('filter-guess-status',''); showGuessSelection(); }
+function resetFilter() {
+  filterChoices.clear(); clearFilteredAnswer(); text('filter-status',''); showFilteredChoices();
+}
+clueFilter.querySelector(':scope > summary').addEventListener('click',()=>{if(clueFilter.open) resetFilter();});
+clueFilter.addEventListener('toggle',()=>{if(!clueFilter.open) resetFilter();});
+filterButtons.forEach(button=>button.addEventListener('click',()=>{
+  if(filterChoices.has(button)) filterChoices.delete(button);
+  else if(filterChoices.size===2) { text('filter-status','כבר בחרתן שני רמזים. בטלו אחד כדי להחליף אותו.'); return; }
+  else filterChoices.add(button);
+  text('filter-status',''); clearFilteredAnswer(); showFilteredChoices();
+}));
+checkFilter.addEventListener('click',()=>{
+  if(checkFilter.disabled || !clueFilter.open) return;
+  const [first,second]=filterChoices;
+  const identical=first.dataset.filterWord===second.dataset.filterWord;
+  text('filter-status',identical?'נכון, ״סיבוב״ הופיע פעמיים. השתמשו רק בשני הרמזים שנשארו: מחט וצפון.':'אלה שני רמזים שונים. חפשו מילה שחזרה בדיוק.');
+  guessFilter.hidden=!identical;
+});
+const clueResponses={map:'מפה יכולה להראות צפון, אבל אין בה מחט.',compass:'נכון. מחט של מצפן מצביעה לכיוון צפון.',sewing:'בערכת תפירה יש מחט, אבל היא לא מצביעה לצפון.'};
+filterAnswers.forEach(button=>button.addEventListener('click',()=>{
+  showGuessSelection(button); text('filter-guess-status',clueResponses[button.dataset.filterGuess]);
+}));
 function updatePressure() {
   const challenge = $('pressure-challenge');
   const enabled = state.mode === 'circle' && state.round === 2 && Boolean(currentCard()) && !state.pass;
@@ -565,7 +604,7 @@ function pass(method) {
 }
 buttons.forEach(btn => btn.addEventListener('click', () => {
   if (state.timer || state.pass) return;
-  state.mode = btn.dataset.mode; view = null; diagramVisible = false; clarify.open=false; resetListening(); save();
+  state.mode = btn.dataset.mode; view = null; diagramVisible = false; clarify.open=false; resetListening(); clueFilter.open=false; resetFilter(); save();
   transition(() => { render(); $('roles-heading').focus(); }); cue();
 }));
 roles.forEach((role,i) => role.addEventListener('toggle', () => {
@@ -649,7 +688,7 @@ $('demo-exit').addEventListener('click', () => {
   clearSpin(); render(); $('staff-logo').focus();
 });
 function switchTeam(id) {
-  board.open = false; clarify.open=false; resetClarify(); boardStatus.textContent = ''; resetListening();
+  board.open = false; clarify.open=false; resetClarify(); boardStatus.textContent = ''; resetListening(); clueFilter.open=false; resetFilter();
   save(); team = id; state = readTeam(team); peer = peerEnabled ? readPeer(team) : defaultPeer(); view = null; diagramVisible = false;
   const url = new URL(location.href); url.searchParams.set('teamId', team); history.replaceState(null, '', url);
   clearSpin(); setActive(); $('team-dialog').close(); render(); $('page-title').scrollIntoView({block:'start'});
