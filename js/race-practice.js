@@ -153,3 +153,39 @@ document.addEventListener('click', event => {
   practice.addEventListener('toggle',()=>{if(!practice.open)close();});
   practice.querySelector('[data-practice-skip]').addEventListener('click',close);
 })();
+
+(() => {
+  const puzzle=document.getElementById('practice-turns');
+  if(!puzzle)return;
+  const practice=puzzle.closest('[data-station-practice]');
+  const now=[...puzzle.querySelectorAll('[data-turns-now]')], end=[...puzzle.querySelectorAll('[data-turns-end]')];
+  const first=puzzle.querySelector('#turns-now-note'), last=puzzle.querySelector('#turns-end-note');
+  const later=puzzle.querySelector('#turns-later'), ready=puzzle.querySelector('#turns-ready');
+  const phase=puzzle.querySelector('#turns-return');
+  const reasons={insist:'נועה ביקשה עוד זמן. אין צורך שתענה עכשיו.',ready:'עדן מקבלת תור עכשיו, ונועה מקבלת הזדמנות נוספת כפי שביקשה.',forget:'שמעתן את עדן, אבל נועה ביקשה שתזמינו אותה שוב לפני שסוגרות.'};
+  const replies={force:'הזמנה נוספת היא אפשרות, לא חובה לענות.',leave:'כיבדתן את הבקשה של נועה לחזור אליה וגם את הבחירה שלה לוותר.'};
+  const laterText=later.textContent,readyText=ready.textContent;
+  const mark=(group,active)=>group.forEach(button=>button.setAttribute('aria-pressed',String(active===button)));
+  const showText=node=>{
+    const top=document.querySelector('body > .race-return-map')?.getBoundingClientRect().top??innerHeight;
+    const move=node.getBoundingClientRect().bottom-top+8;
+    if(move>0)window.scrollBy({top:move,behavior:'instant'});
+  };
+  const resetEnd=()=>{last.textContent='';mark(end,null);};
+  const reset=()=>{first.textContent='';later.textContent=laterText;ready.textContent=readyText;mark(now,null);phase.hidden=true;resetEnd();};
+  const close=()=>{puzzle.open=false;reset();};
+  now.forEach(button=>button.addEventListener('click',()=>{
+    const value=button.dataset.turnsNow;mark(now,button);resetEnd();
+    first.textContent=reasons[value];phase.hidden=value!=='ready';
+    ready.textContent=value==='insist'?readyText:'הציעה שם';
+    later.textContent=value==='ready'?'קיבלה הזמנה בסוף':laterText;
+    showText(first);
+  }));
+  end.forEach(button=>button.addEventListener('click',()=>{
+    const value=button.dataset.turnsEnd;mark(end,button);last.textContent=replies[value];
+    later.textContent=value==='leave'?'בחרה לוותר':'קיבלה הזמנה בסוף';showText(last);
+  }));
+  puzzle.addEventListener('toggle',()=>{if(!puzzle.open)reset();});
+  practice.addEventListener('toggle',()=>{if(!practice.open)close();});
+  practice.querySelector('[data-practice-skip]').addEventListener('click',close);
+})();

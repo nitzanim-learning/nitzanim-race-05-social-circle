@@ -177,3 +177,9 @@ main .hero{padding-block:1rem}
 #practice-support button { min-height: 44px; }
 #practice-support-first,#practice-support-result { color: #fff; }
 #practice-support-first:empty,#practice-support-result:empty { display: none; }
+#practice-turns > summary { color: #fff; font-weight: 700; }
+#practice-turns .turns-tracker { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 9rem), 1fr)); gap: .4rem; margin-block: .55rem; }
+#practice-turns .turns-tracker > div { padding: .4rem .6rem; border: 1px solid #a988c8; border-radius: .5rem; background: #302247; }
+#practice-turns .turns-tracker dt { font-weight: 700; }
+#practice-turns .turns-tracker dd { margin: 0; }
+#practice-turns button { min-height: 44px; }

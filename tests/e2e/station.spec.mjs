@@ -964,3 +964,25 @@ test('optional support changes from listening to thinking together and resets',a
   await expect(next).toBeHidden(); await expect(reply).toBeEmpty();
   expect(await page.evaluate(()=>JSON.stringify(localStorage))).toBe(snapshot); expect(posts).toEqual([]);
 });
+
+test('optional speaking turns returns only to the character who asked',async({page},testInfo)=>{
+  await page.addInitScript(team=>localStorage.setItem(`nitzanim_v1_station05_team_${team}`,JSON.stringify({pass:'activity'})),time);
+  await page.emulateMedia({reducedMotion:'reduce'}); await open(page);
+  const practice=page.locator('#practice-05'); await practice.locator(':scope > summary').click();
+  const puzzle=practice.locator('#practice-turns'); await puzzle.locator(':scope > summary').press('Enter');
+  const first=puzzle.locator('#turns-now-note'), phase=puzzle.locator('#turns-return');
+  const later=puzzle.locator('#turns-later'), last=puzzle.locator('#turns-end-note');
+  const snapshot=await page.evaluate(()=>JSON.stringify(localStorage));
+  for(const [key,text] of [['insist','אין צורך'],['forget','שתזמינו אותה שוב']]){
+    await puzzle.locator(`[data-turns-now=${key}]`).press('Enter'); await expect(first).toContainText(text); await expect(phase).toBeHidden();
+  }
+  await puzzle.locator('[data-turns-now=ready]').click(); await expect(phase).toBeVisible(); await expect(later).toHaveText('קיבלה הזמנה בסוף');
+  await phase.locator('[data-turns-end=force]').press('Enter'); await expect(last).toContainText('לא חובה');
+  await phase.locator('[data-turns-end=leave]').press('Enter'); await expect(last).toContainText('הבחירה שלה לוותר'); await expect(later).toHaveText('בחרה לוותר');
+  const audit=await new AxeBuilder({page}).include('#practice-turns').withTags(['wcag2a','wcag2aa','wcag21a','wcag21aa']).analyze();
+  expect(audit.violations.map(issue=>issue.id)).toEqual([]); await puzzle.screenshot({path:testInfo.outputPath('station-05-round31.png')});
+  await practice.locator('[data-practice-skip]').click(); await practice.locator(':scope > summary').click();
+  await puzzle.locator(':scope > summary').click(); await expect(phase).toBeHidden(); await expect(later).toContainText('תשאלו אותי בסוף');
+  await expect(puzzle.locator('[aria-pressed=true]')).toHaveCount(0); await expect(last).toBeEmpty();
+  expect(await page.evaluate(()=>JSON.stringify(localStorage))).toBe(snapshot); expect(posts).toEqual([]);
+});
