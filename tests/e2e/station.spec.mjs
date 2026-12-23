@@ -900,3 +900,40 @@ test('optional split clues hides the other card and uses both answers',async({pa
   await expect(answers.locator('[aria-pressed=true]')).toHaveCount(0);
   expect(await page.evaluate(()=>JSON.stringify(localStorage))).toBe(snapshot); expect(posts).toEqual([]);
 });
+
+test('optional two detail clarification works in either order and rejects assumptions',async({page},testInfo)=>{
+  await page.addInitScript(team=>localStorage.setItem(`nitzanim_v1_station05_team_${team}`,JSON.stringify({pass:'activity'})),time);
+  await page.emulateMedia({reducedMotion:'reduce'});
+  await open(page);
+  const practice=page.locator('#practice-05'), outer=practice.locator(':scope > summary');
+  await outer.click();
+  const puzzle=practice.locator('#practice-clarify'), inner=puzzle.locator(':scope > summary');
+  await inner.press('Enter');
+  const plans=puzzle.locator('#practice-clarify-plans'), reply=puzzle.locator('#practice-clarify-reply');
+  const result=puzzle.locator('#practice-clarify-result');
+  const question=key=>puzzle.locator(`[data-clarify=${key}]`);
+  const fact=key=>puzzle.locator(`#practice-clarify-${key}`);
+  const snapshot=await page.evaluate(()=>JSON.stringify(localStorage));
+  await question('assume').click(); await expect(reply).toContainText('זה ניחוש');
+  await question('color').press('Enter'); await expect(reply).toContainText('הצבע לא עוזר');
+  await expect(fact('board')).toHaveText('עוד לא ידוע'); await expect(fact('break')).toHaveText('עוד לא ידוע');
+  for(const order of [['board','break'],['break','board']]){
+    const [first,second]=order;
+    await question(first).press('Enter'); await expect(fact(first)).not.toHaveText('עוד לא ידוע');
+    await expect(fact(second)).toHaveText('עוד לא ידוע'); await expect(plans).toBeHidden();
+    await question(second).press('Enter'); await expect(plans).toBeVisible();
+    await expect(fact('board')).toHaveText('לוח הספרייה'); await expect(fact('break')).toHaveText('הפסקת האוכל');
+    for(const [action,text] of [['entrance','אבל הדמות אמרה לוח הספרייה'],['morning','אבל הדמות אמרה אחרי הפסקת האוכל'],['match','התוכנית מתאימה גם ללוח וגם להפסקה']]){
+      await plans.locator(`[data-clarify-plan=${action}]`).press('Enter'); await expect(result).toContainText(text);
+    }
+    if(first==='break'){
+      const audit=await new AxeBuilder({page}).include('#practice-clarify').withTags(['wcag2a','wcag2aa','wcag21a','wcag21aa']).analyze();
+      expect(audit.violations.map(issue=>issue.id)).toEqual([]);
+      await puzzle.screenshot({path:testInfo.outputPath('station-05-round29.png')});
+    }
+    await practice.locator('[data-practice-skip]').click(); await outer.click(); await inner.click();
+    await expect(plans).toBeHidden(); await expect(fact('board')).toHaveText('עוד לא ידוע');
+    await expect(fact('break')).toHaveText('עוד לא ידוע'); await expect(plans.locator('[aria-pressed=true]')).toHaveCount(0);
+  }
+  expect(await page.evaluate(()=>JSON.stringify(localStorage))).toBe(snapshot); expect(posts).toEqual([]);
+});
