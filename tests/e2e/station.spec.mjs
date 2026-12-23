@@ -341,6 +341,25 @@ test('UX keeps two options above the fold and shows only the selected round', as
   await scan(page);
 });
 
+test('architect text never gives the diagram away while hidden', async ({page}, testInfo) => {
+  await open(page);
+  await page.locator('[data-mode="architect"]').click();
+  const box = page.locator('#diagram-text'), cells = box.locator('li'), toggle = page.locator('#diagram-toggle');
+  await expect(box).toBeHidden(); await expect(cells).toHaveCount(0);
+  await toggle.click();
+  await box.locator('summary').focus(); await page.keyboard.press('Enter');
+  await expect(cells).toHaveCount(6);
+  const first = await cells.first().textContent();
+  await expect(page.locator('#diagram-description')).toContainText(first);
+  await box.screenshot({path:testInfo.outputPath('station-05-round3.png')});
+  await scan(page);
+  await toggle.click();
+  await expect(cells).toHaveCount(0); await expect(box).toBeHidden();
+  await toggle.click();
+  await expect(box).not.toHaveAttribute('open','');
+  await expect(cells.first()).toHaveText(first);
+});
+
 test('inactivity hints change when the team chooses an activity', async ({page}) => {
   await page.emulateMedia({reducedMotion:'reduce'});
   await page.clock.install();

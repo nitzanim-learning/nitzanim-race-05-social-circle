@@ -244,9 +244,11 @@ function drawDiagram() {
     diagram.append(svgNode(tag,{...attr,transform:`translate(${x} ${y}) rotate(${shape === 'bar' ? angle : 0})`,fill:color,'fill-opacity':'.16',stroke:color,'stroke-width':'4','stroke-linejoin':'round'}));
   }
   description.textContent = `גריד של שתי שורות ושלושה טורים. ${positions.join('. ')}.`;
+  $('diagram-text-cells').replaceChildren(...positions.map(position => Object.assign(document.createElement('li'),{textContent:position})));
 }
 function updateDiagram() {
   diagram.toggleAttribute('hidden', !diagramVisible);
+  $('diagram-text').hidden = !diagramVisible;
   $('diagram-note').hidden = diagramVisible;
   $('diagram-toggle').textContent = diagramVisible ? 'הסתרת תרשים' : 'הצגת תרשים';
   $('diagram-toggle').setAttribute('aria-expanded', String(diagramVisible));
@@ -256,6 +258,8 @@ function updateDiagram() {
   } else {
     diagram.removeAttribute('aria-describedby');
     diagram.replaceChildren();
+    $('diagram-text').open = false;
+    $('diagram-text-cells').replaceChildren();
   }
 }
 function currentCard() {
