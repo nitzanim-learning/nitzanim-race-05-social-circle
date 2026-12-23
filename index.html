@@ -12,7 +12,7 @@
 <script src="./js/race-practice.js" defer></script>
 <script src="./js/race-assist.js"></script>
 <link rel="stylesheet" href="css/tokens.css?v=5">
-<link rel="stylesheet" href="style.css?v=16">
+<link rel="stylesheet" href="style.css?v=17">
 <link rel="stylesheet" href="css/v5.css">
 <script type="module" src="js/station-main.js"></script>
 
@@ -369,6 +369,7 @@
           <option value="practice-support">להקשיב ואז להציע עזרה</option>
           <option value="practice-turns">לחזור למי שביקשה עוד זמן</option>
           <option value="practice-repair">להחזיר את רשות הדיבור אחרי הפרעה</option>
+          <option value="practice-group-plan">לשנות הצעה אחרי ששומעים חשש</option>
         </select>
         <button type="button" id="practice-picker-open" disabled>פתחו תרגיל</button>
       </div>
@@ -509,6 +510,25 @@
         <p id="repair-line"></p>
       </div>
       <p id="repair-feedback" role="status" aria-atomic="true"></p>
+    </details>
+    <details id="practice-group-plan">
+      <summary>תרגיל רשות: משנות את ההצעה ביחד</summary>
+      <p>סיפור דמיוני: נטע ומיקה רוצות להציב שלט באמצע הכניסה, כדי שיראו אותו. ליה עדיין לא אמרה מה דעתה. אפשר לקרוא בשקט או לדלג.</p>
+      <p id="group-plan-ask-label" class="group-plan-label">1. מה כדאי לעשות לפני שמחליטות?</p>
+      <div class="race-practice-actions" role="group" aria-labelledby="group-plan-ask-label">
+        <button type="button" data-group-ask="vote" aria-pressed="false">שתיים בעד, אז כבר החלטנו.</button>
+        <button type="button" data-group-ask="invite" aria-pressed="false">ליה, יש משהו שכדאי לקחת בחשבון? אפשר גם לוותר.</button>
+      </div>
+      <p id="group-plan-ask-note" class="group-plan-feedback" role="status" aria-atomic="true"></p>
+      <div id="group-plan-next" hidden>
+        <p id="group-plan-choice-label" class="group-plan-label">2. איזו הצעה שומרת גם על שלט בולט וגם על מעבר פנוי?</p>
+        <div class="race-practice-actions" role="group" aria-labelledby="group-plan-choice-label">
+          <button type="button" data-group-choice="middle" aria-pressed="false">משאירות את השלט באמצע הכניסה.</button>
+          <button type="button" data-group-choice="hide" aria-pressed="false">שמות את השלט מאחורי הדלת.</button>
+          <button type="button" data-group-choice="wall" aria-pressed="false">תולות על הקיר ליד הכניסה, במקום גלוי.</button>
+        </div>
+        <p id="group-plan-choice-note" class="group-plan-feedback" role="status" aria-atomic="true"></p>
+      </div>
     </details>
     <button type="button" data-practice-skip>סגרו את התרגול</button>
   </div>
