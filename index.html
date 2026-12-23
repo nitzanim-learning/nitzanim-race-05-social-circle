@@ -215,12 +215,13 @@
         <details class="more-panel" id="question-budget">
           <summary>אתגר רשות: שתי שאלות למציאת התג</summary>
           <p>דמות בחרה תג אחד מארבעה. שתיים מכן יכולות להציע שאלה כל אחת. יש מקום רק לשתי שאלות ברשימה, אבל מותר לדבר חופשי. נסו להשאיר רק תג אפשרי אחד. אפשר לדלג והטיימר לא נעצר.</p>
+          <p id="budget-round" class="small-label"></p>
           <p id="budget-count" class="small-label"></p>
           <div class="actions" role="group" aria-label="שאלות על התג"><button type="button" class="button outline" data-budget-ask="place">איפה הוא?</button><button type="button" class="button outline" data-budget-ask="shape">מה הצורה?</button><button type="button" class="button outline" data-budget-ask="mark">איזה סמל מופיע?</button></div>
           <ol id="budget-clues" aria-label="תשובות לשאלות שנבחרו" hidden></ol>
           <div class="actions" role="group" aria-label="התגים האפשריים"><button type="button" class="button outline" data-budget-tag="circle-star">עיגול עם כוכב</button><button type="button" class="button outline" data-budget-tag="circle-moon">עיגול עם ירח</button><button type="button" class="button outline" data-budget-tag="triangle-star">משולש עם כוכב</button><button type="button" class="button outline" data-budget-tag="triangle-moon">משולש עם ירח</button></div>
           <p id="budget-status" role="status" aria-atomic="true"></p>
-          <button type="button" class="button outline" id="budget-reset">אפסו את השאלות</button>
+          <div class="actions"><button type="button" class="button outline" id="budget-reset">אפסו את השאלות</button><button type="button" class="button" id="budget-next" hidden>לחידה הבאה</button></div>
         </details>
         <details class="more-panel" id="pressure-challenge" hidden>
           <summary>אתגר נוסף: שתי הפתעות</summary>
