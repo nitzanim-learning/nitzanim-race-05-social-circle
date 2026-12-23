@@ -224,3 +224,11 @@ main .hero{padding-block:1rem}
 #practice-permission .permission-preview[hidden], #permission-note:empty { display: none; }
 #practice-permission :is(.permission-options p, .permission-preview, .permission-preview strong, #permission-note) { color: #fff; }
 #practice-permission .permission-preview strong { font: inherit; font-weight: 700; letter-spacing: normal; }
+#coding-handoff { margin-block: 0 12px; padding: 0 10px 7px; color: #342c1e; }
+#coding-handoff:not([open]) { padding-block-end: 0; }
+#coding-handoff > summary { min-height: 44px; padding-block: 9px; }
+#coding-handoff .coding-handoff-choices { display: flex; flex-wrap: wrap; gap: 6px; margin-block-end: 6px; }
+#coding-handoff button { min-height: 44px; }
+#coding-handoff button[aria-pressed='true'] { color: #fffdf4; background: #415239; border-color: #415239; }
+#coding-handoff-tip { padding: 6px 9px; border-inline-start: 3px solid #4c6546; background: #e9ecd2; color: #293720; }
+#coding-handoff-tip:empty { display: none; }
