@@ -12,7 +12,7 @@
 <script src="./js/race-practice.js" defer></script>
 <script src="./js/race-assist.js"></script>
 <link rel="stylesheet" href="css/tokens.css?v=5">
-<link rel="stylesheet" href="style.css?v=7">
+<link rel="stylesheet" href="style.css?v=8">
 <link rel="stylesheet" href="css/v5.css">
 <script type="module" src="js/station-main.js"></script>
 
@@ -115,7 +115,7 @@
     <h2 id="choose-heading" tabindex="-1">מה עושים עכשיו</h2>
     <p class="next-action">בחרו פעילות אחת.</p><p>בכל פעילות יש שני סבבים.</p>
     <div class="mode-grid">
-      <button type="button" class="mode" data-mode="architect" aria-pressed="false"><strong>אדריכליות בעיניים עצומות</strong><span class="mode-gear">צריך דף ועט</span><span>כ־2 דקות לסבב · 4 דקות בסך הכול</span><span data-mode-state hidden>נבחר</span></button>
+      <button type="button" class="mode" data-mode="architect" aria-pressed="false"><strong>אדריכליות בעיניים עצומות</strong><span class="mode-gear">דף ועט או לוח בטלפון</span><span>כ־2 דקות לסבב · 4 דקות בסך הכול</span><span data-mode-state hidden>נבחר</span></button>
       <button type="button" class="mode mode-olive" data-mode="circle" aria-pressed="false"><strong>מעגל ההחלטות</strong><span class="mode-gear">צריך רק טלפון</span><span>כדקה וחצי לסבב · 3 דקות בסך הכול</span><span data-mode-state hidden>נבחר</span></button>
     </div>
   </section>
@@ -147,6 +147,14 @@
         <div class="diagram-wrap"><svg id="diagram" viewBox="0 0 360 245" role="img" aria-label="תרשים הבנייה" hidden></svg><p id="diagram-note">אדריכלית, הפני את המסך אלייך ופתחי את התרשים. תארי אותו בלי להראות.</p></div>
         <details class="more-panel" id="diagram-text" hidden><summary>תראו לי את התרשים במילים</summary><p>לעיני האדריכלית בלבד עד שלב ההשוואה.</p><ol id="diagram-text-cells"></ol></details>
         <div class="actions"><button type="button" id="diagram-toggle" class="button" aria-controls="diagram diagram-text" aria-expanded="false">הצגת תרשים</button><button type="button" id="diagram-new" class="button outline" aria-describedby="diagram-lock">הגרלת תרשים חדש</button></div><p id="diagram-lock" class="small-label" hidden>אפשר להגריל תרשים חדש רק לפני הפעלת הטיימר.</p>
+        <details class="more-panel" id="builder-board">
+          <summary>לוח בנייה בטלפון (במקום דף)</summary>
+          <p id="builder-instructions">אדריכלית, הסתירי את התרשים ותארי את הצורות. הבונות בוחרות צורה לכל משבצת לפי התיאור. לא צריך להתאים צבע או זווית. הלוח הוא חלק מהזמן הרגיל של הסבב. בסבב השני אפשר לבדוק את הבנייה.</p>
+          <div id="builder-grid"></div>
+          <div class="actions"><button class="button outline" type="button" id="builder-compare" aria-describedby="builder-hint">השוו צורות ומיקום</button></div>
+          <p class="small-label" id="builder-hint"></p>
+          <p id="builder-feedback" role="status" aria-atomic="true"></p>
+        </details>
       </div>
       <div id="circle" hidden>
         <h3>מעגל ההחלטות</h3>
@@ -161,7 +169,7 @@
         </details>
         <details class="more-panel" id="pressure-challenge" hidden>
           <summary>אתגר נוסף: שתי הפתעות</summary>
-          <p>בחרו הצעה מהסבב ונסו לשמור על מה שטוב בה גם כשהמצב משתנה. מדברות על הדמויות בלבד. אפשר לדלג לסיום בכל רגע.</p>
+          <p>בחרו הצעה מהסבב ונסו לשמור על מה שטוב בה גם כשהמצב משתנה. מדברות על הדמויות בלבד. השעון ממשיך לרוץ בזמן האתגר, ואפשר לדלג לסיום בכל רגע.</p>
           <div id="pressure-cards" class="dilemma" role="status" aria-atomic="true" hidden>
             <p><strong>הפתעה ראשונה</strong>: <span id="pressure-first"></span></p>
             <p id="pressure-second-line" hidden><strong>הפתעה שנייה</strong>: <span id="pressure-second"></span></p>
@@ -239,7 +247,7 @@
 <details class="race-practice" id="practice-05" data-station-practice="5" hidden>
   <summary>בונוס לתרגול בלבד (רשות): תור להקשיב</summary>
   <div class="race-practice-body">
-    <p class="race-practice-note">אפשר לדלג. התרגול לא משנה את זמן המרוץ ולא נרשם בלוח התוצאות.</p>
+    <p class="race-practice-note">אם המרוץ עוד נמשך, הזמן הכללי ממשיך לרוץ גם אחרי סיום התחנה. המשיכו לתחנה הבאה ושמרו את הבונוס לאחרי המרוץ.</p>
     <p>התרגיל משתמש בסיפור דמיוני בלבד. אחת מקריאה משפט, והשנייה מחזירה את שלושת הפרטים ששמעה. אפשר לקרוא בדממה ולענות בכתב על נייר. לא מספרים על עצמכן.</p>
     <dl class="race-practice-items"><div><dt>כרטיס להקראה</dt><dd>ביום שלישי הכיתה נפגשת בספרייה ומביאה שלושה טושים.</dd></div><div><dt>אחרי ההקשבה</dt><dd>החליפו תפקידים: הקוראת שואלת מה היה היום, איפה נפגשים ומה מביאים.</dd></div></dl>
     <p>שמרו על תור הדיבור. החזירו את הפרטים בקול או על נייר, בלי להעלות דבר.</p>
@@ -293,14 +301,14 @@
 <dialog id="discussion-dialog" aria-labelledby="discussion-title" aria-describedby="discussion-copy discussion-example"><form method="dialog"><h2 id="discussion-title">שאלת שיח קבוצתית</h2><p id="discussion-copy"></p><p id="discussion-example">אם נתקעתן, השלימו בקול: ״בפעם הבאה ש___, ננסה ___״. לא צריך לכתוב תשובה.</p><div class="actions"><button type="submit" class="button" autofocus>חזרה לפעילות</button></div></form></dialog>
 <dialog id="staff-menu" aria-labelledby="staff-menu-title"><h2 id="staff-menu-title">תפריט המדריכה</h2><p>פתיחת התפריט לא משלימה את התחנה. בחרי אם לשחרר מעבר אמיתי או להדגים את השלבים מקומית.</p><form method="dialog" class="actions"><button class="button" type="button" id="staff-release">אישור מעבר לצוות</button><button class="button outline" type="button" id="staff-demo">מצב הדגמה</button><button class="button outline" type="submit" autofocus>סגירה</button></form></dialog>
 <dialog id="mystery-dialog" aria-labelledby="mystery-title">
-  <h2 id="mystery-title">מספרת המסתורין</h2><p>גלו כישרון שימושי שלא הייתן מנחשות שיש למישהי בצוות.</p>
+  <h2 id="mystery-title">מספרת המסתורין</h2><p>גלו כישרון שימושי שלא הייתן מנחשות שיש למישהי בצוות.</p><p class="small-label">משחק רשות. אם אתן עוד במרוץ, הזמן הכללי ממשיך לרוץ גם כאן.</p>
   <div id="mystery-private"><p>מובילת הסבב מוסרת את הטלפון בלי להסתכל. מי שקיבלה אותו כותבת תשובה קצרה רק אם נוח לה, בלי שמות או פרטים מזהים. התשובה לא נשמרת ולא נשלחת.</p><label for="mystery-answer">הכישרון שלי</label><input id="mystery-answer" maxlength="100" autocomplete="off"><p class="small-label" id="mystery-lock">כתבו תשובה קצרה כדי להסתיר אותה ולהחזיר את הטלפון.</p><button type="button" class="button" id="mystery-hide" aria-describedby="mystery-lock" disabled>הסתרת התשובה והחזרת הטלפון</button></div>
   <div id="mystery-handoff" hidden><p>התשובה מוסתרת. העבירו את הטלפון בחזרה בלי לומר מי כתבה.</p><button type="button" class="button" id="mystery-read">הצגת התשובה לקבוצה</button></div>
   <div id="mystery-guess" hidden><p id="mystery-clue" dir="auto"></p><p>של מי הכישרון? נחשו בקול. מי שכתבה יכולה לבחור אם להזדהות, או להשאיר את זה בגדר תעלומה.</p></div>
   <form method="dialog" class="actions"><button type="submit" class="button outline" id="mystery-close">דילוג וחזרה לקלף</button></form>
 </dialog>
-<dialog id="bonus-dialog" aria-labelledby="bonus-title"><h2 id="bonus-title">קלף בונוס · משפט שעושה מקום</h2><p>כל אחת חושבת על משפט שעוזר להזמין מישהי שעוד לא דיברה, בלי להלחיץ אותה. בחרו משפט אחד שתרצו לנסות בתחנה הבאה.</p><form method="dialog" class="actions"><button type="submit" class="button" autofocus>חזרה לקוד</button></form></dialog>
-<dialog id="trivia-dialog" aria-labelledby="trivia-title"><p class="small-label">טריוויה במעבר · <span id="trivia-time" role="timer" aria-label="שניות שנותרו">10</span> שניות</p><h2 id="trivia-title">שאלה לדרך</h2><p id="trivia-question"></p><div id="trivia-options" class="trivia-options"></div><p id="trivia-feedback" role="status"></p><button type="button" class="button outline" id="trivia-skip" autofocus>דילוג וחזרה למפת המרוץ</button></dialog>
+<dialog id="bonus-dialog" aria-labelledby="bonus-title"><h2 id="bonus-title">קלף בונוס · משפט שעושה מקום</h2><p>אם המרוץ עוד נמשך, הזמן הכללי ממשיך לרוץ גם אחרי סיום התחנה. המשיכו לתחנה הבאה ושמרו את הבונוס לאחרי המרוץ.</p><p>כל אחת חושבת על משפט שעוזר להזמין מישהי שעוד לא דיברה, בלי להלחיץ אותה. בחרו משפט אחד שתרצו לנסות בתחנה הבאה.</p><form method="dialog" class="actions"><button type="submit" class="button" autofocus>חזרה לקוד</button></form></dialog>
+<dialog id="trivia-dialog" aria-labelledby="trivia-title"><p class="small-label">טריוויה במעבר · <span id="trivia-time" role="timer" aria-label="שניות שנותרו">10</span> שניות</p><h2 id="trivia-title">שאלה לדרך</h2><p class="small-label">אם המרוץ עוד נמשך, אפשר לדלג ולחזור למפה מיד. זמן המרוץ הכללי ממשיך לרוץ.</p><p id="trivia-question"></p><div id="trivia-options" class="trivia-options"></div><p id="trivia-feedback" role="status"></p><button type="button" class="button outline" id="trivia-skip" autofocus>דילוג וחזרה למפת המרוץ</button></dialog>
 <div class="station-tunnel" id="station-tunnel" aria-hidden="true" hidden></div>
 <div id="station-toast" class="station-toast" role="status" aria-live="polite"></div>
 <canvas id="station-spark" aria-hidden="true" hidden></canvas>
