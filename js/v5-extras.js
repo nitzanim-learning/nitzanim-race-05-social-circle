@@ -104,6 +104,41 @@ function setupMystery() {
     }));
     pairOptions.hidden=false; pairOptions.firstElementChild.focus();
   });
+  const kitDeck = [
+    {task:'שתי קבוצות מגיעות למחנה. בחרו פריט שמציג את הדרך ועוד פריט שעוזר להיראות בחושך.', needs:['הצגת הדרך','אור בחושך'], items:[['מפה מתקפלת',0],['פנס קטן',1],['שמיכה',-1],['שלטי חצים',0],['פנס ראש',1]]},
+    {task:'הצוות מכין הצגה. בחרו פריט שנותן סימן קולי ועוד פריט שעוזר לזכור את סדר הכניסה.', needs:['סימן קולי','זכירת סדר הכניסה'], items:[['רשימת כניסות',1],['תוף קטן',0],['כרית',-1],['כרטיסי סדר ממוספרים',1],['פעמון',0]]},
+    {task:'בונות גשר מקרטון. בחרו פריט לחיבור החלקים ועוד פריט למדידת האורך.', needs:['חיבור החלקים','מדידת האורך'], items:[['סרגל',1],['לשוניות קרטון לחריצים',0],['בד צבעוני',-1],['סרט מדידה',1],['אטבים',0]]},
+    {task:'שתי דמויות רוצות לדבר. בחרו פריט שיעזור לחלק את זמן הדיבור ועוד פריט לתעד את ההסכמה שלהן.', needs:['חלוקת זמן דיבור','תיעוד ההסכמה'], items:[['שעון חול',0],['דף ועט',1],['קערת חטיפים',-1],['טיימר',0],['לוח מחיק וטוש',1]]}
+  ];
+  const kit=$('mystery-kit'), kitTask=$('kit-task'), kitOptions=$('kit-options'), kitStatus=$('kit-status'), kitCheck=$('kit-check');
+  let picked=new Set();
+  function clearKit() {
+    picked=new Set(); kit.hidden=true; kit.open=false; kitTask.textContent=''; kitOptions.replaceChildren(); kitStatus.textContent=''; kitCheck.disabled=true;
+  }
+  function offerKit(index) {
+    if(!kit.hidden) return;
+    const item=kitDeck[index]; kitTask.textContent=item.task;
+    kitOptions.replaceChildren(...item.items.map(([text],i)=>{
+      const option=Object.assign(document.createElement('button'),{type:'button',textContent:text,className:'button outline'});
+      option.setAttribute('aria-pressed','false');
+      option.addEventListener('click',()=>{
+        if(picked.has(i)) picked.delete(i);
+        else if(picked.size<2) picked.add(i);
+        else {kitStatus.textContent='כבר בחרתן שני פריטים. בטלו בחירה כדי להחליף פריט.';return;}
+        option.setAttribute('aria-pressed',String(picked.has(i))); option.classList.toggle('outline',!picked.has(i));
+        kitCheck.disabled=picked.size!==2; kitStatus.textContent='';
+      });
+      return option;
+    }));
+    kit.hidden=false;
+  }
+  kitCheck.addEventListener('click',()=>{
+    if(picked.size!==2) return;
+    const {items,needs}=kitDeck[fictionIndex];
+    const uses=new Set([...picked].map(i=>items[i][1]));
+    const missing=needs.filter((_,i)=>!uses.has(i));
+    kitStatus.textContent=missing.length?`עוד חסר: ${missing.join(' וגם ')}. אפשר להחליף פריט.`:'שני הצרכים מכוסים. ספרו בקול למה כדאי לקחת את שני הפריטים שבחרתן.';
+  });
   const extraButton = $('mystery-fiction-second'), extraNote = $('mystery-second-clue');
   const clearExtra = () => { extraButton.hidden = false; extraNote.hidden = true; extraNote.textContent = ''; };
   extraButton.addEventListener('click', () => {
@@ -117,14 +152,14 @@ function setupMystery() {
     fictionIndex = (fictionIndex+1)%fictionDeck.length;
     const puzzle = fictionDeck[fictionIndex];
     $('mystery-fiction-clue').textContent = puzzle.clue;
-    clearExtra(); clearReply(); clearPair();
+    clearExtra(); clearReply(); clearPair(); clearKit();
     $('mystery-fiction-status').textContent = '';
     const options = $('mystery-fiction-options');
     options.replaceChildren(...puzzle.choices.map((choice,i) => {
       const button = Object.assign(document.createElement('button'),{type:'button',textContent:choice,className:'button outline'});
       button.addEventListener('click', () => {
         $('mystery-fiction-status').textContent = i === puzzle.answer ? `נכון. ${puzzle.why}` : 'עוד לא. איזה פרט ברמז עוזר לבחור דמות אחרת?';
-        if(i===puzzle.answer) {offerReply(fictionIndex); offerPair(fictionIndex);}
+        if(i===puzzle.answer) {offerReply(fictionIndex); offerPair(fictionIndex); offerKit(fictionIndex);}
       });
       return button;
     }));
@@ -140,7 +175,7 @@ function setupMystery() {
     secret = answer.value = $('mystery-clue').textContent = '';
     $('mystery-private').hidden = false;
     $('mystery-fiction-open').hidden = false;
-    fiction.hidden = true; clearExtra(); clearReply(); clearPair(); $('mystery-fiction-clue').textContent = ''; $('mystery-fiction-options').replaceChildren(); $('mystery-fiction-status').textContent = '';
+    fiction.hidden = true; clearExtra(); clearReply(); clearPair(); clearKit(); $('mystery-fiction-clue').textContent = ''; $('mystery-fiction-options').replaceChildren(); $('mystery-fiction-status').textContent = '';
     $('mystery-handoff').hidden = $('mystery-guess').hidden = true;
     $('mystery-hide').disabled = true;
     $('mystery-close').textContent = 'דילוג וחזרה לקלף';
