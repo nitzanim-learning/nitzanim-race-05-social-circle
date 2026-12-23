@@ -360,6 +360,38 @@ test('architect text never gives the diagram away while hidden', async ({page}, 
   await expect(cells.first()).toHaveText(first);
 });
 
+test('optional on-phone builder hides the reference and compares six locations only in round two',async ({page,context},testInfo) => {
+  await page.clock.install(); await open(page);
+  await page.locator('[data-mode="architect"]').click();
+  const toggle=page.locator('#diagram-toggle'), diagram=page.locator('#diagram'), board=page.locator('#builder-board');
+  await toggle.click(); await expect(diagram).toBeVisible();
+  const answers=await page.evaluate(() => JSON.parse(localStorage.getItem('nitzanim_v1_station05_team_V4TEST')).layout.map(i=>i[0]));
+  await board.locator('summary').press('Enter');
+  await expect(diagram).toBeHidden(); await expect(diagram.locator('desc')).toHaveCount(0);
+  await expect(page.locator('#diagram-text-cells li')).toHaveCount(0);
+  const fields=board.locator('select');
+  for (const [i,answer] of answers.entries()) await fields.nth(i).selectOption(i===0 ? answers[1] : answer);
+  const compare=board.locator('#builder-compare'), feedback=board.locator('#builder-feedback');
+  await expect(compare).toBeDisabled();
+  await page.locator('#start').click(); await page.clock.fastForward(35_000); await page.locator('#rotate-roles').click();
+  await compare.press('Enter'); await expect(feedback).toContainText('5 מתוך 6');
+  await expect(diagram).toBeHidden();
+  await toggle.click(); await expect(board).not.toHaveAttribute('open',''); await expect(diagram).toBeVisible();
+  await board.locator('summary').click(); await expect(diagram).toBeHidden();
+  await fields.first().selectOption(answers[0]); await compare.click(); await expect(feedback).toContainText('כל שש הצורות במקום');
+  await expect(page.locator('#open-wrapup')).toBeEnabled();
+  await page.waitForFunction(() => Boolean(navigator.serviceWorker.controller));
+  await context.setOffline(true); await page.reload();
+  await board.locator('summary').click();
+  await expect(fields.first()).toHaveValue(answers[0]); await expect(diagram).toBeHidden();
+  const left=await fields.first().boundingBox(), right=await fields.nth(2).boundingBox();
+  expect(left.x).toBeLessThan(right.x);
+  await compare.click(); await expect(feedback).toContainText('כל שש הצורות במקום');
+  const result=await feedback.boundingBox(), returnLink=await page.locator('body > .race-return-map').boundingBox();
+  expect(result.y + result.height).toBeLessThanOrEqual(returnLink.y);
+  await scan(page); await page.screenshot({path:testInfo.outputPath('station-05-round7.png')});
+});
+
 test.describe('without a station cache', () => {
   test.use({serviceWorkers:'block'});
   test('keeps the chosen dilemma when its deck is missing on reload', async ({page},testInfo) => {
