@@ -158,3 +158,16 @@ main .hero{padding-block:1rem}
 #practice-split-clues button { min-height: 44px; }
 #split-clue-progress,#split-clue-feedback { color: #fff; }
 #split-clue-feedback:empty { display: none; }
+#practice-clarify > summary { color: #fff; font-weight: 700; }
+#practice-clarify .clarify-line { margin: .6rem 0; padding: .65rem; border-inline-start: 3px solid #d2adff; border-radius: .45rem; background: #302247; color: #fff; }
+#practice-clarify .clarify-facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr)); gap: .45rem; margin-block: .65rem; }
+#practice-clarify .clarify-facts > div { padding: .55rem .65rem; border: 1px solid #a988c8; border-radius: .6rem; color: #fff; background: #302247; }
+#practice-clarify .clarify-facts dt { font-weight: 700; }
+#practice-clarify .clarify-facts dd { margin: 0; }
+#practice-clarify button { min-height: 44px; }
+#practice-clarify-reply,#practice-clarify-result { color: #fff; }
+#practice-clarify-reply:empty,#practice-clarify-result:empty { display: none; }
+@media (width <= 480px) {
+  #practice-clarify > .race-practice-actions,#practice-clarify .clarify-facts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  #practice-clarify > .race-practice-actions button { padding-inline: .35rem; }
+}
