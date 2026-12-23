@@ -213,3 +213,14 @@ main .hero{padding-block:1rem}
 #evidence-check:disabled { opacity: .65; cursor: default; }
 #evidence-feedback:empty, #practice-evidence .evidence-card-result[hidden] { display: none; }
 #evidence-feedback { padding: .4rem .65rem; border-inline-start: 3px solid #d2adff; border-radius: .45rem; background: #302247; }
+
+#practice-permission .permission-options { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr)); gap: .45rem; }
+#practice-permission .permission-options > div { padding: .4rem .6rem; border: 1px solid #a988c8; border-radius: .5rem; background: #302247; }
+#practice-permission .permission-options p { margin-block: .15rem .25rem; font-weight: 700; }
+#practice-permission .race-practice-actions { margin-block-start: .2rem; }
+#practice-permission button { min-height: 44px; }
+#practice-permission .permission-preview { margin-block-start: .45rem; padding: .4rem .65rem; border-inline-start: 3px solid #d2adff; border-radius: .45rem; background: #302247; }
+#practice-permission .permission-preview > p { margin-block: .18rem; }
+#practice-permission .permission-preview[hidden], #permission-note:empty { display: none; }
+#practice-permission :is(.permission-options p, .permission-preview, .permission-preview strong, #permission-note) { color: #fff; }
+#practice-permission .permission-preview strong { font: inherit; font-weight: 700; letter-spacing: normal; }

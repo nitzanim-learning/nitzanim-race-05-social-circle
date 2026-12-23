@@ -12,7 +12,7 @@
 <script src="./js/race-practice.js" defer></script>
 <script src="./js/race-assist.js"></script>
 <link rel="stylesheet" href="css/tokens.css?v=5">
-<link rel="stylesheet" href="style.css?v=18">
+<link rel="stylesheet" href="style.css?v=19">
 <link rel="stylesheet" href="css/v5.css">
 <script type="module" src="js/station-main.js"></script>
 
@@ -371,6 +371,7 @@
           <option value="practice-repair">להחזיר את רשות הדיבור אחרי הפרעה</option>
           <option value="practice-group-plan">לשנות הצעה אחרי ששומעים חשש</option>
           <option value="practice-evidence">להבדיל בין מה שראינו למה שניחשנו</option>
+          <option value="practice-permission">לבדוק מה מותר לשתף ועם מי</option>
         </select>
         <button type="button" id="practice-picker-open" disabled>פתחו תרגיל</button>
       </div>
@@ -565,6 +566,31 @@
         <span id="evidence-count">0 מתוך 3</span>
       </div>
       <p id="evidence-feedback" role="status" aria-atomic="true"></p>
+    </details>
+    <details id="practice-permission">
+      <summary>תרגיל רשות: מה היא הסכימה שנשתף?</summary>
+      <p>סיפור דמיוני: דנה הציעה להכין שלט עם ציור של כוכב. היא אומרת: אפשר לספר לכיתה שלנו על הרעיון, אבל בלי להגיד את השם שלי.</p>
+      <p>הרכיבו שיתוף דמיוני בשתי בחירות. שום דבר לא נשלח. אפשר לקרוא בשקט או לדלג.</p>
+      <div class="permission-options">
+        <div>
+          <p id="permission-audience-label">עם מי משתפים?</p>
+          <div class="race-practice-actions" role="group" aria-labelledby="permission-audience-label">
+            <button type="button" data-permission-audience="class" aria-pressed="false">הכיתה שלנו</button>
+            <button type="button" data-permission-audience="other" aria-pressed="false">כיתה אחרת</button>
+          </div>
+        </div>
+        <div>
+          <p id="permission-detail-label">מה אומרים?</p>
+          <div class="race-practice-actions" role="group" aria-labelledby="permission-detail-label">
+            <button type="button" data-permission-detail="idea" aria-pressed="false">רק את הרעיון</button>
+            <button type="button" data-permission-detail="name" aria-pressed="false">את הרעיון ואת השם</button>
+          </div>
+        </div>
+      </div>
+      <div class="permission-preview" hidden>
+        <p><strong>הודעה לדוגמה בלבד:</strong> <span id="permission-message"></span></p>
+      </div>
+      <p id="permission-note" role="status" aria-atomic="true"></p>
     </details>
     <button type="button" data-practice-skip>סגרו את התרגול</button>
   </div>
