@@ -439,43 +439,70 @@ filterAnswers.forEach(button=>button.addEventListener('click',()=>{
   showGuessSelection(button); text('filter-guess-status',clueResponses[button.dataset.filterGuess]);
 }));
 const budget=$('question-budget'), budgetQuestions=[...budget.querySelectorAll('[data-budget-ask]')], budgetTags=[...budget.querySelectorAll('[data-budget-tag]')];
-const asked=new Set();
-const budgetClues={place:'כל התגים באותה קופסה. השאלה לא פסלה אף תג.',shape:'לתג יש צורת משולש.',mark:'על התג יש כוכב.'};
-const budgetRemaining=()=>budgetTags.filter(button=>{
-  const [shape,mark]=button.dataset.budgetTag.split('-');
-  return (!asked.has('shape') || shape==='triangle') && (!asked.has('mark') || mark==='star');
-});
+const asked=new Map(), budgetNext=$('budget-next');
+const tag=(shape,mark,place='א׳')=>({shape,mark,place});
+const budgetRounds=[
+  {tags:[tag('עיגול','כוכב'),tag('עיגול','ירח'),tag('משולש','כוכב'),tag('משולש','ירח')], answer:2},
+  {tags:[tag('משולש','כוכב'),tag('משולש','ירח'),tag('משולש','כוכב','ב׳'),tag('משולש','ירח','ב׳')], answer:3},
+  {tags:[tag('עיגול','ירח'),tag('ריבוע','ירח'),tag('עיגול','ירח','ב׳'),tag('ריבוע','ירח','ב׳')], answer:1}
+];
+let budgetRound=0;
+const budgetCase=()=>budgetRounds[budgetRound];
+const budgetAnswer=()=>budgetCase().tags[budgetCase().answer];
+const budgetRemaining=()=>budgetTags.filter((_,i)=>[...asked.keys()].every(key=>budgetCase().tags[i][key]===budgetAnswer()[key]));
+function tagLabel(option) { return `${option.shape} עם ${option.mark}${budgetRound===0?'':` בקופסה ${option.place}`}`; }
+function budgetAnswerText(key) {
+  const value=budgetAnswer()[key];
+  return key==='place'?`התג בקופסה ${value}.`:key==='shape'?`לתג יש צורת ${value}.`:`על התג יש ${value}.`;
+}
 function paintBudget() {
   const remaining=budgetRemaining();
   const questionsLeft=['לא נשארו שאלות','נשארה שאלה אחת','נשארו שתי שאלות'][2-asked.size];
   const tagsLeft=remaining.length===1?'תג אפשרי אחד':`${remaining.length} תגים אפשריים`;
+  text('budget-round',`חידה ${budgetRound+1} מתוך ${budgetRounds.length}`);
   text('budget-count',`${questionsLeft} · ${tagsLeft}`);
   budgetQuestions.forEach(button=>{
     button.disabled=asked.size===2 || asked.has(button.dataset.budgetAsk);
     button.classList.toggle('outline',!asked.has(button.dataset.budgetAsk));
   });
   const list=$('budget-clues');
-  list.replaceChildren(...Array.from(asked,key=>{
-    const item=document.createElement('li'); item.textContent=budgetClues[key]; return item;
+  list.replaceChildren(...Array.from(asked.values(),note=>{
+    const item=document.createElement('li'); item.textContent=note; return item;
   }));
   list.hidden=asked.size===0;
-  budgetTags.forEach(button=>{button.disabled=asked.size===0 || !remaining.includes(button);});
+  budgetTags.forEach((button,i)=>{
+    button.textContent=tagLabel(budgetCase().tags[i]);
+    button.disabled=asked.size===0 || !remaining.includes(button);
+  });
 }
-function resetBudget() { asked.clear(); text('budget-status',''); paintBudget(); }
-budget.querySelector(':scope > summary').addEventListener('click',()=>{if(budget.open) resetBudget();});
-budget.addEventListener('toggle',()=>{if(!budget.open) resetBudget();});
+function resetBudget(first=false) {
+  if(first) budgetRound=0;
+  asked.clear(); text('budget-status',''); budgetNext.hidden=true; paintBudget();
+}
+budget.querySelector(':scope > summary').addEventListener('click',()=>{if(budget.open) resetBudget(true);});
+budget.addEventListener('toggle',()=>{if(!budget.open) resetBudget(true);});
 $('budget-reset').addEventListener('click',()=>{resetBudget();budgetQuestions[0].focus();});
+budgetNext.addEventListener('click',()=>{
+  if(budgetNext.hidden || !budget.open) return;
+  budgetRound=(budgetRound+1)%budgetRounds.length; resetBudget(); budgetQuestions[0].focus();
+});
 budgetQuestions.forEach(button=>button.addEventListener('click',()=>{
   if(button.disabled || !budget.open) return;
-  const key=button.dataset.budgetAsk;
-  asked.add(key); paintBudget();
-  const remaining=budgetRemaining();
-  text('budget-status',remaining.length===1?'נשאר רק תג אחד שתואם לכל התשובות. בחרו בו.':asked.size===2?'נשאר יותר מתג אחד והשתמשתן בשתי השאלות. אפסו ובחרו שתי שאלות שעוזרות להבדיל בין התגים.':budgetClues[key]);
+  const key=button.dataset.budgetAsk, before=budgetRemaining().length;
+  asked.set(key,'');
+  const remaining=budgetRemaining(), removed=before-remaining.length;
+  const note=`${budgetAnswerText(key)} ${removed===0?'השאלה לא פסלה אף תג.':removed===1?'השאלה פסלה תג אחד.':`השאלה פסלה ${removed} תגים.`}`;
+  asked.set(key,note); paintBudget();
+  text('budget-status',remaining.length===1?'נשאר רק תג אחד שתואם לכל התשובות. בחרו בו.':asked.size===2?'נשאר יותר מתג אחד והשתמשתן בשתי השאלות. אפסו ובחרו שתי שאלות שעוזרות להבדיל בין התגים.':note);
   (remaining.length===1?remaining[0]:asked.size===2?$('budget-reset'):budgetQuestions.find(question=>!question.disabled))?.focus();
 }));
 budgetTags.forEach(button=>button.addEventListener('click',()=>{
   if(button.disabled || !budget.open) return;
-  text('budget-status',budgetRemaining().length===1?'מצאתן את המשולש עם הכוכב. הצורה והסמל יחד השאירו רק אפשרות אחת.':'התג מתאים למה ששמעתן, אבל יש עוד תג מתאים. אי אפשר לדעת בוודאות בלי שאלה נוספת.');
+  if(budgetRemaining().length!==1) {
+    text('budget-status','התג מתאים למה ששמעתן, אבל יש עוד תג מתאים. אי אפשר לדעת בוודאות בלי שאלה נוספת.'); return;
+  }
+  text('budget-status',budgetRound===0?'מצאתן את המשולש עם הכוכב. הצורה והסמל יחד השאירו רק אפשרות אחת.':`מצאתן את התג: ${tagLabel(budgetAnswer())}. שתי התשובות יחד השאירו רק אפשרות אחת.`);
+  budgetNext.textContent=budgetRound===budgetRounds.length-1?'לחידה הראשונה':'לחידה הבאה'; budgetNext.hidden=false;
 }));
 paintBudget();
 function updatePressure() {
@@ -644,7 +671,7 @@ function pass(method) {
 }
 buttons.forEach(btn => btn.addEventListener('click', () => {
   if (state.timer || state.pass) return;
-  state.mode = btn.dataset.mode; view = null; diagramVisible = false; clarify.open=false; resetListening(); clueFilter.open=false; resetFilter(); budget.open=false; resetBudget(); save();
+  state.mode = btn.dataset.mode; view = null; diagramVisible = false; clarify.open=false; resetListening(); clueFilter.open=false; resetFilter(); budget.open=false; resetBudget(true); save();
   transition(() => { render(); $('roles-heading').focus(); }); cue();
 }));
 roles.forEach((role,i) => role.addEventListener('toggle', () => {
@@ -728,7 +755,7 @@ $('demo-exit').addEventListener('click', () => {
   clearSpin(); render(); $('staff-logo').focus();
 });
 function switchTeam(id) {
-  board.open = false; clarify.open=false; resetClarify(); boardStatus.textContent = ''; resetListening(); clueFilter.open=false; resetFilter(); budget.open=false; resetBudget();
+  board.open = false; clarify.open=false; resetClarify(); boardStatus.textContent = ''; resetListening(); clueFilter.open=false; resetFilter(); budget.open=false; resetBudget(true);
   save(); team = id; state = readTeam(team); peer = peerEnabled ? readPeer(team) : defaultPeer(); view = null; diagramVisible = false;
   const url = new URL(location.href); url.searchParams.set('teamId', team); history.replaceState(null, '', url);
   clearSpin(); setActive(); $('team-dialog').close(); render(); $('page-title').scrollIntoView({block:'start'});
