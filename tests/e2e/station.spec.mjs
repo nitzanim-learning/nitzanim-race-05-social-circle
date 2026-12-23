@@ -1139,3 +1139,34 @@ test('optional permission preview distinguishes a new audience from adding the n
   await context.setOffline(true);await page.reload();await outer.click();await heading.click();
   await pick('audience','other').click();await pick('detail','idea').click();await expect(note).toContainText('שאלו אותה');
 });
+
+test('optional coding handoff gives one spoken example without changing the finish checklist', async ({page,context},testInfo) => {
+  await page.emulateMedia({reducedMotion:'reduce'});
+  await open(page);
+  const panel=page.locator('#coding-handoff'), summary=panel.locator(':scope > summary');
+  await expect(panel).toBeHidden();
+  const toWrap=async()=>{await page.locator('[data-mode="circle"]').click();await page.locator('#open-wrapup').click();};
+  await toWrap();await expect(summary).toBeVisible();
+  const unlock=page.locator('#unlock'), checked=page.locator('#checklist input:checked');
+  await expect(unlock).toBeDisabled();await expect(checked).toHaveCount(0);
+  await summary.click();const tip=panel.getByRole('status');await expect(tip).toBeHidden();
+  const select=key=>panel.locator(`[data-handoff=${key}]`);
+  if(testInfo.project.use.hasTouch)await select('start').tap();else await select('start').press('Enter');
+  await expect(tip).toContainText('אחת מקלידה');
+  await select('stuck').click();await expect(tip).toContainText('שינוי אחד בכל פעם');
+  await select('two').click();await expect(tip).toContainText('על אותה דוגמה');
+  await expect(select('start')).toHaveAttribute('aria-pressed','false');
+  await expect(select('two')).toHaveAttribute('aria-pressed','true');
+  await expect(checked).toHaveCount(0);await expect(unlock).toBeDisabled();
+  expect(await page.evaluate(key=>localStorage.getItem(key),completionKey)).toBeNull();expect(posts).toEqual([]);
+  const audit=await new AxeBuilder({page}).include('#coding-handoff').withTags(['wcag2a','wcag2aa','wcag21a','wcag21aa']).analyze();
+  expect(audit.violations.map(({id})=>id)).toEqual([]);
+  await panel.screenshot({path:testInfo.outputPath('station-05-round37.png')});
+  await summary.click();await summary.click();await expect(tip).toBeHidden();
+  await expect(select('two')).toHaveAttribute('aria-pressed','false');
+  await page.waitForFunction(async()=>Boolean(navigator.serviceWorker.controller&&await caches.match('./js/race-practice.js')));
+  await context.setOffline(true);await page.reload();
+  await expect(page.locator('#station-splash')).toBeHidden();
+  if(!await summary.isVisible())await page.locator('#open-wrapup').click();
+  await summary.click();await select('stuck').click();await expect(tip).toContainText('שינוי אחד בכל פעם');
+});
