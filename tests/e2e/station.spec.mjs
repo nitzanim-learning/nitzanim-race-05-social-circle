@@ -678,3 +678,29 @@ test('optional question budget needs two useful questions to identify one tag',a
   await expect(tags.nth(2)).toBeDisabled(); await expect(result).toBeEmpty();
   await expect(page.locator('#start')).toBeEnabled(); expect(posts).toEqual([]);
 });
+
+test('optional question budget rotates three boards with different useful questions',async({page},testInfo)=>{
+  await open(page); await page.locator('[data-mode="circle"]').click();
+  await expect(page.locator('#roles-heading')).toBeFocused();
+  const game=page.locator('#question-budget'), summary=game.locator(':scope > summary');
+  const ask=key=>game.locator(`[data-budget-ask="${key}"]`);
+  const next=game.locator('#budget-next'), reset=game.locator('#budget-reset');
+  const tags=game.locator('[data-budget-tag]'), status=game.getByRole('status'), index=game.locator('#budget-round');
+  await summary.press('Enter'); await expect(index).toHaveText('חידה 1 מתוך 3'); await expect(next).toBeHidden();
+  await ask('shape').click(); await expect(status).toContainText('פסלה 2 תגים');
+  await ask('mark').click(); await tags.nth(2).click(); await next.press('Enter');
+  await expect(index).toHaveText('חידה 2 מתוך 3'); await expect(next).toBeHidden();
+  await ask('shape').click(); await expect(status).toContainText('לא פסלה אף תג');
+  await ask('place').click(); await expect(status).toContainText('השתמשתן בשתי השאלות');
+  await reset.click(); await expect(index).toHaveText('חידה 2 מתוך 3');
+  await ask('place').click(); await expect(status).toContainText('פסלה 2 תגים');
+  await ask('mark').click(); await tags.nth(3).click();
+  await expect(status).toContainText('משולש עם ירח בקופסה ב׳'); await expect(next).toBeVisible();
+  await game.screenshot({path:testInfo.outputPath('station-05-round19.png')});
+  await next.click(); await expect(index).toHaveText('חידה 3 מתוך 3');
+  await ask('mark').click(); await expect(status).toContainText('לא פסלה אף תג'); await reset.click();
+  await ask('shape').click(); await ask('place').click(); await tags.nth(1).click();
+  await expect(next).toHaveText('לחידה הראשונה'); await next.click(); await expect(index).toHaveText('חידה 1 מתוך 3');
+  await summary.click(); await summary.press('Enter'); await expect(index).toHaveText('חידה 1 מתוך 3');
+  expect(posts).toEqual([]);
+});
