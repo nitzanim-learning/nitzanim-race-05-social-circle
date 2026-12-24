@@ -1370,3 +1370,28 @@ test('optional shared goal separates two proposals from their purpose',async({pa
   if(!await summary.isVisible())await page.locator('[data-mode="circle"]').click();
   await summary.click();await choose('start').click();await expect(example).toBeVisible();
 });
+
+test('optional decision method contrasts a tie-break with a practical check',async({page,context},testInfo)=>{
+  await page.emulateMedia({reducedMotion:'reduce'});await open(page);
+  const panel=page.locator('#decision-method'),summary=panel.locator(':scope > summary');
+  await page.locator('[data-mode="circle"]').click();await summary.click();
+  const options=panel.locator('#method-options'),note=panel.locator('#method-note'),info=panel.locator('#method-scene');
+  const scene=key=>panel.locator(`[data-method-scene=${key}]`),answer=key=>panel.locator(`[data-method-answer=${key}]`);
+  const data=await page.evaluate(()=>JSON.stringify(localStorage));await expect(options).toBeHidden();
+  if(testInfo.project.use.hasTouch)await scene('border').tap();else await scene('border').press('Enter');
+  await expect(info).toContainText('באותה מידה');await answer('try').click();await expect(note).toContainText('אין כאן תנאי נוסף לבדוק');
+  await answer('draw').click();await expect(note).toContainText('אם הצוות מסכים');
+  await scene('clue').click();await expect(info).toContainText('עוד לא בדקו');await expect(note).toBeEmpty();
+  await expect(answer('draw')).toHaveAttribute('aria-pressed','false');await answer('draw').click();await expect(note).toContainText('לא מגלה אם אפשר לקרוא');
+  await answer('try').click();await expect(note).toContainText('מאותו מרחק');await expect(note).toContainText('ובדקו שוב');
+  await expect(page.locator('#unlock')).toBeDisabled();await expect(page.locator('#checklist input:checked')).toHaveCount(0);
+  expect(await page.evaluate(()=>JSON.stringify(localStorage))).toBe(data);expect(posts).toEqual([]);
+  const audit=await new AxeBuilder({page}).include('#decision-method').withTags(['wcag2a','wcag2aa','wcag21a','wcag21aa']).analyze();
+  expect(audit.violations.map(({id})=>id)).toEqual([]);
+  await panel.screenshot({path:testInfo.outputPath('station-05-round46.png')});
+  await summary.click();await summary.click();await expect(options).toBeHidden();await expect(note).toBeEmpty();
+  await page.waitForFunction(async()=>Boolean(navigator.serviceWorker.controller&&await caches.match('./js/race-practice.js')));
+  await context.setOffline(true);await page.reload();await expect(page.locator('#station-splash')).toBeHidden();
+  if(!await summary.isVisible())await page.locator('[data-mode="circle"]').click();
+  await summary.click();await scene('clue').click();await answer('try').click();await expect(note).toContainText('מאותו מרחק');
+});

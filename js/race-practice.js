@@ -570,3 +570,29 @@ document.addEventListener('click', event => {
   panel.addEventListener('toggle',()=>{if(!panel.open)reset();});
   document.querySelectorAll('[data-mode]').forEach(button=>button.addEventListener('click',()=>{panel.open=false;reset();}));
 })();
+
+(() => {
+  const panel=document.getElementById('decision-method');
+  if(!panel)return;
+  const scenes=[...panel.querySelectorAll('[data-method-scene]')],answers=[...panel.querySelectorAll('[data-method-answer]')];
+  const context=panel.querySelector('#method-scene'),options=panel.querySelector('#method-options'),note=panel.querySelector('#method-note');
+  const rounds={
+    border:{scene:'פסים או נקודות למסגרת. הצוות אמר ששתי האפשרויות מתאימות באותה מידה.',draw:'אם שתי המסגרות מתאימות לכולן, הגרלה היא דרך אפשרית להחליט, אם הצוות מסכים להשתמש בה.',try:'אפשר להשוות שוב, אבל הצוות כבר אמר ששתי המסגרות מתאימות. אין כאן תנאי נוסף לבדוק.'},
+    clue:{scene:'יש שתי גרסאות של אותו רמז. עוד לא בדקו אם אפשר לקרוא אותו מהקצה השני של החדר.',draw:'הגרלה בוחרת גרסה, אבל לא מגלה אם אפשר לקרוא אותה מרחוק.',try:'נסו לקרוא את שתי הגרסאות מאותו מרחק. אם אף אחת לא ברורה, הגדילו את הכיתוב או קרבו את הרמז ובדקו שוב.'}
+  };
+  let key='';
+  function mark(items,picked){items.forEach(button=>button.setAttribute('aria-pressed',String(button===picked)));}
+  function reset(){key='';mark(scenes,null);mark(answers,null);context.textContent='';options.hidden=true;note.textContent='';}
+  scenes.forEach(button=>button.addEventListener('click',()=>{
+    key=button.dataset.methodScene;mark(scenes,button);mark(answers,null);context.textContent=rounds[key].scene;options.hidden=false;note.textContent='';
+  }));
+  answers.forEach(button=>button.addEventListener('click',()=>{
+    if(!key)return;
+    mark(answers,button);note.textContent=rounds[key][button.dataset.methodAnswer];
+    const top=document.querySelector('body > .race-return-map')?.getBoundingClientRect().top??innerHeight;
+    const shift=note.getBoundingClientRect().bottom-top+8;
+    if(shift>0)window.scrollBy({top:shift,behavior:'instant'});
+  }));
+  panel.addEventListener('toggle',()=>{if(!panel.open)reset();});
+  document.querySelectorAll('[data-mode]').forEach(button=>button.addEventListener('click',()=>{panel.open=false;reset();}));
+})();
