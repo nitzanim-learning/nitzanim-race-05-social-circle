@@ -12,7 +12,7 @@
 <script src="./js/race-practice.js" defer></script>
 <script src="./js/race-assist.js"></script>
 <link rel="stylesheet" href="css/tokens.css?v=5">
-<link rel="stylesheet" href="style.css?v=26">
+<link rel="stylesheet" href="style.css?v=27">
 <link rel="stylesheet" href="css/v5.css">
 <script type="module" src="js/station-main.js"></script>
 
@@ -421,6 +421,20 @@
         <button type="button" class="button outline" data-handoff="two" aria-pressed="false">יש שני פתרונות</button>
       </div>
       <p id="coding-handoff-tip" role="status" aria-atomic="true"></p>
+    </details>
+    <details class="more-panel" id="decision-recap">
+      <summary>רשות: מה החלטנו ומה נשאר פתוח?</summary>
+      <p>צוות דמיוני מסכם מפגש הכנה. סדרו את שני המשפטים לפי מה שכבר הוחלט ומה שעדיין פתוח. אפשר גם לעבור בלי לענות.</p>
+      <fieldset><legend>״הסכמנו לפתוח בחידת קלפים.״</legend><div class="recap-choices">
+        <button class="button outline" type="button" data-recap-card="one" data-recap-kind="decided" aria-pressed="false">החלטה</button>
+        <button class="button outline" type="button" data-recap-card="one" data-recap-kind="open" aria-pressed="false">רעיון פתוח</button>
+      </div></fieldset>
+      <fieldset><legend>״אולי נוסיף מדבקות? על זה עוד לא החלטנו.״</legend><div class="recap-choices">
+        <button class="button outline" type="button" data-recap-card="two" data-recap-kind="decided" aria-pressed="false">החלטה</button>
+        <button class="button outline" type="button" data-recap-card="two" data-recap-kind="open" aria-pressed="false">רעיון פתוח</button>
+      </div></fieldset>
+      <button class="button outline" type="button" id="recap-check" disabled>בדקו את הסיכום</button>
+      <p id="recap-note" role="status" aria-atomic="true"></p>
     </details>
     <fieldset id="checklist" disabled><legend class="sr-only">אישור חברות הצוות</legend>
       <label><input type="checkbox" data-check="0"> חילקנו תפקידים והעברנו אותם בסבב השני.</label>
