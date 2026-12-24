@@ -12,7 +12,7 @@
 <script src="./js/race-practice.js" defer></script>
 <script src="./js/race-assist.js"></script>
 <link rel="stylesheet" href="css/tokens.css?v=5">
-<link rel="stylesheet" href="style.css?v=20">
+<link rel="stylesheet" href="style.css?v=21">
 <link rel="stylesheet" href="css/v5.css">
 <script type="module" src="js/station-main.js"></script>
 
@@ -123,12 +123,23 @@
   <section id="play" hidden aria-label="הפעילות שבחרתן">
     <p class="selected-route" id="selected-route"></p>
   <section class="sheet" id="roles" aria-labelledby="roles-heading">
-    <div class="section-title"><span class="folio" aria-hidden="true">01</span><div><h2 id="roles-heading" tabindex="-1">חלקו תפקידים</h2><p>בחרו מי מובילה, מי מתעדת ומי שומרת זמן. כולן משתתפות. בצוות קטן אפשר לשלב תפקידים.</p></div></div>
+    <div class="section-title"><span class="folio" aria-hidden="true">01</span><div><h2 id="roles-heading" tabindex="-1">חלקו תפקידים</h2><p>בחרו מי מובילה, מי מתעדת ומי שומרת זמן. כל אחת יכולה לבחור איך להשתתף או לעבור. בצוות קטן אפשר לשלב תפקידים.</p></div></div>
     <div class="role-grid">
       <details id="role-lead"><summary><span class="role-icon" aria-hidden="true">◎</span> מובילת סבב</summary><p>פותחת את הסבב, מזמינה את מי שעוד לא דיברה ומזכירה שמותר לעבור.</p></details>
       <details id="role-note"><summary><span class="role-icon" aria-hidden="true">✎</span> מתעדת</summary><p>מסכמת רעיון אחד שהצוות בחר. במסלול האדריכליות אפשר לכתוב על הדף. בלי שמות או פרטים אישיים.</p></details>
       <details id="role-time"><summary><span class="role-icon" aria-hidden="true">◷</span> שומרת זמן</summary><p>מפעילה את הטיימר כשכולן מוכנות. מזכירה להחליף תפקידים בין הסבבים וקוראת את שאלת הסיום.</p></details>
     </div>
+    <details class="more-panel" id="team-voice-modes">
+      <summary>רשות: איך נוח לכן להשתתף?</summary>
+      <p>כל אחת תבחר בכל תור. לא צריך להסביר את הבחירה ולא שומרים אותה.</p>
+      <div class="voice-mode-choices" role="group" aria-label="בחרו דרך להשתתף או לעבור">
+        <button type="button" class="button outline" data-voice-mode="say" aria-pressed="false">להגיד</button>
+        <button type="button" class="button outline" data-voice-mode="point" aria-pressed="false">להצביע על רעיון</button>
+        <button type="button" class="button outline" data-voice-mode="paper" aria-pressed="false">לכתוב או לצייר</button>
+        <button type="button" class="button outline" data-voice-mode="pass" aria-pressed="false">לעבור</button>
+      </div>
+      <p id="team-voice-tip" role="status" aria-atomic="true"></p>
+    </details>
   </section>
   <section class="sheet" id="play-sheet" aria-labelledby="round-label">
     <div id="data-loading" class="field-note" role="status" hidden><p>טוענות את כרטיסי ההחלטות…</p><div class="skeleton" aria-hidden="true"><span></span><span></span></div></div>
