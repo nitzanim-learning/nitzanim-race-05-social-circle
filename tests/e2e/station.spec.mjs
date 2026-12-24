@@ -44,6 +44,10 @@ async function open(page) {
   await expect(page.locator('#station-splash')).toBeHidden();
 }
 
+async function exposeOptionalShelf(page) {
+  await page.locator('#activity-extras').evaluate(details => { details.open = true; });
+}
+
 async function longPress(page) {
   await page.locator('#staff-logo').focus();
   await page.keyboard.down('Space');
@@ -482,6 +486,7 @@ test.describe('without a station cache', () => {
 
 test('two optional surprises build on the same decision without blocking the race', async ({page,context},testInfo) => {
   await page.clock.install(); await open(page);
+  await exposeOptionalShelf(page);
   await page.locator('[data-mode="circle"]').click();
   const challenge = page.locator('#pressure-challenge');
   await expect(challenge).toBeHidden();
@@ -504,7 +509,7 @@ test('two optional surprises build on the same decision without blocking the rac
   await expect(page.locator('#open-wrapup')).toBeEnabled();
   await expect(page.locator('#clock')).not.toHaveText('00:00');
   await page.waitForFunction(() => Boolean(navigator.serviceWorker.controller));
-  await context.setOffline(true); await page.reload();
+  await context.setOffline(true); await page.reload();await exposeOptionalShelf(page);
   await challenge.locator('summary').click();
   await expect(first).toHaveText(firstText); await expect(second).toHaveText(secondText);
   await scan(page);
@@ -600,7 +605,8 @@ test('local six-station completion stops only the display and points to official
 });
 
 test('fictional clarification exercise responds without uncovering the real diagram',async({page},testInfo)=>{
-  await open(page); await page.locator('[data-mode="architect"]').click();
+  await open(page);
+  await exposeOptionalShelf(page); await page.locator('[data-mode="architect"]').click();
   const drill=page.locator('#clarify-practice'), choices=drill.getByRole('button'), reply=drill.getByRole('status');
   const diagram=page.locator('#diagram'), toggle=page.locator('#diagram-toggle');
   await expect(reply).toBeHidden();
@@ -620,7 +626,8 @@ test('fictional clarification exercise responds without uncovering the real diag
 });
 
 test('optional listening sequence combines two spoken clues and resets without writes',async({page},testInfo)=>{
-  await open(page); await page.locator('[data-mode="circle"]').click();
+  await open(page);
+  await exposeOptionalShelf(page); await page.locator('[data-mode="circle"]').click();
   const card=page.locator('#listening-order'), summary=card.locator(':scope > summary');
   const check=card.locator('#listening-check'), reply=card.locator('#listening-reply');
   const pick=key=>card.locator(`[data-order-choice="${key}"]`);
@@ -645,7 +652,8 @@ test('optional listening sequence combines two spoken clues and resets without w
 });
 
 test('optional clue filter removes repeated information then combines two distinct clues',async({page},testInfo)=>{
-  await open(page); await page.locator('[data-mode="circle"]').click();
+  await open(page);
+  await exposeOptionalShelf(page); await page.locator('[data-mode="circle"]').click();
   const puzzle=page.locator('#clue-filter'), summary=puzzle.locator(':scope > summary');
   const clues=puzzle.locator('[data-filter-word]'), check=puzzle.locator('#filter-check');
   const status=puzzle.locator('#filter-status'), guess=puzzle.locator('#filter-guess');
@@ -669,7 +677,8 @@ test('optional clue filter removes repeated information then combines two distin
 });
 
 test('optional question budget needs two useful questions to identify one tag',async({page},testInfo)=>{
-  await open(page); await page.locator('[data-mode="circle"]').click();
+  await open(page);
+  await exposeOptionalShelf(page); await page.locator('[data-mode="circle"]').click();
   await expect(page.locator('#roles-heading')).toBeFocused();
   await page.locator('#puzzle-shelf > summary').click();
   const game=page.locator('#question-budget'), summary=game.locator(':scope > summary');
@@ -692,7 +701,8 @@ test('optional question budget needs two useful questions to identify one tag',a
 });
 
 test('optional question budget rotates three boards with different useful questions',async({page},testInfo)=>{
-  await open(page); await page.locator('[data-mode="circle"]').click();
+  await open(page);
+  await exposeOptionalShelf(page); await page.locator('[data-mode="circle"]').click();
   await expect(page.locator('#roles-heading')).toBeFocused();
   await page.locator('#puzzle-shelf > summary').click();
   const game=page.locator('#question-budget'), summary=game.locator(':scope > summary');
@@ -719,7 +729,8 @@ test('optional question budget rotates three boards with different useful questi
 });
 
 test('optional puzzle shelf keeps the main activity visible and preserves an open puzzle',async({page},testInfo)=>{
-  await open(page); await page.locator('[data-mode="circle"]').click();
+  await open(page);
+  await exposeOptionalShelf(page); await page.locator('[data-mode="circle"]').click();
   await expect(page.locator('#roles-heading')).toBeFocused();
   const shelf=page.locator('#puzzle-shelf'), summary=shelf.locator(':scope > summary');
   const game=shelf.locator('#question-budget'), check=page.locator('#decision-check > summary'), start=page.locator('#start');
@@ -736,7 +747,8 @@ test('optional puzzle shelf keeps the main activity visible and preserves an ope
 });
 
 test('optional perspective puzzle mirrors the endpoint and protects the real diagram',async({page},testInfo)=>{
-  await open(page); await page.locator('[data-mode="architect"]').click();
+  await open(page);
+  await exposeOptionalShelf(page); await page.locator('[data-mode="architect"]').click();
   await expect(page.locator('#roles-heading')).toBeFocused();
   const toggle=page.locator('#diagram-toggle'), diagram=page.locator('#diagram');
   const game=page.locator('#perspective-practice'), summary=game.locator(':scope > summary');
@@ -758,7 +770,8 @@ test('optional perspective puzzle mirrors the endpoint and protects the real dia
 });
 
 test('optional check-back distinguishes the route from the same endpoint',async({page},testInfo)=>{
-  await open(page); await page.locator('[data-mode="architect"]').click();
+  await open(page);
+  await exposeOptionalShelf(page); await page.locator('[data-mode="architect"]').click();
   await expect(page.locator('#roles-heading')).toBeFocused();
   const game=page.locator('#perspective-practice'); await game.locator(':scope > summary').click();
   const cells=game.locator('#perspective-board button'), task=game.locator('#checkback-practice');
@@ -776,7 +789,8 @@ test('optional check-back distinguishes the route from the same endpoint',async(
 });
 
 test('optional check-back shows the intermediate square for both orders and seats',async({page},testInfo)=>{
-  await open(page); await page.locator('[data-mode="architect"]').click();
+  await open(page);
+  await exposeOptionalShelf(page); await page.locator('[data-mode="architect"]').click();
   await expect(page.locator('#roles-heading')).toBeFocused();
   const game=page.locator('#perspective-practice'); await game.locator(':scope > summary').press('Enter');
   const cells=game.locator('#perspective-board button'), mark=game.locator('[data-route-step]');
@@ -793,7 +807,8 @@ test('optional check-back shows the intermediate square for both orders and seat
 });
 
 test('optional decision check offers spoken revision prompts only after a twist',async({page},testInfo)=>{
-  await page.clock.install(); await open(page); await page.locator('[data-mode="circle"]').click();
+  await page.clock.install(); await open(page);
+  await exposeOptionalShelf(page); await page.locator('[data-mode="circle"]').click();
   await page.locator('#draw').click(); const title=await page.locator('#dilemma-title').textContent();
   const choice=page.locator('#decision-check'), revision=page.locator('#decision-revision');
   await choice.locator(':scope > summary').click(); await expect(revision).toBeHidden();
@@ -806,12 +821,13 @@ test('optional decision check offers spoken revision prompts only after a twist'
   await expect(choice.locator('input,textarea')).toHaveCount(0);
   const previous=await page.locator('#clock').textContent(); await page.clock.fastForward(3_000); await expect(page.locator('#clock')).not.toHaveText(previous);
   await revision.screenshot({path:testInfo.outputPath('station-05-round24.png')});
-  await page.reload(); await choice.locator(':scope > summary').click(); await expect(revision).toBeVisible();
+  await page.reload();await exposeOptionalShelf(page); await choice.locator(':scope > summary').click(); await expect(revision).toBeVisible();
   await expect(revision.locator('details[open]')).toHaveCount(0); expect(posts).toEqual([]);
 });
 
 test('optional four-card listening round combines relative and adjacent clues',async({page},testInfo)=>{
-  await open(page); await page.locator('[data-mode="circle"]').click();
+  await open(page);
+  await exposeOptionalShelf(page); await page.locator('[data-mode="circle"]').click();
   const shelf=page.locator('#puzzle-shelf'); await shelf.locator(':scope > summary').click();
   const order=shelf.locator('#listening-order'); await order.locator(':scope > summary').click();
   const cards=order.locator('#listening-cards'); await expect(cards).toBeHidden();
@@ -829,7 +845,8 @@ test('optional four-card listening round combines relative and adjacent clues',a
 });
 
 test('optional listening claims distinguish always sometimes and never',async({page},testInfo)=>{
-  await open(page); await page.locator('[data-mode="circle"]').click();
+  await open(page);
+  await exposeOptionalShelf(page); await page.locator('[data-mode="circle"]').click();
   const shelf=page.locator('#puzzle-shelf'); await shelf.locator(':scope > summary').click();
   const card=shelf.locator('#clue-bounds'); await card.locator(':scope > summary').press('Enter');
   const reply=card.locator('#clue-bounds-status'), next=card.locator('#clue-bounds-next');
@@ -1182,6 +1199,7 @@ test('optional coding handoff gives one spoken example without changing the fini
 
 test('optional ways to participate support speaking, pointing, paper and passing',async({page,context},testInfo)=>{
   await page.emulateMedia({reducedMotion:'reduce'});await open(page);
+  await exposeOptionalShelf(page);
   const panel=page.locator('#team-voice-modes'), summary=panel.locator(':scope > summary');
   await expect(panel).toBeHidden();
   await page.locator('[data-mode="circle"]').click();await expect(summary).toBeVisible();
@@ -1202,13 +1220,14 @@ test('optional ways to participate support speaking, pointing, paper and passing
   await panel.screenshot({path:testInfo.outputPath('station-05-round38.png')});
   await summary.click();await summary.click();await expect(tip).toBeHidden();
   await page.waitForFunction(async()=>Boolean(navigator.serviceWorker.controller&&await caches.match('./js/race-practice.js')));
-  await context.setOffline(true);await page.reload();await expect(page.locator('#station-splash')).toBeHidden();
+  await context.setOffline(true);await page.reload();await exposeOptionalShelf(page);await expect(page.locator('#station-splash')).toBeHidden();
   if(!await summary.isVisible())await page.locator('[data-mode="circle"]').click();
   await summary.click();await panel.locator('[data-voice-mode=pass]').click();await expect(tip).toContainText('בלי לבקש הסבר');
 });
 
 test('optional same criterion compares both proposals without changing the round',async({page,context},testInfo)=>{
   await page.emulateMedia({reducedMotion:'reduce'});await open(page);
+  await exposeOptionalShelf(page);
   const panel=page.locator('#shared-criteria'),summary=panel.locator(':scope > summary');await expect(panel).toBeHidden();
   await page.locator('[data-mode="circle"]').click();await summary.click();
   const result=panel.locator('#shared-criteria-results'),note=panel.getByRole('status');await expect(result).toBeHidden();
@@ -1230,13 +1249,14 @@ test('optional same criterion compares both proposals without changing the round
   await panel.screenshot({path:testInfo.outputPath('station-05-round39.png')});
   await summary.click();await summary.click();await expect(result).toBeHidden();
   await page.waitForFunction(async()=>Boolean(navigator.serviceWorker.controller&&await caches.match('./js/race-practice.js')));
-  await context.setOffline(true);await page.reload();await expect(page.locator('#station-splash')).toBeHidden();
+  await context.setOffline(true);await page.reload();await exposeOptionalShelf(page);await expect(page.locator('#station-splash')).toBeHidden();
   if(!await summary.isVisible())await page.locator('[data-mode="circle"]').click();
   await summary.click();await time.click();await expect(note).toContainText('רק הלוח מתאים');
 });
 
 test('optional sign check uses a fictional next action rather than yes or no',async({page,context},testInfo)=>{
   await page.emulateMedia({reducedMotion:'reduce'});await open(page);
+  await exposeOptionalShelf(page);
   const panel=page.locator('#sign-check'),summary=panel.locator(':scope > summary');await expect(panel).toBeHidden();
   await page.locator('[data-mode="circle"]').click();await summary.click();
   const reply=panel.getByRole('status'),revision=panel.locator('#sign-check-revision');await expect(revision).toBeHidden();
@@ -1254,13 +1274,14 @@ test('optional sign check uses a fictional next action rather than yes or no',as
   await panel.screenshot({path:testInfo.outputPath('station-05-round40.png')});
   await summary.click();await summary.click();await expect(revision).toBeHidden();await expect(action).toHaveAttribute('aria-pressed','false');
   await page.waitForFunction(async()=>Boolean(navigator.serviceWorker.controller&&await caches.match('./js/race-practice.js')));
-  await context.setOffline(true);await page.reload();await expect(page.locator('#station-splash')).toBeHidden();
+  await context.setOffline(true);await page.reload();await exposeOptionalShelf(page);await expect(page.locator('#station-splash')).toBeHidden();
   if(!await summary.isVisible())await page.locator('[data-mode="circle"]').click();
   await summary.click();await action.click();await expect(revision).toContainText('בתיבה משמאל');
 });
 
 test('optional feedback pair joins an observation with an actionable suggestion',async({page,context},testInfo)=>{
-  await page.emulateMedia({reducedMotion:'reduce'});await open(page);await page.locator('[data-mode="circle"]').click();
+  await page.emulateMedia({reducedMotion:'reduce'});await open(page);
+  await exposeOptionalShelf(page);await page.locator('[data-mode="circle"]').click();
   const panel=page.locator('#feedback-pair'),summary=panel.locator(':scope > summary');await summary.click();
   const note=panel.locator('#feedback-pair-note'),check=panel.locator('#feedback-pair-check');await expect(check).toBeDisabled();
   const d=mode=>panel.locator(`[data-feedback-detail=${mode}]`),n=mode=>panel.locator(`[data-feedback-next=${mode}]`);
@@ -1280,13 +1301,14 @@ test('optional feedback pair joins an observation with an actionable suggestion'
   await panel.screenshot({path:testInfo.outputPath('station-05-round41.png')});
   await summary.click();await summary.click();await expect(check).toBeDisabled();await expect(note).toBeEmpty();
   await page.waitForFunction(async()=>Boolean(navigator.serviceWorker.controller&&await caches.match('./js/race-practice.js')));
-  await context.setOffline(true);await page.reload();await expect(page.locator('#station-splash')).toBeHidden();
+  await context.setOffline(true);await page.reload();await exposeOptionalShelf(page);await expect(page.locator('#station-splash')).toBeHidden();
   if(!await summary.isVisible())await page.locator('[data-mode="circle"]').click();
   await summary.click();await d('specific').click();await n('specific').click();await check.click();await expect(note).toContainText('נוסיף מספר');
 });
 
 test('optional handoff restores quantity and order before the next group starts',async({page,context},testInfo)=>{
   await page.emulateMedia({reducedMotion:'reduce'});await open(page);
+  await exposeOptionalShelf(page);
   const panel=page.locator('#handoff-check'),summary=panel.locator(':scope > summary');await expect(panel).toBeHidden();
   await page.locator('[data-mode="circle"]').click();await summary.click();
   const note=panel.getByRole('status'),choose=value=>panel.locator(`[data-handoff-answer=${value}]`);
@@ -1303,13 +1325,14 @@ test('optional handoff restores quantity and order before the next group starts'
   await panel.screenshot({path:testInfo.outputPath('station-05-round42.png')});
   await summary.click();await summary.click();await expect(note).toBeEmpty();await expect(choose('both')).toHaveAttribute('aria-pressed','false');
   await page.waitForFunction(async()=>Boolean(navigator.serviceWorker.controller&&await caches.match('./js/race-practice.js')));
-  await context.setOffline(true);await page.reload();await expect(page.locator('#station-splash')).toBeHidden();
+  await context.setOffline(true);await page.reload();await exposeOptionalShelf(page);await expect(page.locator('#station-splash')).toBeHidden();
   if(!await summary.isVisible())await page.locator('[data-mode="circle"]').click();
   await summary.click();await choose('both').click();await expect(note).toContainText('שני הפרטים ברורים');
 });
 
 test('optional contributions name two helpful actions without ranking teammates',async({page,context},testInfo)=>{
   await page.emulateMedia({reducedMotion:'reduce'});await open(page);
+  await exposeOptionalShelf(page);
   const panel=page.locator('#notice-contribution'),summary=panel.locator(':scope > summary');await expect(panel).toBeHidden();
   await page.locator('[data-mode="circle"]').click();await summary.click();
   const note=panel.getByRole('status'),choose=value=>panel.locator(`[data-notice-action=${value}]`);
@@ -1326,7 +1349,7 @@ test('optional contributions name two helpful actions without ranking teammates'
   await panel.screenshot({path:testInfo.outputPath('station-05-round43.png')});
   await summary.click();await summary.click();await expect(note).toBeEmpty();await expect(choose('check')).toHaveAttribute('aria-pressed','false');
   await page.waitForFunction(async()=>Boolean(navigator.serviceWorker.controller&&await caches.match('./js/race-practice.js')));
-  await context.setOffline(true);await page.reload();await expect(page.locator('#station-splash')).toBeHidden();
+  await context.setOffline(true);await page.reload();await exposeOptionalShelf(page);await expect(page.locator('#station-splash')).toBeHidden();
   if(!await summary.isVisible())await page.locator('[data-mode="circle"]').click();
   await summary.click();await choose('check').click();await expect(note).toContainText('כשהוספת את הרמז החסר');
 });
@@ -1359,6 +1382,7 @@ test('optional decision recap leaves an open idea unresolved without changing co
 
 test('optional shared goal separates two proposals from their purpose',async({page,context},testInfo)=>{
   await page.emulateMedia({reducedMotion:'reduce'});await open(page);
+  await exposeOptionalShelf(page);
   const panel=page.locator('#shared-goal'),summary=panel.locator(':scope > summary');
   await page.locator('[data-mode="circle"]').click();await summary.click();
   const choose=key=>panel.locator(`[data-shared-goal=${key}]`),note=panel.getByRole('status'),example=panel.locator('#shared-goal-example');
@@ -1375,13 +1399,14 @@ test('optional shared goal separates two proposals from their purpose',async({pa
   await panel.screenshot({path:testInfo.outputPath('station-05-round45.png')});
   await summary.click();await summary.click();await expect(note).toBeEmpty();await expect(example).toBeHidden();
   await page.waitForFunction(async()=>Boolean(navigator.serviceWorker.controller&&await caches.match('./js/race-practice.js')));
-  await context.setOffline(true);await page.reload();await expect(page.locator('#station-splash')).toBeHidden();
+  await context.setOffline(true);await page.reload();await exposeOptionalShelf(page);await expect(page.locator('#station-splash')).toBeHidden();
   if(!await summary.isVisible())await page.locator('[data-mode="circle"]').click();
   await summary.click();await choose('start').click();await expect(example).toBeVisible();
 });
 
 test('optional decision method contrasts a tie-break with a practical check',async({page,context},testInfo)=>{
   await page.emulateMedia({reducedMotion:'reduce'});await open(page);
+  await exposeOptionalShelf(page);
   const panel=page.locator('#decision-method'),summary=panel.locator(':scope > summary');
   await page.locator('[data-mode="circle"]').click();await summary.click();
   const options=panel.locator('#method-options'),note=panel.locator('#method-note'),info=panel.locator('#method-scene');
@@ -1400,13 +1425,14 @@ test('optional decision method contrasts a tie-break with a practical check',asy
   await panel.screenshot({path:testInfo.outputPath('station-05-round46.png')});
   await summary.click();await summary.click();await expect(options).toBeHidden();await expect(note).toBeEmpty();
   await page.waitForFunction(async()=>Boolean(navigator.serviceWorker.controller&&await caches.match('./js/race-practice.js')));
-  await context.setOffline(true);await page.reload();await expect(page.locator('#station-splash')).toBeHidden();
+  await context.setOffline(true);await page.reload();await exposeOptionalShelf(page);await expect(page.locator('#station-splash')).toBeHidden();
   if(!await summary.isVisible())await page.locator('[data-mode="circle"]').click();
   await summary.click();await scene('clue').click();await answer('try').click();await expect(note).toContainText('מאותו מרחק');
 });
 
 test('optional clear request lets a teammate respond and offers two alternatives',async({page,context},testInfo)=>{
   await page.emulateMedia({reducedMotion:'reduce'});await open(page);
+  await exposeOptionalShelf(page);
   const panel=page.locator('#clear-request'),summary=panel.locator(':scope > summary');
   await page.locator('[data-mode="circle"]').click();await summary.click();
   const reply=panel.locator('#request-reply'),follow=panel.locator('#request-continue'),result=panel.locator('#request-result');
@@ -1427,13 +1453,14 @@ test('optional clear request lets a teammate respond and offers two alternatives
   await start('vague').click();await expect(follow).toBeHidden();await expect(result).toBeEmpty();
   await summary.click();await summary.click();await expect(reply).toBeEmpty();
   await page.waitForFunction(async()=>Boolean(navigator.serviceWorker.controller&&await caches.match('./js/race-practice.js')));
-  await context.setOffline(true);await page.reload();await expect(page.locator('#station-splash')).toBeHidden();
+  await context.setOffline(true);await page.reload();await exposeOptionalShelf(page);await expect(page.locator('#station-splash')).toBeHidden();
   if(!await summary.isVisible())await page.locator('[data-mode="circle"]').click();
   await summary.click();await start('clear').click();await next('near').click();await expect(result).toContainText('מספיק מקום לגיליון');
 });
 
 test('optional role limit accepts no without a reason or another task',async({page,context},testInfo)=>{
   await page.emulateMedia({reducedMotion:'reduce'});await open(page);
+  await exposeOptionalShelf(page);
   const panel=page.locator('#role-limit'),summary=panel.locator(':scope > summary');
   await page.locator('[data-mode="circle"]').click();await summary.click();
   const why=panel.locator('#limit-why'),follow=panel.locator('#limit-follow'),note=panel.locator('#limit-note');
@@ -1453,13 +1480,14 @@ test('optional role limit accepts no without a reason or another task',async({pa
   await panel.screenshot({path:testInfo.outputPath('station-05-round48.png')});
   await summary.click();await summary.click();await expect(why).toBeEmpty();await expect(follow).toBeHidden();await expect(note).toBeEmpty();
   await page.waitForFunction(async()=>Boolean(navigator.serviceWorker.controller&&await caches.match('./js/race-practice.js')));
-  await context.setOffline(true);await page.reload();await expect(page.locator('#station-splash')).toBeHidden();
+  await context.setOffline(true);await page.reload();await exposeOptionalShelf(page);await expect(page.locator('#station-splash')).toBeHidden();
   if(!await summary.isVisible())await page.locator('[data-mode="circle"]').click();
   await summary.click();await answer('no').click();await response('accept').click();await expect(note).toContainText('בלי לשבץ את נועה');
 });
 
 test('optional short round applies two meanings to the same examples',async({page,context},testInfo)=>{
   await page.emulateMedia({reducedMotion:'reduce'});await open(page);
+  await exposeOptionalShelf(page);
   const panel=page.locator('#short-round'),summary=panel.locator(':scope > summary');
   await page.locator('[data-mode="circle"]').click();await summary.click();
   const note=panel.getByRole('status'),a=panel.locator('#short-round-a'),b=panel.locator('#short-round-b');
@@ -1478,13 +1506,14 @@ test('optional short round applies two meanings to the same examples',async({pag
   await panel.screenshot({path:testInfo.outputPath('station-05-round49.png')});
   await summary.click();await summary.click();await expect(note).toBeEmpty();await expect(a).toBeHidden();await expect(b).toBeHidden();
   await page.waitForFunction(async()=>Boolean(navigator.serviceWorker.controller&&await caches.match('./js/race-practice.js')));
-  await context.setOffline(true);await page.reload();await expect(page.locator('#station-splash')).toBeHidden();
+  await context.setOffline(true);await page.reload();await exposeOptionalShelf(page);await expect(page.locator('#station-splash')).toBeHidden();
   if(!await summary.isVisible())await page.locator('[data-mode="circle"]').click();
   await summary.click();await rule('time').click();await expect(note).toContainText('רק סבב ב׳');
 });
 
 test('optional say-back reply checks the plan before work starts',async({page,context},testInfo)=>{
   await page.emulateMedia({reducedMotion:'reduce'});await open(page);
+  await exposeOptionalShelf(page);
   const panel=page.locator('#say-back'),summary=panel.locator(':scope > summary');
   await page.locator('[data-mode="circle"]').click();await summary.click();
   const note=panel.getByRole('status'),plan=panel.locator('#say-plan');
@@ -1502,13 +1531,14 @@ test('optional say-back reply checks the plan before work starts',async({page,co
   await panel.screenshot({path:testInfo.outputPath('station-05-round50.png')});
   await summary.click();await summary.click();await expect(note).toBeEmpty();await expect(plan).toBeHidden();
   await page.waitForFunction(async()=>Boolean(navigator.serviceWorker.controller&&await caches.match('./js/race-practice.js')));
-  await context.setOffline(true);await page.reload();await expect(page.locator('#station-splash')).toBeHidden();
+  await context.setOffline(true);await page.reload();await exposeOptionalShelf(page);await expect(page.locator('#station-splash')).toBeHidden();
   if(!await summary.isVisible())await page.locator('[data-mode="circle"]').click();
   await summary.click();await reply('echo').click();await expect(note).toContainText('בלי עבודה כפולה');
 });
 
 test('optional clarifying question checks what keeps the talk going',async({page,context},testInfo)=>{
   await page.emulateMedia({reducedMotion:'reduce'});await open(page);
+  await exposeOptionalShelf(page);
   const panel=page.locator('#clarify-ask'),summary=panel.locator(':scope > summary');
   await page.locator('[data-mode="circle"]').click();await summary.click();
   const note=panel.getByRole('status'),predict=panel.locator('#clarify-predict'),track=panel.locator('#clarify-track'),go=panel.locator('#clarify-go');
@@ -1533,13 +1563,14 @@ test('optional clarifying question checks what keeps the talk going',async({page
   await panel.screenshot({path:testInfo.outputPath('station-05-round51.png')});
   await summary.click();await summary.click();await expect(note).toBeEmpty();await expect(track).toBeHidden();
   await page.waitForFunction(async()=>Boolean(navigator.serviceWorker.controller&&await caches.match('./js/race-practice.js')));
-  await context.setOffline(true);await page.reload();await expect(page.locator('#station-splash')).toBeHidden();
+  await context.setOffline(true);await page.reload();await exposeOptionalShelf(page);await expect(page.locator('#station-splash')).toBeHidden();
   if(!await summary.isVisible())await page.locator('[data-mode="circle"]').click();
   await summary.click();await reply('ask').click();await guess('more').click();await go.click();await expect(note).toContainText('נכון');
 });
 
 test('optional follow-up asks for an example after the paraphrase',async({page,context},testInfo)=>{
   await page.emulateMedia({reducedMotion:'reduce'});await open(page);
+  await exposeOptionalShelf(page);
   const panel=page.locator('#example-ask'),summary=panel.locator(':scope > summary');
   await page.locator('[data-mode="circle"]').click();await summary.click();
   const note=panel.getByRole('status'),predict=panel.locator('#example-predict'),track=panel.locator('#example-track'),go=panel.locator('#example-go');
@@ -1563,13 +1594,14 @@ test('optional follow-up asks for an example after the paraphrase',async({page,c
   await panel.screenshot({path:testInfo.outputPath('station-05-round52.png')});
   await summary.click();await summary.click();await expect(note).toBeEmpty();await expect(track).toBeHidden();
   await page.waitForFunction(async()=>Boolean(navigator.serviceWorker.controller&&await caches.match('./js/race-practice.js')));
-  await context.setOffline(true);await page.reload();await expect(page.locator('#station-splash')).toBeHidden();
+  await context.setOffline(true);await page.reload();await exposeOptionalShelf(page);await expect(page.locator('#station-splash')).toBeHidden();
   if(!await summary.isVisible())await page.locator('[data-mode="circle"]').click();
   await summary.click();await reply('example').click();await guess('story').click();await go.click();await expect(note).toContainText('נכון');
 });
 
 test('optional reason question asks about the part, not the person',async({page,context},testInfo)=>{
   await page.emulateMedia({reducedMotion:'reduce'});await open(page);
+  await exposeOptionalShelf(page);
   const panel=page.locator('#reason-ask'),summary=panel.locator(':scope > summary');
   await page.locator('[data-mode="circle"]').click();await summary.click();
   const note=panel.getByRole('status'),predict=panel.locator('#reason-predict'),track=panel.locator('#reason-track'),go=panel.locator('#reason-go');
@@ -1593,13 +1625,14 @@ test('optional reason question asks about the part, not the person',async({page,
   await panel.screenshot({path:testInfo.outputPath('station-05-round53.png')});
   await summary.click();await summary.click();await expect(note).toBeEmpty();await expect(track).toBeHidden();
   await page.waitForFunction(async()=>Boolean(navigator.serviceWorker.controller&&await caches.match('./js/race-practice.js')));
-  await context.setOffline(true);await page.reload();await expect(page.locator('#station-splash')).toBeHidden();
+  await context.setOffline(true);await page.reload();await exposeOptionalShelf(page);await expect(page.locator('#station-splash')).toBeHidden();
   if(!await summary.isVisible())await page.locator('[data-mode="circle"]').click();
   await summary.click();await reply('part').click();await guess('specific').click();await go.click();await expect(note).toContainText('נכון');
 });
 
 test('optional chain puts the three follow-ups in order',async({page,context},testInfo)=>{
   await page.emulateMedia({reducedMotion:'reduce'});await open(page);
+  await exposeOptionalShelf(page);
   const panel=page.locator('#chain-order'),summary=panel.locator(':scope > summary');
   await page.locator('[data-mode="circle"]').click();await summary.click();
   const note=panel.getByRole('status'),next=panel.locator('#chain-next'),track=panel.locator('#chain-track'),go=panel.locator('#chain-go');
@@ -1633,7 +1666,7 @@ test('optional chain puts the three follow-ups in order',async({page,context},te
   await panel.screenshot({path:testInfo.outputPath('station-05-round54.png')});
   await summary.click();await summary.click();await expect(note).toBeEmpty();await expect(track).toBeHidden();
   await page.waitForFunction(async()=>Boolean(navigator.serviceWorker.controller&&await caches.match('./js/race-practice.js')));
-  await context.setOffline(true);await page.reload();await expect(page.locator('#station-splash')).toBeHidden();
+  await context.setOffline(true);await page.reload();await exposeOptionalShelf(page);await expect(page.locator('#station-splash')).toBeHidden();
   if(!await summary.isVisible())await page.locator('[data-mode="circle"]').click();
   await summary.click();await one('back').click();await two('example').click();await go.click();await expect(note).toContainText('נכון');
 });
@@ -1663,4 +1696,39 @@ test('short race route finishes after one takeaway without opening any extras', 
   await expect(page.locator('#pass-code')).toHaveText('NIZ-5S2');
   await expect(page.locator('#next')).toHaveAttribute('href',next);
   if (await page.locator('#global-count').count()) await expect.poll(() => posts).toEqual([{team_name:'קבוצה',station:5}]);
+});
+
+test('required clock and finish stay above the one optional shelf on both routes', async ({page},testInfo) => {
+  test.setTimeout(65_000);
+  await page.emulateMedia({reducedMotion:'reduce'});
+  await open(page);
+  const shelf=page.locator('#activity-extras'), summary=shelf.locator(':scope > summary');
+  await page.locator('[data-mode="circle"]').click();
+  await page.locator('#draw').click();
+  await expect(page.locator('#start')).toBeVisible();
+  await expect(page.locator('#rotate-roles')).toBeVisible();
+  await expect(shelf).not.toHaveAttribute('open','');
+  await expect(page.locator('#chain-order')).toBeHidden();
+  const order=await page.evaluate(()=>['dilemma','start','rotate-roles','open-wrapup','activity-extras'].every((id,i,ids)=>i===0||Boolean(document.getElementById(ids[i-1]).compareDocumentPosition(document.getElementById(id))&Node.DOCUMENT_POSITION_FOLLOWING)));
+  expect(order).toBe(true);
+  await page.locator('#dilemma').evaluate(el=>el.scrollIntoView({block:'start'}));
+  await page.screenshot({path:testInfo.outputPath('station-05-r57-circle.png')});
+  await summary.focus();await summary.press('Enter');
+  await expect(page.locator('#chain-order')).toBeVisible();
+  await expect(page.locator('#perspective-practice')).toBeHidden();
+  await summary.press('Enter');
+  await page.locator('#switch-activity').click();
+  const drawing=page.locator('[data-mode="architect"]');
+  if(testInfo.project.use.hasTouch) await drawing.tap(); else await drawing.press('Enter');
+  await expect(page.locator('#diagram-toggle')).toBeVisible();
+  await page.locator('#diagram-toggle').click();
+  await expect(page.locator('#diagram-text > summary')).toBeVisible();
+  await expect(page.locator('#builder-board > summary')).toBeVisible();
+  await expect(page.locator('#start')).toBeVisible();
+  await expect(page.locator('#perspective-practice')).toBeHidden();
+  await page.locator('#start').evaluate(el=>el.scrollIntoView({block:'center'}));
+  await page.screenshot({path:testInfo.outputPath('station-05-r57-architect.png')});
+  await summary.click();await expect(page.locator('#perspective-practice')).toBeVisible();
+  await expect(page.locator('#chain-order')).toBeHidden();
+  await scan(page);
 });
