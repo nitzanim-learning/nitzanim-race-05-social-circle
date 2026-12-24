@@ -1197,3 +1197,31 @@ test('optional ways to participate support speaking, pointing, paper and passing
   if(!await summary.isVisible())await page.locator('[data-mode="circle"]').click();
   await summary.click();await panel.locator('[data-voice-mode=pass]').click();await expect(tip).toContainText('בלי לבקש הסבר');
 });
+
+test('optional same criterion compares both proposals without changing the round',async({page,context},testInfo)=>{
+  await page.emulateMedia({reducedMotion:'reduce'});await open(page);
+  const panel=page.locator('#shared-criteria'),summary=panel.locator(':scope > summary');await expect(panel).toBeHidden();
+  await page.locator('[data-mode="circle"]').click();await summary.click();
+  const result=panel.locator('#shared-criteria-results'),note=panel.getByRole('status');await expect(result).toBeHidden();
+  const start=page.locator('#start'),clock=page.locator('#clock');const before=await clock.textContent();
+  const data=await page.evaluate(()=>JSON.stringify(localStorage));
+  const time=panel.locator('[data-shared-criterion=time]'),tools=panel.locator('[data-shared-criterion=tools]');
+  if(testInfo.project.use.hasTouch)await time.tap();else await time.press('Enter');
+  await expect(panel.locator('#criterion-paper')).toContainText('לא מתאים');
+  await expect(panel.locator('#criterion-board')).toContainText('מתאים: השלט');
+  await expect(note).toContainText('רק הלוח מתאים');
+  await tools.click();await expect(time).toHaveAttribute('aria-pressed','false');
+  await expect(panel.locator('#criterion-paper')).toContainText('מתאים: הדף');
+  await expect(panel.locator('#criterion-board')).toContainText('לא מתאים');
+  await expect(note).toContainText('רק הדף מתאים');
+  await expect(start).toBeEnabled();await expect(clock).toHaveText(before.trim());
+  expect(await page.evaluate(()=>JSON.stringify(localStorage))).toBe(data);expect(posts).toEqual([]);
+  const audit=await new AxeBuilder({page}).include('#shared-criteria').withTags(['wcag2a','wcag2aa','wcag21a','wcag21aa']).analyze();
+  expect(audit.violations.map(({id})=>id)).toEqual([]);
+  await panel.screenshot({path:testInfo.outputPath('station-05-round39.png')});
+  await summary.click();await summary.click();await expect(result).toBeHidden();
+  await page.waitForFunction(async()=>Boolean(navigator.serviceWorker.controller&&await caches.match('./js/race-practice.js')));
+  await context.setOffline(true);await page.reload();await expect(page.locator('#station-splash')).toBeHidden();
+  if(!await summary.isVisible())await page.locator('[data-mode="circle"]').click();
+  await summary.click();await time.click();await expect(note).toContainText('רק הלוח מתאים');
+});
