@@ -478,3 +478,25 @@ document.addEventListener('click', event => {
   panel.addEventListener('toggle',()=>{if(!panel.open)reset();});
   document.querySelectorAll('[data-mode]').forEach(button=>button.addEventListener('click',()=>{panel.open=false;reset();}));
 })();
+
+(() => {
+  const panel=document.getElementById('handoff-check');
+  if(!panel)return;
+  const choices=[...panel.querySelectorAll('[data-handoff-answer]')];
+  const note=panel.querySelector('#handoff-note');
+  const replies={
+    approve:'הצבע והמעטפה נשארו בהודעה. עדיין חסרים הכמות וסדר הפעולות.',
+    count:'עכשיו הכמות ברורה. עוד לא אמרנו מתי להכניס את הכרטיסים.',
+    both:'עכשיו שני הפרטים ברורים. המקבלת יכולה לסכם: ״שניים כחולים למעטפה אחרי שנסיים למספּר.״'
+  };
+  function reset(){choices.forEach(button=>button.setAttribute('aria-pressed','false'));note.textContent='';}
+  choices.forEach(button=>button.addEventListener('click',()=>{
+    choices.forEach(choice=>choice.setAttribute('aria-pressed',String(choice===button)));
+    note.textContent=replies[button.dataset.handoffAnswer];
+    const top=document.querySelector('body > .race-return-map')?.getBoundingClientRect().top??innerHeight;
+    const shift=note.getBoundingClientRect().bottom-top+8;
+    if(shift>0)window.scrollBy({top:shift,behavior:'instant'});
+  }));
+  panel.addEventListener('toggle',()=>{if(!panel.open)reset();});
+  document.querySelectorAll('[data-mode]').forEach(button=>button.addEventListener('click',()=>{panel.open=false;reset();}));
+})();
