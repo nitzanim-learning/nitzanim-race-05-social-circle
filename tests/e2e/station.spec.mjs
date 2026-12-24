@@ -1298,3 +1298,26 @@ test('optional handoff restores quantity and order before the next group starts'
   if(!await summary.isVisible())await page.locator('[data-mode="circle"]').click();
   await summary.click();await choose('both').click();await expect(note).toContainText('שני הפרטים ברורים');
 });
+
+test('optional contributions name two helpful actions without ranking teammates',async({page,context},testInfo)=>{
+  await page.emulateMedia({reducedMotion:'reduce'});await open(page);
+  const panel=page.locator('#notice-contribution'),summary=panel.locator(':scope > summary');await expect(panel).toBeHidden();
+  await page.locator('[data-mode="circle"]').click();await summary.click();
+  const note=panel.getByRole('status'),choose=value=>panel.locator(`[data-notice-action=${value}]`);
+  const data=await page.evaluate(()=>JSON.stringify(localStorage)),clock=await page.locator('#clock').textContent();
+  await expect(note).toBeEmpty();await expect(panel.getByText('אין צורך להגיד משהו בקול.',{exact:false})).toBeVisible();
+  if(testInfo.project.use.hasTouch)await choose('announce').tap();else await choose('announce').press('Enter');
+  await expect(note).toContainText('כולן ידעו לאן לגשת');
+  await choose('check').click();await expect(note).toContainText('כל המידע הדרוש');
+  await expect(choose('announce')).toHaveAttribute('aria-pressed','false');
+  await expect(page.locator('#start')).toBeEnabled();await expect(page.locator('#clock')).toHaveText(clock.trim());
+  expect(await page.evaluate(()=>JSON.stringify(localStorage))).toBe(data);expect(posts).toEqual([]);
+  const audit=await new AxeBuilder({page}).include('#notice-contribution').withTags(['wcag2a','wcag2aa','wcag21a','wcag21aa']).analyze();
+  expect(audit.violations.map(({id})=>id)).toEqual([]);
+  await panel.screenshot({path:testInfo.outputPath('station-05-round43.png')});
+  await summary.click();await summary.click();await expect(note).toBeEmpty();await expect(choose('check')).toHaveAttribute('aria-pressed','false');
+  await page.waitForFunction(async()=>Boolean(navigator.serviceWorker.controller&&await caches.match('./js/race-practice.js')));
+  await context.setOffline(true);await page.reload();await expect(page.locator('#station-splash')).toBeHidden();
+  if(!await summary.isVisible())await page.locator('[data-mode="circle"]').click();
+  await summary.click();await choose('check').click();await expect(note).toContainText('כשהוספת את הרמז החסר');
+});
