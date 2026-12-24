@@ -521,3 +521,29 @@ document.addEventListener('click', event => {
   panel.addEventListener('toggle',()=>{if(!panel.open)reset();});
   document.querySelectorAll('[data-mode]').forEach(button=>button.addEventListener('click',()=>{panel.open=false;reset();}));
 })();
+
+(() => {
+  const panel=document.getElementById('decision-recap');
+  if(!panel)return;
+  const choices=[...panel.querySelectorAll('[data-recap-kind]')];
+  const check=panel.querySelector('#recap-check'),note=panel.querySelector('#recap-note');
+  const picked=new Map();
+  function reset(){picked.clear();choices.forEach(button=>button.setAttribute('aria-pressed','false'));check.disabled=true;note.textContent='';}
+  choices.forEach(button=>button.addEventListener('click',()=>{
+    const card=button.dataset.recapCard;
+    choices.filter(choice=>choice.dataset.recapCard===card).forEach(choice=>choice.setAttribute('aria-pressed',String(choice===button)));
+    picked.set(card,button.dataset.recapKind);check.disabled=picked.size!==2;note.textContent='';
+  }));
+  check.addEventListener('click',()=>{
+    if(picked.size!==2)return;
+    const hints=[];
+    if(picked.get('one')!=='decided')hints.push('חפשו על מה הצוות אמר שכבר הסכים.');
+    if(picked.get('two')!=='open')hints.push('המדבקות הן רעיון. הצוות עוד לא החליט להוסיף אותן.');
+    note.textContent=hints.length?hints.join(' '):'סיכום אפשרי: ״פותחות בחידת קלפים. את רעיון המדבקות נוכל לבדוק בפעם הבאה.״';
+    const top=document.querySelector('body > .race-return-map')?.getBoundingClientRect().top??innerHeight;
+    const shift=note.getBoundingClientRect().bottom-top+8;
+    if(shift>0)window.scrollBy({top:shift,behavior:'instant'});
+  });
+  panel.addEventListener('toggle',()=>{if(!panel.open)reset();});
+  document.getElementById('back-to-round')?.addEventListener('click',()=>{panel.open=false;reset();});
+})();
