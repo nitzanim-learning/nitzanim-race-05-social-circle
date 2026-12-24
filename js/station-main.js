@@ -649,7 +649,7 @@ function updateCard() {
   if (revision.hidden) revision.querySelectorAll('details[open]').forEach(panel => { panel.open = false; });
   updatePressure();
 }
-const activityNames = {architect:'אדריכליות בעיניים עצומות', circle:'מעגל ההחלטות'};
+const activityNames = {architect:'מציירות לפי הוראות', circle:'מעגל ההחלטות'};
 const roundSteps = {
   architect:[
     ['בחרו אדריכלית שתפתח את התרשים.', 'האדריכלית מתארת את הצורות ואת המקום שלהן.', 'הבונות מציירות בדף או בוחרות צורות בלוח הטלפון. ציינו מה לא היה ברור.'],

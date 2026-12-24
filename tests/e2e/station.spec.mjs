@@ -346,6 +346,7 @@ test('V5 demo isolated, reduced motion and audio, bonus, hidden letter, trivia',
   expect(await page.evaluate(() => JSON.stringify(localStorage))).toBe(before);
   await page.emulateMedia({media:'print'});
   await expect(page.locator('.print-backup')).toBeVisible();
+  await expect(page.locator('.print-backup')).toContainText('מציירות לפי הוראות · 4 דקות');
   await expect(page.locator('main')).toBeHidden();
 });
 
@@ -386,6 +387,10 @@ test('UX keeps two options above the fold and shows only the selected round', as
     expect(Math.min(height,width)).toBeGreaterThanOrEqual(44);
   }
   await expect(architect).toContainText('דף ועט או לוח בטלפון');
+  await expect(architect.locator('strong')).toHaveText('מציירות לפי הוראות');
+  const choiceRule = architect.locator('#architect-choice-rule');
+  await expect(choiceRule).toBeVisible();
+  await expect(choiceRule).toHaveText('רק האדריכלית רואה את התרשים. לא מכסות עיניים ולא זזות ממקום למקום.');
   await expect(circle).toContainText('צריך רק טלפון');
   await expect(page.locator('#roles')).toBeHidden();
   if (await page.locator('script[src="js/station-main.js"]').count()) {
@@ -402,6 +407,8 @@ test('UX keeps two options above the fold and shows only the selected round', as
   await scan(page);
   await page.locator('#switch-activity').click();
   await architect.click();
+  await expect(page.locator('#selected-route')).toHaveText('נבחר: מציירות לפי הוראות');
+  await expect(page.locator('#architect h3')).toHaveText('מציירות לפי הוראות');
   await expect(page.locator('#architect .safety-note')).toContainText('לא מכסות עיניים');
   await expect(page.locator('#circle')).toBeHidden();
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(page.viewportSize().width);
