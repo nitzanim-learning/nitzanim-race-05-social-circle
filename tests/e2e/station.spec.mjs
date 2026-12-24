@@ -1395,3 +1395,30 @@ test('optional decision method contrasts a tie-break with a practical check',asy
   if(!await summary.isVisible())await page.locator('[data-mode="circle"]').click();
   await summary.click();await scene('clue').click();await answer('try').click();await expect(note).toContainText('מאותו מרחק');
 });
+
+test('optional clear request lets a teammate respond and offers two alternatives',async({page,context},testInfo)=>{
+  await page.emulateMedia({reducedMotion:'reduce'});await open(page);
+  const panel=page.locator('#clear-request'),summary=panel.locator(':scope > summary');
+  await page.locator('[data-mode="circle"]').click();await summary.click();
+  const reply=panel.locator('#request-reply'),follow=panel.locator('#request-continue'),result=panel.locator('#request-result');
+  const start=key=>panel.locator(`[data-request-start=${key}]`),next=key=>panel.locator(`[data-request-next=${key}]`);
+  const data=await page.evaluate(()=>JSON.stringify(localStorage));await expect(follow).toBeHidden();
+  if(testInfo.project.use.hasTouch)await start('vague').tap();else await start('vague').press('Enter');
+  await expect(reply).toContainText('מה צריך להזיז');await expect(follow).toBeHidden();
+  await start('clear').click();await expect(reply).toContainText('עוד משתמשת');
+  await expect(follow).toBeVisible();await expect(start('vague')).toHaveAttribute('aria-pressed','false');
+  await next('near').click();await expect(result).toContainText('מספיק מקום לגיליון');
+  await next('later').click();await expect(result).toContainText('יכולה לחכות');
+  await expect(next('near')).toHaveAttribute('aria-pressed','false');
+  await expect(page.locator('#unlock')).toBeDisabled();await expect(page.locator('#checklist input:checked')).toHaveCount(0);
+  expect(await page.evaluate(()=>JSON.stringify(localStorage))).toBe(data);expect(posts).toEqual([]);
+  const audit=await new AxeBuilder({page}).include('#clear-request').withTags(['wcag2a','wcag2aa','wcag21a','wcag21aa']).analyze();
+  expect(audit.violations.map(({id})=>id)).toEqual([]);
+  await panel.screenshot({path:testInfo.outputPath('station-05-round47.png')});
+  await start('vague').click();await expect(follow).toBeHidden();await expect(result).toBeEmpty();
+  await summary.click();await summary.click();await expect(reply).toBeEmpty();
+  await page.waitForFunction(async()=>Boolean(navigator.serviceWorker.controller&&await caches.match('./js/race-practice.js')));
+  await context.setOffline(true);await page.reload();await expect(page.locator('#station-splash')).toBeHidden();
+  if(!await summary.isVisible())await page.locator('[data-mode="circle"]').click();
+  await summary.click();await start('clear').click();await next('near').click();await expect(result).toContainText('מספיק מקום לגיליון');
+});
