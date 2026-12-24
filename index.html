@@ -12,7 +12,7 @@
 <script src="./js/race-practice.js" defer></script>
 <script src="./js/race-assist.js"></script>
 <link rel="stylesheet" href="css/tokens.css?v=5">
-<link rel="stylesheet" href="style.css?v=24">
+<link rel="stylesheet" href="style.css?v=25">
 <link rel="stylesheet" href="css/v5.css">
 <script type="module" src="js/station-main.js"></script>
 
@@ -154,6 +154,20 @@
       </div></fieldset>
       <button class="button outline" type="button" id="feedback-pair-check" disabled>בדקו את השילוב</button>
       <p id="feedback-pair-note" role="status" aria-atomic="true"></p>
+    </details>
+    <details class="more-panel" id="handoff-check">
+      <summary>רשות: בדקו מה נשאר בהעברת הודעה</summary>
+      <p>צוות דמיוני מעביר את ההכנה של משחק לקבוצה הבאה.</p>
+      <dl class="handoff-messages">
+        <dt>ההודעה</dt><dd>אחרי המספור, הכניסו שני כרטיסים כחולים למעטפה.</dd>
+        <dt>מה ששמעה המקבלת</dt><dd>״הבנתי: להכניס כרטיסים כחולים למעטפה.״</dd>
+      </dl>
+      <div class="handoff-options" role="group" aria-label="מה כדאי להשיב למקבלת?">
+        <button class="button outline" type="button" data-handoff-answer="approve" aria-pressed="false">״כן, בדיוק.״</button>
+        <button class="button outline" type="button" data-handoff-answer="count" aria-pressed="false">״נכון, שני כרטיסים.״</button>
+        <button class="button outline" type="button" data-handoff-answer="both" aria-pressed="false">״שני כרטיסים, ורק אחרי המספור.״</button>
+      </div>
+      <p id="handoff-note" role="status" aria-atomic="true"></p>
     </details>
   </section>
   <section class="sheet" id="play-sheet" aria-labelledby="round-label">
