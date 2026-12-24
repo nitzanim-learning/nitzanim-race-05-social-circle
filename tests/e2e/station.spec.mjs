@@ -1448,3 +1448,28 @@ test('optional role limit accepts no without a reason or another task',async({pa
   if(!await summary.isVisible())await page.locator('[data-mode="circle"]').click();
   await summary.click();await answer('no').click();await response('accept').click();await expect(note).toContainText('בלי לשבץ את נועה');
 });
+
+test('optional short round applies two meanings to the same examples',async({page,context},testInfo)=>{
+  await page.emulateMedia({reducedMotion:'reduce'});await open(page);
+  const panel=page.locator('#short-round'),summary=panel.locator(':scope > summary');
+  await page.locator('[data-mode="circle"]').click();await summary.click();
+  const note=panel.getByRole('status'),a=panel.locator('#short-round-a'),b=panel.locator('#short-round-b');
+  const rule=key=>panel.locator(`[data-short-rule=${key}]`),cards=panel.locator('dt');
+  const data=await page.evaluate(()=>JSON.stringify(localStorage)),before=await cards.allTextContents();
+  await expect(cards).toHaveCount(2);await expect(a).toBeHidden();await expect(b).toBeHidden();
+  if(testInfo.project.use.hasTouch)await rule('time').tap();else await rule('time').press('Enter');
+  await expect(a).toContainText('לא מתאים');await expect(b).toContainText('מתאים: דקה אחת');await expect(note).toContainText('רק סבב ב׳');
+  await rule('turn').click();await expect(a).toContainText('מתאים: לכל משתתפת');await expect(b).toContainText('לא מתאים');
+  await expect(note).toContainText('רק סבב א׳');await expect(note).toContainText('ואפשר גם לעבור');
+  await expect(rule('time')).toHaveAttribute('aria-pressed','false');expect(await cards.allTextContents()).toEqual(before);
+  await expect(page.locator('#unlock')).toBeDisabled();await expect(page.locator('#checklist input:checked')).toHaveCount(0);
+  expect(await page.evaluate(()=>JSON.stringify(localStorage))).toBe(data);expect(posts).toEqual([]);
+  const audit=await new AxeBuilder({page}).include('#short-round').withTags(['wcag2a','wcag2aa','wcag21a','wcag21aa']).analyze();
+  expect(audit.violations.map(({id})=>id)).toEqual([]);
+  await panel.screenshot({path:testInfo.outputPath('station-05-round49.png')});
+  await summary.click();await summary.click();await expect(note).toBeEmpty();await expect(a).toBeHidden();await expect(b).toBeHidden();
+  await page.waitForFunction(async()=>Boolean(navigator.serviceWorker.controller&&await caches.match('./js/race-practice.js')));
+  await context.setOffline(true);await page.reload();await expect(page.locator('#station-splash')).toBeHidden();
+  if(!await summary.isVisible())await page.locator('[data-mode="circle"]').click();
+  await summary.click();await rule('time').click();await expect(note).toContainText('רק סבב ב׳');
+});
