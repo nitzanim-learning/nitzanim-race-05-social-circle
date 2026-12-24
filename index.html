@@ -12,7 +12,7 @@
 <script src="./js/race-practice.js" defer></script>
 <script src="./js/race-assist.js"></script>
 <link rel="stylesheet" href="css/tokens.css?v=5">
-<link rel="stylesheet" href="style.css?v=28">
+<link rel="stylesheet" href="style.css?v=29">
 <link rel="stylesheet" href="css/v5.css">
 <script type="module" src="js/station-main.js"></script>
 
@@ -263,6 +263,20 @@
             <div><dt>מביאות לוח</dt><dd id="criterion-board"></dd></div>
           </dl>
           <p id="shared-criteria-note" role="status" aria-atomic="true"></p>
+        </details>
+        <details class="more-panel" id="decision-method">
+          <summary>רשות: הגרלה או בדיקה?</summary>
+          <p>צוות דמיוני צריך לבחור איך להחליט. בחרו מצב, ואז נסו דרך שמתאימה לו. אפשר לדלג.</p>
+          <div class="method-choices" role="group" aria-label="בחרו מצב דמיוני">
+            <button class="button outline" type="button" data-method-scene="border" aria-pressed="false">מסגרת לקישוט</button>
+            <button class="button outline" type="button" data-method-scene="clue" aria-pressed="false">רמז שצריך לקרוא מרחוק</button>
+          </div>
+          <p id="method-scene" role="status" aria-atomic="true"></p>
+          <div class="method-choices" id="method-options" role="group" aria-label="בחרו איך להחליט" hidden>
+            <button class="button outline" type="button" data-method-answer="draw" aria-pressed="false">להגריל בין השתיים</button>
+            <button class="button outline" type="button" data-method-answer="try" aria-pressed="false">לבדוק את שתיהן לפני שבוחרות</button>
+          </div>
+          <p id="method-note" role="status" aria-atomic="true"></p>
         </details>
         <details class="more-panel" id="shared-goal">
           <summary>רשות: מצאו את המטרה מאחורי שתי הצעות</summary>
