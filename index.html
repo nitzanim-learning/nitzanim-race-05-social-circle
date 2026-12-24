@@ -12,7 +12,7 @@
 <script src="./js/race-practice.js" defer></script>
 <script src="./js/race-assist.js"></script>
 <link rel="stylesheet" href="css/tokens.css?v=5">
-<link rel="stylesheet" href="style.css?v=27">
+<link rel="stylesheet" href="style.css?v=28">
 <link rel="stylesheet" href="css/v5.css">
 <script type="module" src="js/station-main.js"></script>
 
@@ -263,6 +263,22 @@
             <div><dt>מביאות לוח</dt><dd id="criterion-board"></dd></div>
           </dl>
           <p id="shared-criteria-note" role="status" aria-atomic="true"></p>
+        </details>
+        <details class="more-panel" id="shared-goal">
+          <summary>רשות: מצאו את המטרה מאחורי שתי הצעות</summary>
+          <p>צוות דמיוני מכין משחק. שתי חברות רוצות לעזור למי שמגיעה אחרי ההסבר.</p>
+          <ul class="goal-voices">
+            <li><strong>ליה:</strong> ״נשאיר ציור שמראה איך מתחילים.״</li>
+            <li><strong>מאיה:</strong> ״נכתוב שלוש שורות קצרות.״</li>
+          </ul>
+          <p>מה חשוב לשתיהן, גם אם יבחרו דרך אחרת? אפשר לדלג.</p>
+          <div class="goal-choices" role="group" aria-label="מטרה משותפת או דרך מוצעת">
+            <button class="button outline" type="button" data-shared-goal="drawing" aria-pressed="false">להשאיר ציור</button>
+            <button class="button outline" type="button" data-shared-goal="start" aria-pressed="false">שאפשר להתחיל בלי לשמוע את ההסבר</button>
+            <button class="button outline" type="button" data-shared-goal="lines" aria-pressed="false">לכתוב שלוש שורות</button>
+          </div>
+          <p id="shared-goal-note" role="status" aria-atomic="true"></p>
+          <p id="shared-goal-example" hidden><strong>דרך שאפשר לנסות:</strong> כרטיס אחד עם ציור של קלף ולידו ״הפכו קלף אחד והתחילו״.</p>
         </details>
         <details class="more-panel" id="sign-check">
           <summary>רשות: בדקו מה השלט אומר לעשות</summary>
