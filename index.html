@@ -113,7 +113,7 @@
   </section>
   <section class="sheet choice-sheet" id="choice" aria-labelledby="choose-heading">
     <h2 id="choose-heading" tabindex="-1">מה עושים עכשיו</h2>
-    <p class="next-action">בחרו פעילות אחת.</p><p>בכל פעילות יש שני סבבים.</p>
+    <p class="next-action">בחרו פעילות אחת.</p><p>עד 10 דקות בתחנה: שני סבבים, משפט אחד לסיכום וקוד מעבר.</p>
     <div class="mode-grid">
       <button type="button" class="mode" data-mode="architect" aria-pressed="false"><strong>אדריכליות בעיניים עצומות</strong><span class="mode-gear">דף ועט או לוח בטלפון</span><span>כ־2 דקות לסבב · 4 דקות בסך הכול</span><span data-mode-state hidden>נבחר</span></button>
       <button type="button" class="mode mode-olive" data-mode="circle" aria-pressed="false"><strong>מעגל ההחלטות</strong><span class="mode-gear">צריך רק טלפון</span><span>כדקה וחצי לסבב · 3 דקות בסך הכול</span><span data-mode-state hidden>נבחר</span></button>
@@ -536,17 +536,41 @@
     <div class="actions round-next"><button type="button" id="rotate-roles" class="button outline" aria-describedby="rotate-note" disabled>החליפו תפקידים והתחילו סבב שני</button></div>
     <p id="rotate-note" class="small-label"></p>
   </section>
-  <p class="small-label">סיימתן את שני הסבבים? עברו לתובנות ולסיום.</p>
+  <p class="small-label">סיימתן את שני הסבבים? כתבו משפט אחד והמשיכו לקוד המעבר.</p>
   <div class="actions play-actions">
     <button class="button outline" type="button" id="switch-activity">בחירת פעילות אחרת</button>
-    <button class="button" type="button" id="open-wrapup">לתובנות ולסיום</button>
+    <button class="button" type="button" id="open-wrapup">לסיכום ולקוד</button>
   </div>
   </section>
-  <section id="wrapup" aria-label="תובנות וסיום" hidden>
+  <section id="wrapup" aria-label="סיכום וסיום" hidden>
   <button id="back-to-round" class="text-button" type="button">חזרה לסבב</button>
   <section class="sheet discovery-sheet" id="peer-discovery" aria-labelledby="peer-heading">
-    <div class="section-title"><span class="folio" aria-hidden="true">03</span><div><h2 id="peer-heading" tabindex="-1">גילוי עמיתות</h2><p class="small-label">מה עושים עכשיו</p><p class="next-action">סובבו לקלף גילוי.</p><p>הקריאו את השאלה וענו עליה יחד. מותר לדלג. בקשו רשות לפני שכותבות משהו שמישהי שיתפה.</p></div></div>
-    <div class="peer-layout">
+    <div class="section-title"><span class="folio" aria-hidden="true">03</span><div><h2 id="peer-heading" tabindex="-1">משפט אחד שלוקחות הלאה</h2><p>כך נקשיב או נעבוד יחד טוב יותר במשימה הבאה.</p></div></div>
+    <div class="synergy">
+      <label for="insight-1"><strong>מה עזר לכן לעבוד יחד היום?</strong></label>
+      <p id="synergy-help">בחרו דוגמה אחת משני הסבבים. בקשו רשות לפני שמתעדות משהו שמישהי שיתפה. כתבו בלי שמות או פרטים מזהים; הטקסט נשמר רק במכשיר הזה.</p>
+      <div class="insight-panel"><textarea id="insight-1" data-insight-input maxlength="140" rows="2" autocomplete="off" aria-describedby="synergy-help insight-error-1"></textarea><p class="insight-error" id="insight-error-1" hidden></p></div>
+      <p class="synergy-feedback" id="synergy-feedback" role="status">משפט אחד מספיק לסיום.</p>
+    </div>
+  </section>
+  <section class="sheet finish-sheet" aria-labelledby="finish-heading">
+    <div class="section-title"><span class="folio" aria-hidden="true">04</span><div><h2 id="finish-heading">סוגרות מעגל</h2><p class="small-label">מה עושים עכשיו</p><p class="next-action">ענו יחד על שאלת הסיום.</p><p>אחר כך סמנו מה עשיתן. כשתסמנו את כל האישורים, תוכלו לפתוח את קוד המעבר אם כתבתן משפט אחד ועברה לפחות דקה.</p></div></div>
+    <div class="discussion"><p class="small-label">שאלת שיח קבוצתית</p><p id="discussion-question">מה מישהי אמרה או עשתה שעזר לכן לבנות או להחליט? איך תשתמשו בזה בפעם הבאה שתכתבו קוד יחד?</p><p class="small-label" id="discussion-next-action">אם נתקעתן, השלימו בקול: ״בפעם הבאה ש___, ננסה ___״. לא צריך לכתוב תשובה.</p><button type="button" class="text-button" id="open-discussion" aria-haspopup="dialog" hidden>פתחו את השאלה במסך נפרד</button></div>
+    <fieldset id="checklist" disabled><legend class="sr-only">אישור חברות הצוות</legend>
+      <label><input type="checkbox" data-check="0"> חילקנו תפקידים והעברנו אותם בסבב השני.</label>
+      <label><input type="checkbox" data-check="1"> נתנו לכל אחת הזדמנות להשתתף או לעבור.</label>
+      <label><input type="checkbox" data-check="2"> השווינו לתרשים או שיפרנו החלטה, וענינו יחד על שאלת הסיום.</label>
+    </fieldset>
+    <p id="progress-note" class="small-label" hidden>כינוי הקבוצה ומספר התחנה נשלחים ללוח מצב המרוץ. הכינוי וההתקדמות ניתנים לקריאה גם מחוץ ללוח, אז בחרו כינוי בלי שמות אמיתיים. התובנות והתשובות לא נשלחות.</p>
+    <p id="finish-note" role="status">בחרו פעילות והפעילו את הטיימר כדי להתחיל.</p>
+    <button id="unlock" class="button" type="button" aria-describedby="finish-note" disabled>פתיחת קוד מעבר</button>
+  </section>
+  <details class="sheet more-panel" id="station-05-extras">
+    <summary>פעילויות נוספות (רשות, עדיף אחרי המרוץ)</summary>
+    <p>לא צריך לפתוח או לענות כדי לקבל את קוד המעבר.</p>
+    <details class="discovery-sheet more-panel" id="peer-extra">
+      <summary>סובבו לקלף גילוי</summary>
+      <p>הקריאו את השאלה וענו עליה יחד. מותר לדלג. בקשו רשות לפני שמתעדות.</p>
       <div class="peer-station">
         <div class="wheel-control">
           <div class="wheel-wrap" aria-hidden="true"><div class="wheel-pointer"></div><div class="discovery-wheel" id="discovery-wheel"></div><span class="wheel-hub">✦</span></div>
@@ -559,21 +583,7 @@
           <details class="more-panel" id="mystery-more" hidden><summary>עוד: משחק ניחוש</summary><button type="button" class="text-button" id="mystery-open" aria-haspopup="dialog" hidden>נסו את מספרת המסתורין</button></details>
         </div>
       </div>
-      <section class="synergy" aria-labelledby="synergy-heading">
-        <div class="synergy-heading"><h3 id="synergy-heading">שלוש תובנות על הצוות</h3><span id="synergy-count" class="synergy-count">0 מתוך 3</span></div>
-        <p id="synergy-help"><strong>פתחו את הכרטיס הראשון וכתבו דבר אחד שגיליתן על הצוות.</strong> אחר כך כתבו שני דברים שונים בשני הכרטיסים הבאים. בלי שמות או פרטים מזהים. הטקסט נשמר רק במכשיר הזה ולא נשלח.</p>
-        <div class="insight-grid">
-          <div class="insight-card"><button class="insight-flip" type="button" data-insight-toggle="0" aria-expanded="false" aria-controls="insight-panel-1"><span>תובנה 1</span><span data-insight-state>להפוך</span></button><div id="insight-panel-1" class="insight-panel" hidden><label for="insight-1">מה גיליתן?</label><textarea id="insight-1" data-insight-input maxlength="140" rows="2" autocomplete="off" aria-describedby="synergy-help insight-error-1"></textarea><p class="insight-error" id="insight-error-1" hidden></p></div></div>
-          <div class="insight-card"><button class="insight-flip" type="button" data-insight-toggle="1" aria-expanded="false" aria-controls="insight-panel-2"><span>תובנה 2</span><span data-insight-state>להפוך</span></button><div id="insight-panel-2" class="insight-panel" hidden><label for="insight-2">מה הפתיע אתכן?</label><textarea id="insight-2" data-insight-input maxlength="140" rows="2" autocomplete="off" aria-describedby="synergy-help insight-error-2"></textarea><p class="insight-error" id="insight-error-2" hidden></p></div></div>
-          <div class="insight-card"><button class="insight-flip" type="button" data-insight-toggle="2" aria-expanded="false" aria-controls="insight-panel-3"><span>תובנה 3</span><span data-insight-state>להפוך</span></button><div id="insight-panel-3" class="insight-panel" hidden><label for="insight-3">מה עוד למדתן?</label><textarea id="insight-3" data-insight-input maxlength="140" rows="2" autocomplete="off" aria-describedby="synergy-help insight-error-3"></textarea><p class="insight-error" id="insight-error-3" hidden></p></div></div>
-        </div>
-        <p class="synergy-feedback" id="synergy-feedback" role="status">כתבו שלוש תובנות שונות כדי להמשיך.</p>
-      </section>
-    </div>
-  </section>
-  <section class="sheet finish-sheet" aria-labelledby="finish-heading">
-    <div class="section-title"><span class="folio" aria-hidden="true">04</span><div><h2 id="finish-heading">סוגרות מעגל</h2><p class="small-label">מה עושים עכשיו</p><p class="next-action">ענו יחד על שאלת הסיום.</p><p>אחר כך סמנו מה עשיתן. כשתסמנו את כל האישורים, תוכלו לפתוח את קוד המעבר אם מילאתן שלוש תובנות ועברה לפחות דקה.</p></div></div>
-    <div class="discussion"><p class="small-label">שאלת שיח קבוצתית</p><p id="discussion-question">מה מישהי אמרה או עשתה שעזר לכן לבנות או להחליט? איך תשתמשו בזה בפעם הבאה שתכתבו קוד יחד?</p><p class="small-label" id="discussion-next-action">אם נתקעתן, השלימו בקול: ״בפעם הבאה ש___, ננסה ___״. לא צריך לכתוב תשובה.</p><button type="button" class="text-button" id="open-discussion" aria-haspopup="dialog" hidden>פתחו את השאלה במסך נפרד</button></div>
+    </details>
     <details class="more-panel" id="coding-handoff">
       <summary>רשות: קחו רעיון אחד למשימת הקוד הבאה</summary>
       <p>בחרו מצב דמיוני כדי לראות משפט שאפשר לנסות. אפשר גם לעבור, בלי לענות ובלי לכתוב.</p>
@@ -598,15 +608,7 @@
       <button class="button outline" type="button" id="recap-check" disabled>בדקו את הסיכום</button>
       <p id="recap-note" role="status" aria-atomic="true"></p>
     </details>
-    <fieldset id="checklist" disabled><legend class="sr-only">אישור חברות הצוות</legend>
-      <label><input type="checkbox" data-check="0"> חילקנו תפקידים והעברנו אותם בסבב השני.</label>
-      <label><input type="checkbox" data-check="1"> נתנו לכל אחת הזדמנות להשתתף או לעבור.</label>
-      <label><input type="checkbox" data-check="2"> השווינו לתרשים או שיפרנו החלטה, וענינו יחד על שאלת הסיום.</label>
-    </fieldset>
-    <p id="progress-note" class="small-label" hidden>כינוי הקבוצה ומספר התחנה נשלחים ללוח מצב המרוץ. הכינוי וההתקדמות ניתנים לקריאה גם מחוץ ללוח, אז בחרו כינוי בלי שמות אמיתיים. התובנות והתשובות לא נשלחות.</p>
-    <p id="finish-note" role="status">בחרו פעילות והפעילו את הטיימר כדי להתחיל.</p>
-    <button id="unlock" class="button" type="button" aria-describedby="finish-note" disabled>פתיחת קוד מעבר</button>
-  </section>
+  </details>
   </section>
   <section class="sheet success completion-card" id="result" aria-labelledby="completion-heading" hidden>
     <p class="small-label">הושלם · תחנה 05</p>
@@ -896,9 +898,8 @@
   <h1 id="print-title">05 · מעגל האמון והקול</h1><p><strong>גיבוי נייר · מרוץ יום הנערה של ניצנים</strong></p>
   <p>בחרו מובילת סבב, מתעדת ושומרת זמן. תנו לכולן אפשרות לדבר או לעבור. בסבב השני העבירו כל תפקיד לחברה אחרת.</p>
   <h2>בחרו מסלול אחד</h2><ol><li><strong>אדריכליות בעיניים עצומות · 4 דקות:</strong> האדריכלית מציירת 6 צורות על דף בלי להראות אותו. היא מתארת אותן, והשאר מציירות לפי ההנחיות בלי להציץ. לא מכסות עיניים ולא זזות ממקום למקום. אחרי החלפת התפקידים חוזרות על ההנחיה במילים שלכן ומשוות לציור.</li><li><strong>מעגל ההחלטות · 3 דקות:</strong> לארבע נערות יש שני מחשבים. איך תחלקו את הזמן כדי שכולן יכתבו קוד? החליפו תפקידים והוסיפו טוויסט: אחת הנערות צריכה לעזוב בעוד עשר דקות. עדכנו את ההחלטה. נשארות בתרחיש הדמיוני, בלי פרטים אישיים.</li></ol>
-  <h2>גילוי עמיתות</h2><p>בחרו שאלה: מה עזר לכן לפתור חידה? איזה תחביב משותף גיליתן? מה עזר לכן ללמוד משהו קשה? איזה כישרון שימושי הפתיע אתכן? אפשר לענות בעילום שם ולנחש בעל פה, רק אם כולן מסכימות.</p>
-  <h2>שלוש תובנות שונות (בלי שמות)</h2><ol class="print-lines"><li></li><li></li><li></li></ol>
-  <h2>סוגרות מעגל</h2><p>מה מישהי אמרה או עשתה שעזר לכן לבנות או להחליט? איך תשתמשו בזה בפעם הבאה שתכתבו קוד יחד?</p><p>אפשר להשלים בקול: ״בפעם הבאה ש___, ננסה ___״.</p><p>☐ החלפנו תפקידים. &nbsp; ☐ נתנו מקום לכולן. &nbsp; ☐ שיפרנו או השווינו וענינו על שאלת השיח.</p><p><strong>הראו למדריכה את שלוש התובנות ואת האישורים. עברו הלאה רק באישורה.</strong></p>
+  <h2>משפט אחד בלי שמות</h2><p>כתבו דבר אחד שעזר לכן לעבוד יחד.</p><ol class="print-lines"><li></li></ol>
+  <h2>סוגרות מעגל</h2><p>מה מישהי אמרה או עשתה שעזר לכן לבנות או להחליט? איך תשתמשו בזה בפעם הבאה שתכתבו קוד יחד?</p><p>אפשר להשלים בקול: ״בפעם הבאה ש___, ננסה ___״.</p><p>☐ החלפנו תפקידים. &nbsp; ☐ נתנו מקום לכולן. &nbsp; ☐ שיפרנו או השווינו וענינו על שאלת השיח.</p><p><strong>הראו למדריכה את המשפט ואת האישורים. עברו הלאה רק באישורה.</strong></p>
 </section>
 <footer class="wrap site-footer"><span>ניצנים · יום הנערה</span><span id="team-label"></span><button id="change-team" type="button" class="text-button">צוות אחר</button></footer>
 <dialog id="staff-dialog" aria-labelledby="staff-title"><form id="staff-form"><h2 id="staff-title">גישה למדריכה</h2><p>הקלידי את קוד המדריכות לתחנה.</p><label for="staff-pin">קוד מדריכה</label><input id="staff-pin" type="password" inputmode="numeric" autocomplete="off" dir="ltr" required><p id="staff-error" role="alert"></p><div class="actions"><button class="button" type="submit">אישור</button><button class="button outline" id="staff-close" type="button">סגירה</button></div></form></dialog>

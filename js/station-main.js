@@ -57,7 +57,6 @@ const peerPrompts = Object.freeze([
   'אם הייתן בונות משהו ביחד, איזו יכולת לא צפויה כל אחת הייתה מביאה לפרויקט?'
 ]);
 const insightInputs = [...document.querySelectorAll('[data-insight-input]')];
-const insightToggles = [...document.querySelectorAll('[data-insight-toggle]')];
 const insightLimit = 140;
 const validPeerIndex = n => Number.isInteger(n) && n >= 0 && n < peerPrompts.length;
 const defaultPeer = () => ({ remaining: [], card: null, insights: ['', '', ''], open: [false, false, false] });
@@ -66,29 +65,23 @@ function readPeer(id) {
     const saved = JSON.parse(read(`peer_${id}`));
     if (!saved || typeof saved !== 'object') return defaultPeer();
     const card = validPeerIndex(saved.card) ? saved.card : null;
+    const insights = Array.from({length:3}, (_, i) => typeof saved.insights?.[i] === 'string' ? saved.insights[i].slice(0, insightLimit) : '');
+    if (!validInsight(insights[0]) && !saved.singleEdited) {
+      const earlier = insights.findIndex(validInsight);
+      if (earlier > 0) [insights[0], insights[earlier]] = [insights[earlier], insights[0]];
+    }
     return {
       card,
       remaining: Array.isArray(saved.remaining) ? [...new Set(saved.remaining.filter(n => validPeerIndex(n) && n !== card))] : [],
-      insights: Array.from({length:3}, (_, i) => typeof saved.insights?.[i] === 'string' ? saved.insights[i].slice(0, insightLimit) : ''),
+      insights, singleEdited: saved.singleEdited === true,
       open: Array.from({length:3}, (_, i) => saved.open?.[i] === true)
     };
   } catch { return defaultPeer(); }
 }
 let peer = peerEnabled ? readPeer(team) : defaultPeer();
 function savePeer() { write(`peer_${team}`, JSON.stringify(peer)); }
-function insightKey(value) { return value.normalize('NFKC').toLowerCase().replace(/[^\p{L}\p{N}]/gu, ''); }
-function insightSummary() {
-  const seen = new Set();
-  const errors = peer.insights.map(value => {
-    const key = insightKey(value);
-    if (!value.trim()) return '';
-    if ([...key.matchAll(/\p{L}/gu)].length < 3) return 'כתבו תובנה במילים, לא רק סימן או מספר.';
-    if (seen.has(key)) return 'התובנה הזו כבר מופיעה בכרטיס אחר. נסו תובנה שונה.';
-    seen.add(key);
-    return '';
-  });
-  return { count: seen.size, errors };
-}
+function validInsight(value) { return [...value.normalize('NFKC').matchAll(/\p{L}/gu)].length >= 3; }
+function readyInsight() { return validInsight(peer.insights[0]); }
 let wheelRotation = 0;
 let wheelMove;
 const wheel = $('discovery-wheel');
@@ -135,24 +128,18 @@ function renderPeer() {
   $('swipe-note').hidden = peer.card === null;
   $('mystery-more').hidden = peer.card !== 3;
   $('mystery-open').hidden = peer.card !== 3;
-  const {count, errors} = insightSummary();
-  $('peer-discovery').toggleAttribute('data-core-ready', count === 3);
-  text('synergy-count', count === 3 ? 'הושלם · 3 מתוך 3' : `${count} מתוך 3`);
-  const missing = count === 2 ? 'נשארה תובנה אחת.' : count === 1 ? 'נשארו שתי תובנות.' : 'כתבו שלוש תובנות שונות כדי להמשיך.';
-  text('synergy-feedback', count === 3 ? 'שלוש התובנות הושלמו. ענו על שאלת הסיום וסמנו את האישורים.' : missing);
-  insightInputs.forEach((input, i) => {
-    const toggle = insightToggles[i];
-    const error = $(`insight-error-${i + 1}`);
-    const open = peer.open[i];
-    $(toggle.getAttribute('aria-controls')).hidden = !open;
-    toggle.setAttribute('aria-expanded', String(open));
-    toggle.querySelector('[data-insight-state]').textContent = errors[i] ? 'לבדוק' : peer.insights[i].trim() ? 'הושלם' : open ? 'לסגור' : 'להפוך';
-    if (input.value !== peer.insights[i]) input.value = peer.insights[i];
-    input.readOnly = Boolean(state.pass);
-    input.setAttribute('aria-invalid', String(Boolean(errors[i])));
-    error.hidden = !errors[i];
-    if (error.textContent !== errors[i]) error.textContent = errors[i];
-  });
+  const input = insightInputs[0];
+  const error = $('insight-error-1');
+  const value = peer.insights[0];
+  const ready = readyInsight();
+  const invalid = Boolean(value.trim()) && !ready;
+  $('peer-discovery').toggleAttribute('data-core-ready', ready);
+  text('synergy-feedback', ready ? 'יש לכן משפט לסיכום. המשיכו לשאלה ולאישורי הסיום.' : 'משפט אחד מספיק לסיום.');
+  if (input.value !== value) input.value = value;
+  input.readOnly = Boolean(state.pass);
+  input.setAttribute('aria-invalid', String(invalid));
+  error.hidden = !invalid;
+  text('insight-error-1', invalid ? 'כתבו במילים, לא רק סימן או מספר.' : '');
 }
 let diagramVisible = false;
 let lastCheckpoint = 0;
@@ -709,13 +696,13 @@ function updateClock() {
   updateRound(time, duration);
   $('checklist').disabled = !activityStarted || Boolean(state.pass);
   $('unlock').hidden = Boolean(state.pass);
-  const needInsights = peerEnabled ? 3 - insightSummary().count : 0;
+  const needInsight = peerEnabled && !readyInsight();
   const needChecks = state.checks.filter(check => !check).length;
-  $('unlock').disabled = Boolean(state.pass) || needInsights > 0 || !readyForPass(time, state.checks, GATE_MS);
+  $('unlock').disabled = Boolean(state.pass) || needInsight || !readyForPass(time, state.checks, GATE_MS);
   const missing = [];
   if (!activityStarted) missing.push('הפעילו את הטיימר במסך הסבב');
   else if (time < GATE_MS) missing.push('חכו שתעבור דקה מתחילת הפעילות');
-  if (needInsights) missing.push(needInsights === 1 ? 'כתבו עוד תובנה אחת' : `כתבו עוד ${needInsights} תובנות שונות`);
+  if (needInsight) missing.push('כתבו משפט אחד לסיכום');
   if (needChecks) missing.push(needChecks === 1 ? 'סמנו עוד אישור אחד' : `סמנו עוד ${needChecks} אישורים`);
   $('finish-note').hidden = Boolean(state.pass);
   text('finish-note', missing.length ? `${missing.join(' · ')}.` : 'אפשר לפתוח את קוד המעבר.');
@@ -835,20 +822,14 @@ $('pressure-draw').addEventListener('click', () => {
   save(); updatePressure(); cue();
 });
 $('peer-draw')?.addEventListener('click', dealPeerCard);
-insightToggles.forEach((toggle, i) => toggle.addEventListener('click', () => {
-  peer.open[i] = !peer.open[i]; savePeer(); renderPeer();
-  if (peer.open[i] && !state.pass) {
-    if (!noMotion()) toggle.closest('.insight-card').animate([{transform:'perspective(480px) rotateY(-45deg)'},{transform:'perspective(480px) rotateY(0deg)'}],{duration:210,easing:'ease-out'});
-    insightInputs[i].focus();
-  }
-}));
 insightInputs.forEach((input, i) => input.addEventListener('input', () => {
   if (state.pass) return;
   peer.insights[i] = input.value.slice(0, insightLimit);
+  peer.singleEdited = true;
   savePeer(); renderPeer(); updateClock();
 }));
 $('unlock').addEventListener('click', () => {
-  if ((!peerEnabled || insightSummary().count === 3) && readyForPass(elapsed(state.timer), state.checks, GATE_MS)) pass('activity');
+  if ((!peerEnabled || readyInsight()) && readyForPass(elapsed(state.timer), state.checks, GATE_MS)) pass('activity');
 });
 bindGatekeeper({logo:$('staff-logo'),dialog:$('staff-dialog'),form:$('staff-form'),input:$('staff-pin'),error:$('staff-error'),close:$('staff-close'),onStaffPass:()=>$('staff-menu').showModal()});
 $('staff-release').addEventListener('click', () => { $('staff-menu').close(); if (!demo) pass('staff'); });
