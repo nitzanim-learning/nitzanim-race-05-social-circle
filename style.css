@@ -357,3 +357,6 @@ main .hero{padding-block:1rem}
 #example-ask #example-track li { border: 1px solid var(--line, rgba(0,0,0,.18)); border-radius: .4rem; padding: .4rem .6rem; }
 #example-ask #example-track li[data-chosen] { border-color: var(--clay-dark); font-weight: 700; }
 #example-ask #example-note:not(:empty) { padding: .5rem .65rem; border-inline-start: 3px solid var(--clay-dark); }
+#reason-ask #reason-track { display: grid; gap: .35rem; margin-block: .5rem; padding-inline-start: 1.2rem; }
+#reason-ask #reason-track li { border: 1px solid var(--line, rgba(0,0,0,.18)); border-radius: .4rem; padding: .4rem .6rem; }
+#reason-ask #reason-track li[data-chosen] { border-color: var(--clay-dark); font-weight: 700; }
