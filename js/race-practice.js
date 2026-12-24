@@ -835,6 +835,7 @@ document.addEventListener('click', event => {
   const first=[...panel.querySelectorAll('[data-chain-first]')],second=[...panel.querySelectorAll('[data-chain-second]')];
   const next=panel.querySelector('#chain-next'),go=panel.querySelector('#chain-go');
   const track=panel.querySelector('#chain-track'),note=panel.querySelector('#chain-note');
+  const choiceNames={back:'לחזור על מה שהבנתם',example:'לבקש דוגמה',reason:'לשאול על הסיבה'};
   const order=['back','example','reason'];
   const rows={
     back:'קודם חוזרים: ״אז אתה חושש שהטיול גדול עלינו.״',
@@ -850,8 +851,10 @@ document.addEventListener('click', event => {
   }));
   second.forEach(button=>button.addEventListener('click',()=>{
     const picked=first.find(b=>b.getAttribute('aria-pressed')==='true')?.dataset.chainFirst;
-    if(button.dataset.chainSecond===picked){note.textContent='כל צעד פעם אחת. בחרו צעד אחר.';go.disabled=true;return;}
-    second.forEach(choice=>choice.setAttribute('aria-pressed',String(choice===button)));
+    track.hidden=true;track.textContent='';
+    const duplicate=button.dataset.chainSecond===picked;
+    second.forEach(choice=>choice.setAttribute('aria-pressed',String(!duplicate&&choice===button)));
+    if(duplicate){note.textContent='כל צעד פעם אחת. בחרו צעד אחר.';go.disabled=true;return;}
     go.disabled=false;note.textContent='';
   }));
   go.addEventListener('click',()=>{
@@ -862,13 +865,15 @@ document.addEventListener('click', event => {
     track.textContent='';
     shown.forEach((key,index)=>{
       const li=document.createElement('li');
-      li.textContent=(index+1)+'. '+rows[key];
+      li.textContent=rows[key];
       if(picked[index]===key)li.dataset.chosen='true';
       track.append(li);
     });
     track.hidden=false;
-    const right=one===order[0]&&two===order[1];
-    note.textContent=(right?'נכון. ':'לא בדיוק. ')+rule;
+    const correction=[];
+    if(one!==order[0])correction.push(`בחרתם ״${choiceNames[one]}״ בהתחלה. כאן מתחילים בלחזור על מה שהבנתם.`);
+    if(two!==order[1])correction.push(`בחרתם ״${choiceNames[two]}״ בשלב השני. כאן השלב השני הוא לבקש דוגמה.`);
+    note.textContent=(correction.length?'לא בדיוק. '+correction.join(' ')+' ':'נכון. ')+rule;
     const top=document.querySelector('body > .race-return-map')?.getBoundingClientRect().top??innerHeight;
     const shift=note.getBoundingClientRect().bottom-top+8;
     if(shift>0)window.scrollBy({top:shift,behavior:'instant'});
