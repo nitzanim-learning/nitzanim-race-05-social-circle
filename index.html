@@ -264,6 +264,23 @@
           </dl>
           <p id="shared-criteria-note" role="status" aria-atomic="true"></p>
         </details>
+        <details class="more-panel" id="clear-request">
+          <summary>רשות: ממשפט מתוסכל לבקשה שאפשר לענות לה</summary>
+          <p>צוות דמיוני מכין שלט. קופסת הצבעים עומדת במקום שבו ליה רוצה לפרוש גיליון גדול. מה ליה יכולה לומר? אפשר לדלג.</p>
+          <div class="request-choices" role="group" aria-label="מה ליה אומרת">
+            <button class="button outline" type="button" data-request-start="vague" aria-pressed="false">איזה בלגן יש פה.</button>
+            <button class="button outline" type="button" data-request-start="clear" aria-pressed="false">אפשר להזיז את קופסת הצבעים לקצה השולחן כדי שאפרוש את הגיליון?</button>
+          </div>
+          <p id="request-reply" role="status" aria-atomic="true"></p>
+          <div id="request-continue" hidden>
+            <p>מה ליה יכולה להציע עכשיו?</p>
+            <div class="request-choices" role="group" aria-label="מה ליה מציעה אחרי התשובה">
+              <button class="button outline" type="button" data-request-next="near" aria-pressed="false">אפשר לשים אותה לידך?</button>
+              <button class="button outline" type="button" data-request-next="later" aria-pressed="false">אפשר להזיז אותה כשתסיימי לצבוע?</button>
+            </div>
+          </div>
+          <p id="request-result" role="status" aria-atomic="true"></p>
+        </details>
         <details class="more-panel" id="decision-method">
           <summary>רשות: הגרלה או בדיקה?</summary>
           <p>צוות דמיוני צריך לבחור איך להחליט. בחרו מצב, ואז נסו דרך שמתאימה לו. אפשר לדלג.</p>
