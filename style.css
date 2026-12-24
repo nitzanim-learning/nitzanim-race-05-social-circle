@@ -251,3 +251,13 @@ main .hero{padding-block:1rem}
 #shared-criteria-results dt { font-weight: 700; }
 #shared-criteria-results dd { margin: 0; }
 #shared-criteria-note:empty { display: none; }
+
+#sign-check { margin-block: 10px; padding-inline: 10px; color: #342c1e; }
+#sign-check[open] { padding-block-end: 7px; }
+#sign-check > summary { min-height: 44px; padding-block: 9px; }
+#sign-check .sign-choices { display: flex; flex-wrap: wrap; gap: 6px; }
+#sign-check button { min-height: 44px; }
+#sign-check button[aria-pressed='true'] { color: #fffdf4; background: #415239; border-color: #415239; }
+#sign-check .sign-example { width: fit-content; max-width: 100%; padding: 6px 9px; border-radius: 7px; border: 1px solid #a5ac80; background: #e9ecd2; color: #293720; }
+#sign-check-reply { margin-block: 8px 5px; padding-inline-start: 8px; border-inline-start: 3px solid #4c6546; }
+#sign-check-reply:empty, #sign-check-revision[hidden] { display: none; }
