@@ -377,3 +377,28 @@ document.addEventListener('click', event => {
   panel.addEventListener('toggle',()=>{if(!panel.open)reset();});
   document.getElementById('back-to-round')?.addEventListener('click',()=>{panel.open=false;reset();});
 })();
+
+(() => {
+  const panel=document.getElementById('team-voice-modes');
+  if(!panel)return;
+  const buttons=[...panel.querySelectorAll('[data-voice-mode]')];
+  const tip=panel.querySelector('#team-voice-tip');
+  const tips={
+    say:'אפשר להגיד משפט אחד. מישהי מהצוות תחזור עליו בקצרה ותבדוק ששמעה נכון.',
+    point:'אפשר להצביע על אפשרות במסך, או על חלק מהדף. שאלו אם הבנתן למה התכוונה.',
+    paper:'אפשר לכתוב מילה או לצייר סימן על דף ולהראות לצוות, בלי שם ובלי פרטים אישיים.',
+    pass:'זה בסדר לעבור עכשיו. המשיכו בלי לבקש הסבר. היא יכולה להצטרף כשתרצה.'
+  };
+  function reset(){
+    tip.textContent='';buttons.forEach(button=>button.setAttribute('aria-pressed','false'));
+  }
+  buttons.forEach(button=>button.addEventListener('click',()=>{
+    buttons.forEach(choice=>choice.setAttribute('aria-pressed',String(choice===button)));
+    tip.textContent=tips[button.dataset.voiceMode];
+    const top=document.querySelector('body > .race-return-map')?.getBoundingClientRect().top??innerHeight;
+    const shift=tip.getBoundingClientRect().bottom-top+8;
+    if(shift>0)window.scrollBy({top:shift,behavior:'instant'});
+  }));
+  panel.addEventListener('toggle',()=>{if(!panel.open)reset();});
+  document.querySelectorAll('[data-mode]').forEach(button=>button.addEventListener('click',()=>{panel.open=false;reset();}));
+})();
