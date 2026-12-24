@@ -675,3 +675,23 @@ document.addEventListener('click', event => {
   panel.addEventListener('toggle',()=>{if(!panel.open)reset();});
   document.querySelectorAll('[data-mode]').forEach(button=>button.addEventListener('click',()=>{panel.open=false;reset();}));
 })();
+
+(() => {
+  const panel=document.getElementById('say-back');
+  if(!panel)return;
+  const choices=[...panel.querySelectorAll('[data-say-reply]')],note=panel.querySelector('#say-note'),plan=panel.querySelector('#say-plan');
+  const text={
+    echo:'השאלה גילתה שענת התכוונה לערימה הכחולה הקטנה. התוכנית תוקנה לפני שהתחלתם, בלי עבודה כפולה.',
+    ok:'״סבבה״ לא בדקה כלום. אחר כך התברר שענת התכוונה לערימה הכחולה הקטנה, והצוות סידר את הקלפים פעמיים.'
+  };
+  function reset(){choices.forEach(button=>button.setAttribute('aria-pressed','false'));note.textContent='';plan.hidden=true;}
+  choices.forEach(button=>button.addEventListener('click',()=>{
+    choices.forEach(choice=>choice.setAttribute('aria-pressed',String(choice===button)));
+    note.textContent=text[button.dataset.sayReply];plan.hidden=false;
+    const top=document.querySelector('body > .race-return-map')?.getBoundingClientRect().top??innerHeight;
+    const shift=plan.getBoundingClientRect().bottom-top+8;
+    if(shift>0)window.scrollBy({top:shift,behavior:'instant'});
+  }));
+  panel.addEventListener('toggle',()=>{if(!panel.open)reset();});
+  document.querySelectorAll('[data-mode]').forEach(button=>button.addEventListener('click',()=>{panel.open=false;reset();}));
+})();
