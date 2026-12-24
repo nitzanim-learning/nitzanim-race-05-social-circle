@@ -1739,3 +1739,65 @@ test('required clock and finish stay above the one optional shelf on both routes
   await expect(page.locator('#chain-order')).toBeHidden();
   await scan(page);
 });
+
+test('one participant can finish either solo route without changing a saved group or reporting progress', async ({page,context},testInfo) => {
+  test.setTimeout(75000);
+  await page.emulateMedia({reducedMotion:'reduce'});
+  await page.clock.install();
+  const prior = {'nitzanim_v1_active_team':'SOLOGROUP','nitzanim_v1_team_name':'צוות שמור','nitzanim_v1_hub_registered_team':'צוות שמור','nitzanim_v1_start_time':'1700000000000','nitzanim_v1_station03_complete':'true'};
+  await page.addInitScript(prior => { if (!localStorage.getItem('nitzanim_v1_team_name')) for (const [k,v] of Object.entries(prior)) localStorage.setItem(k,v); }, prior);
+  const requests=[];
+  await context.route('**/*supabase.co/**', r => { requests.push(r.request().method());return r.fulfill({json:[],headers:{'Access-Control-Allow-Origin':'*'}}); });
+  for (const mode of ['architect','circle']) {
+    await page.goto('?solo=1');
+    await expect(page.locator('#solo-banner')).toBeVisible();
+    await expect(page.locator('#race-clock,#demo-banner,[data-race-entry]')).toHaveCount(3);
+    for(const id of ['#race-clock','#demo-banner','[data-race-entry]','#result']) await expect(page.locator(id)).toBeHidden();
+    await expect(page.locator('#staff-logo')).toBeDisabled();
+    if (mode==='architect') await page.locator('#solo-banner').screenshot({path:testInfo.outputPath('station05-solo-entry.png')});
+    await page.locator(`[data-mode=${mode}]`).click();
+    await expect(page.locator('#solo-roles')).toBeVisible();
+    await expect(page.locator(`#solo-${mode}`)).toBeVisible();
+    await page.locator(`#solo-${mode}`).screenshot({path:testInfo.outputPath(`station05-solo-${mode}.png`)});
+    if (mode==='architect') {
+      await page.locator('#diagram-toggle').click(); await expect(page.locator('#diagram')).toBeVisible();
+      await page.locator('#diagram-toggle').click(); await expect(page.locator('#diagram')).toBeHidden();
+    } else await page.locator('#draw').click();
+    await page.locator('#start').click();
+    await expect(page.locator('#rotate-roles')).toBeDisabled();
+    await page.clock.fastForward(mode==='architect' ? 120000 : 90000);
+    await page.locator('#rotate-roles').click();
+    await expect(page.locator('#round-label')).toContainText('סבב שני');
+    if(mode==='architect') { await page.locator('#diagram-toggle').click(); await expect(page.locator('#diagram')).toBeVisible(); }
+    else await expect(page.locator('#twist-text')).not.toBeEmpty();
+    await page.clock.fastForward(mode==='architect' ? 120000 : 90000);
+    await page.locator('#open-wrapup').click();
+    await expect(page.locator('#solo-wrapup')).toBeVisible();
+    await expect(page.locator('#unlock')).toBeDisabled();
+    await page.locator('#insight-1').fill('השוויתי רעיונות לפני הבחירה');
+    for(const check of await page.locator('[data-check]').all()) await check.check();
+    await page.locator('#unlock').click();
+    await expect(page.locator('#pass-code')).toHaveText('NIZ-5S2');
+    await expect(page.locator('#practice-05')).toBeVisible();
+    if(mode==='circle') {
+      const practice=page.locator('#practice-05'), repeat=practice.locator('#practice-revoice');
+      await practice.locator(':scope > summary').click();
+      await repeat.locator(':scope > summary').click();
+      await repeat.locator('[data-revoice=faithful]').click();
+      await expect(repeat.locator('#revoice-check')).toBeVisible();
+    }
+    await expect(page.locator('#progress-note')).toBeHidden();
+    await page.locator('#next').click();
+    await expect(page.locator('#trivia-dialog')).toBeVisible();
+    await page.locator('#trivia-options button').first().click();
+    await page.locator('#trivia-skip').click();
+    await expect(page.locator('#trivia-dialog')).toBeHidden();
+    expect(await page.evaluate(()=>Object.fromEntries(Object.entries(localStorage)))).toEqual(prior);
+  }
+  expect(requests).toEqual([]);
+  await page.locator('#solo-banner a').click();
+  await expect(page.locator('#solo-banner')).toBeHidden();
+  await expect(page.locator('[data-race-entry]')).toBeVisible();
+  await expect(page.locator('#race-clock')).toBeVisible();
+  expect(new URL(page.url()).searchParams.has('solo')).toBe(false);
+});
