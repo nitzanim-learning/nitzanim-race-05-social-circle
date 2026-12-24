@@ -1589,3 +1589,33 @@ test('optional reason question asks about the part, not the person',async({page,
   await summary.click();await reply('part').click();await guess('specific').click();await go.click();await expect(note).toContainText('נכון');
 });
 
+test('optional chain puts the three follow-ups in order',async({page,context},testInfo)=>{
+  await page.emulateMedia({reducedMotion:'reduce'});await open(page);
+  const panel=page.locator('#chain-order'),summary=panel.locator(':scope > summary');
+  await page.locator('[data-mode="circle"]').click();await summary.click();
+  const note=panel.getByRole('status'),next=panel.locator('#chain-next'),track=panel.locator('#chain-track'),go=panel.locator('#chain-go');
+  const one=key=>panel.locator(`[data-chain-first=${key}]`),two=key=>panel.locator(`[data-chain-second=${key}]`);
+  const data=await page.evaluate(()=>JSON.stringify(localStorage));
+  await expect(next).toBeHidden();await expect(track).toBeHidden();
+  if(testInfo.project.use.hasTouch)await one('back').tap();else await one('back').press('Enter');
+  await expect(next).toBeVisible();await expect(go).toBeDisabled();
+  await two('back').click();await expect(note).toContainText('כל צעד פעם אחת');await expect(go).toBeDisabled();
+  await two('example').click();await go.click();
+  await expect(track.locator('li')).toHaveCount(3);
+  await expect(track.locator('li').nth(0)).toHaveAttribute('data-chosen','true');
+  await expect(track.locator('li').nth(1)).toHaveAttribute('data-chosen','true');
+  await expect(track.locator('li').nth(2)).not.toHaveAttribute('data-chosen','true');
+  await expect(note).toContainText('נכון');
+  await one('reason').click();await expect(track).toBeHidden();await expect(go).toBeDisabled();
+  await two('back').click();await go.click();await expect(note).toContainText('לא בדיוק');
+  await expect(page.locator('#unlock')).toBeDisabled();await expect(page.locator('#checklist input:checked')).toHaveCount(0);
+  expect(await page.evaluate(()=>JSON.stringify(localStorage))).toBe(data);expect(posts).toEqual([]);
+  const audit=await new AxeBuilder({page}).include('#chain-order').withTags(['wcag2a','wcag2aa','wcag21a','wcag21aa']).analyze();
+  expect(audit.violations.map(({id})=>id)).toEqual([]);
+  await panel.screenshot({path:testInfo.outputPath('station-05-round54.png')});
+  await summary.click();await summary.click();await expect(note).toBeEmpty();await expect(track).toBeHidden();
+  await page.waitForFunction(async()=>Boolean(navigator.serviceWorker.controller&&await caches.match('./js/race-practice.js')));
+  await context.setOffline(true);await page.reload();await expect(page.locator('#station-splash')).toBeHidden();
+  if(!await summary.isVisible())await page.locator('[data-mode="circle"]').click();
+  await summary.click();await one('back').click();await two('example').click();await go.click();await expect(note).toContainText('נכון');
+});
