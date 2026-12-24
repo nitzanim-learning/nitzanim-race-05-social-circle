@@ -12,7 +12,7 @@
 <script src="./js/race-practice.js" defer></script>
 <script src="./js/race-assist.js"></script>
 <link rel="stylesheet" href="css/tokens.css?v=5">
-<link rel="stylesheet" href="style.css?v=29">
+<link rel="stylesheet" href="style.css?v=30">
 <link rel="stylesheet" href="css/v5.css">
 <script type="module" src="js/station-main.js"></script>
 
@@ -287,6 +287,24 @@
           </div>
           <p id="say-note" role="status" aria-atomic="true"></p>
           <p id="say-plan" hidden>ענת התכוונה לערימה הכחולה הקטנה. השאלה שלכם גילתה את ההבדל לפני שהתחלתם.</p>
+        </details>
+        <details class="more-panel" id="clarify-ask">
+          <summary>רשות: שאלת הבהרה במקום עצה</summary>
+          <p>נועם אומר: ״אני לא סגור על הטיול.״ בחרו תגובה, נחשו מה יקרה לשיחה, ואז בדקו. אפשר לדלג.</p>
+          <div class="clarify-choices" role="group" aria-label="בחירת תגובה לנועם">
+            <button class="button outline" type="button" data-clarify-reply="ask" aria-pressed="false">״אז אתה מתלבט אם לצאת לטיול? מה הדבר שהכי מטריד אותך?״</button>
+            <button class="button outline" type="button" data-clarify-reply="advice" aria-pressed="false">״תסע, זה כיף. מה יש להתלבט?״</button>
+          </div>
+          <div id="clarify-predict" hidden>
+            <p>מה יקרה אחרי התגובה שבחרתם?</p>
+            <div class="clarify-choices" role="group" aria-label="ניחוש מה יקרה">
+              <button class="button outline" type="button" data-clarify-guess="more" aria-pressed="false">נועם יפרט, והשיחה תמשיך</button>
+              <button class="button outline" type="button" data-clarify-guess="stop" aria-pressed="false">נועם יענה בקצרה ויעבור לנושא אחר</button>
+            </div>
+          </div>
+          <button class="button" type="button" id="clarify-go" disabled>בדקו את הניבוי</button>
+          <ol id="clarify-track" hidden></ol>
+          <p id="clarify-note" role="status" aria-atomic="true"></p>
         </details>
         <details class="more-panel" id="role-limit">
           <summary>רשות: איך אומרות ומקבלות ״לא״?</summary>

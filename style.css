@@ -339,3 +339,12 @@ main .hero{padding-block:1rem}
 #say-back button[aria-pressed='true'] { color: #fffdf4; background: #415239; border-color: #415239; }
 #say-back #say-note:not(:empty) { padding: .5rem .65rem; background: #eef1df; color: #263415; border-inline-start: 3px solid #5c724b; }
 #say-back #say-plan:not([hidden]) { padding: .5rem .65rem; border: 1px solid #9ba577; border-radius: .45rem; }
+
+/* R51 clarifying question panel */
+#clarify-ask .clarify-choices { display: flex; flex-wrap: wrap; gap: 6px; }
+#clarify-ask #clarify-predict[hidden] { display: none; }
+#clarify-ask #clarify-go { margin-block: .5rem; }
+#clarify-ask #clarify-track { display: grid; gap: .35rem; margin-block: .5rem; padding-inline-start: 1.2rem; }
+#clarify-ask #clarify-track li { border: 1px solid var(--line, rgba(0,0,0,.18)); border-radius: .4rem; padding: .4rem .6rem; }
+#clarify-ask #clarify-track li[data-chosen] { border-color: var(--clay-dark); font-weight: 700; }
+#clarify-ask #clarify-note:not(:empty) { padding: .5rem .65rem; border-inline-start: 3px solid var(--clay-dark); }
