@@ -131,7 +131,7 @@ test('guide long press and wrong/right code, offline refresh with full content',
   await scan(page);
 });
 
-test('eight unique peer cards, distinct insights, timer, rotation and normal finish', async ({page}) => {
+test('eight optional peer cards, one takeaway, timer, rotation and normal finish', async ({page}) => {
   test.setTimeout(40_000);
   await page.clock.install();
   await open(page);
@@ -140,6 +140,9 @@ test('eight unique peer cards, distinct insights, timer, rotation and normal fin
     await page.locator('[data-mode="circle"]').click();
     await page.locator('#open-wrapup').click();
   }
+  await expect(page.locator('#peer-draw')).toBeHidden();
+  await page.locator('#station-05-extras > summary').click();
+  await page.locator('#peer-extra > summary').click();
   const dealt = new Set();
   for (let index = 0; index < 8; index++) {
     await page.locator('#peer-draw').click();
@@ -149,6 +152,8 @@ test('eight unique peer cards, distinct insights, timer, rotation and normal fin
       const active = await page.locator('#peer-prompt').textContent();
       await page.reload();
       if (staged) await page.locator('#open-wrapup').click();
+      await page.locator('#station-05-extras > summary').click();
+      await page.locator('#peer-extra > summary').click();
       await expect(page.locator('#peer-prompt')).toHaveText(active);
     }
   }
@@ -156,11 +161,9 @@ test('eight unique peer cards, distinct insights, timer, rotation and normal fin
   const last = await page.locator('#peer-prompt').textContent();
   await page.locator('#peer-draw').click();
   await expect(page.locator('#peer-prompt')).not.toHaveText(last);
-  for (let index=0; index<3; index++) await page.locator(`[data-insight-toggle="${index}"]`).click();
-  await page.locator('#insight-1').fill('מצאנו תחביב משותף');
-  await page.locator('#insight-2').fill('מצאנו תחביב משותף!');
-  await expect(page.locator('#insight-error-2')).toBeVisible();
-  await page.locator('#insight-3').fill('יש לנו סבלנות');
+  await expect(page.locator('[data-insight-input]')).toHaveCount(1);
+  await page.locator('#insight-1').fill('12!');
+  await expect(page.locator('#insight-error-1')).toBeVisible();
   if (staged) await page.locator('#back-to-round').click();
   else await page.locator('[data-mode="circle"]').click();
   await page.locator('#draw').click();
@@ -177,13 +180,14 @@ test('eight unique peer cards, distinct insights, timer, rotation and normal fin
   if (staged) await page.locator('#open-wrapup').click();
   for (const box of await page.locator('[data-check]').all()) await box.check();
   await expect(page.locator('#unlock')).toBeDisabled();
-  await page.locator('#insight-2').fill('למדנו להקשיב לפני שמגיבות');
+  await expect(page.locator('#finish-note')).toContainText('כתבו משפט אחד');
+  await page.locator('#insight-1').fill('למדנו להקשיב לפני שמגיבות');
   await expect(page.locator('#unlock')).toBeEnabled();
   await page.reload();
   await expect(page.locator('#clock')).toHaveText(/0[12]:\d\d/);
   await expect(page.locator('#twist')).toBeVisible();
   if (staged) await page.locator('#open-wrapup').click();
-  await expect(page.locator('#insight-2')).toHaveValue('למדנו להקשיב לפני שמגיבות');
+  await expect(page.locator('#insight-1')).toHaveValue('למדנו להקשיב לפני שמגיבות');
   await page.locator('#unlock').click();
   await expect(page.locator('#pass-code')).toHaveText('NIZ-5S2');
   if (await page.locator('#global-count').count()) await expect.poll(() => posts).toEqual([{team_name:'קבוצה',station:5}]);
@@ -191,6 +195,7 @@ test('eight unique peer cards, distinct insights, timer, rotation and normal fin
 });
 
 test('V5 offline mystery storyteller, mobile swipe, no persistent answers', async ({page,context},testInfo) => {
+  test.setTimeout(65_000);
   await open(page);
   test.skip(!await page.locator('#mystery-dialog').count(), 'V5 assets staged only');
   await page.waitForFunction(async () => Boolean(navigator.serviceWorker.controller && await caches.match('./data/social-circle.json')));
@@ -201,6 +206,8 @@ test('V5 offline mystery storyteller, mobile swipe, no persistent answers', asyn
     await page.locator('[data-mode="circle"]').click();
     await page.locator('#open-wrapup').click();
   }
+  await page.locator('#station-05-extras > summary').click();
+  await page.locator('#peer-extra > summary').click();
   for (let i = 0; i < 8 && !await page.locator(staged ? '#mystery-more' : '#mystery-open').isVisible(); i++) {
     await page.locator('#peer-draw').click();
     await expect(page.locator('#peer-draw')).not.toHaveAttribute('aria-disabled','true');
@@ -308,6 +315,8 @@ test('V5 demo isolated, reduced motion and audio, bonus, hidden letter, trivia',
   await page.locator('#demo-play').click();
   await expect(page.locator('#circle')).toBeVisible();
   if (await page.locator('#open-wrapup').count()) await page.locator('#open-wrapup').click();
+  await page.locator('#station-05-extras > summary').click();
+  await page.locator('#peer-extra > summary').click();
   await page.locator('#peer-draw').click();
   await expect(page.locator('#peer-draw')).not.toHaveAttribute('aria-disabled','true');
   await page.locator('#demo-result').click();
@@ -1146,7 +1155,7 @@ test('optional coding handoff gives one spoken example without changing the fini
   const panel=page.locator('#coding-handoff'), summary=panel.locator(':scope > summary');
   await expect(panel).toBeHidden();
   const toWrap=async()=>{await page.locator('[data-mode="circle"]').click();await page.locator('#open-wrapup').click();};
-  await toWrap();await expect(summary).toBeVisible();
+  await toWrap();await page.locator('#station-05-extras > summary').click();await expect(summary).toBeVisible();
   const unlock=page.locator('#unlock'), checked=page.locator('#checklist input:checked');
   await expect(unlock).toBeDisabled();await expect(checked).toHaveCount(0);
   await summary.click();const tip=panel.getByRole('status');await expect(tip).toBeHidden();
@@ -1167,8 +1176,8 @@ test('optional coding handoff gives one spoken example without changing the fini
   await page.waitForFunction(async()=>Boolean(navigator.serviceWorker.controller&&await caches.match('./js/race-practice.js')));
   await context.setOffline(true);await page.reload();
   await expect(page.locator('#station-splash')).toBeHidden();
-  if(!await summary.isVisible())await page.locator('#open-wrapup').click();
-  await summary.click();await select('stuck').click();await expect(tip).toContainText('שינוי אחד בכל פעם');
+  if(!await page.locator('#station-05-extras > summary').isVisible())await page.locator('#open-wrapup').click();
+  await page.locator('#station-05-extras > summary').click();await summary.click();await select('stuck').click();await expect(tip).toContainText('שינוי אחד בכל פעם');
 });
 
 test('optional ways to participate support speaking, pointing, paper and passing',async({page,context},testInfo)=>{
@@ -1325,7 +1334,7 @@ test('optional contributions name two helpful actions without ranking teammates'
 test('optional decision recap leaves an open idea unresolved without changing completion',async({page,context},testInfo)=>{
   await page.emulateMedia({reducedMotion:'reduce'});await open(page);
   const panel=page.locator('#decision-recap'),summary=panel.locator(':scope > summary');await expect(panel).toBeHidden();
-  await page.locator('[data-mode="circle"]').click();await page.locator('#open-wrapup').click();await summary.click();
+  await page.locator('[data-mode="circle"]').click();await page.locator('#open-wrapup').click();await page.locator('#station-05-extras > summary').click();await summary.click();
   const check=panel.locator('#recap-check'),note=panel.getByRole('status');
   const choose=(item,kind)=>panel.locator(`[data-recap-card=${item}][data-recap-kind=${kind}]`);
   const data=await page.evaluate(()=>JSON.stringify(localStorage));await expect(check).toBeDisabled();
@@ -1344,8 +1353,8 @@ test('optional decision recap leaves an open idea unresolved without changing co
   await summary.click();await summary.click();await expect(check).toBeDisabled();await expect(note).toBeEmpty();
   await page.waitForFunction(async()=>Boolean(navigator.serviceWorker.controller&&await caches.match('./js/race-practice.js')));
   await context.setOffline(true);await page.reload();await expect(page.locator('#station-splash')).toBeHidden();
-  if(!await summary.isVisible())await page.locator('#open-wrapup').click();
-  await summary.click();await choose('one','decided').click();await choose('two','open').click();await check.click();await expect(note).toContainText('חידת קלפים');
+  if(!await page.locator('#station-05-extras > summary').isVisible())await page.locator('#open-wrapup').click();
+  await page.locator('#station-05-extras > summary').click();await summary.click();await choose('one','decided').click();await choose('two','open').click();await check.click();await expect(note).toContainText('חידת קלפים');
 });
 
 test('optional shared goal separates two proposals from their purpose',async({page,context},testInfo)=>{
@@ -1627,4 +1636,31 @@ test('optional chain puts the three follow-ups in order',async({page,context},te
   await context.setOffline(true);await page.reload();await expect(page.locator('#station-splash')).toBeHidden();
   if(!await summary.isVisible())await page.locator('[data-mode="circle"]').click();
   await summary.click();await one('back').click();await two('example').click();await go.click();await expect(note).toContainText('נכון');
+});
+
+
+test('short race route finishes after one takeaway without opening any extras', async ({page},testInfo) => {
+  await page.emulateMedia({reducedMotion:'reduce'});
+  await page.clock.install(); await open(page);
+  await expect(page.locator('#choice')).toContainText('עד 10 דקות');
+  await page.locator('[data-mode="architect"]').click();
+  await page.locator('#start').click();
+  await page.clock.fastForward(120_000);
+  await page.locator('#rotate-roles').click();
+  await page.clock.fastForward(120_000);
+  await page.locator('#open-wrapup').click();
+  await expect(page.locator('#peer-heading')).toBeFocused();
+  await expect(page.locator('#peer-draw')).toBeHidden();
+  await expect(page.locator('#station-05-extras')).not.toHaveAttribute('open','');
+  await expect(page.locator('#insight-1')).toBeVisible();
+  await page.locator('#insight-1').fill('חזרנו במילים שלנו לפני שציירנו');
+  for (const box of await page.locator('[data-check]').all()) await box.check();
+  await expect(page.locator('#unlock')).toBeEnabled();
+  await page.locator('#peer-discovery').scrollIntoViewIfNeeded();
+  await page.evaluate(()=>document.querySelector('#peer-discovery').scrollIntoView({block:'start'}));
+  await page.screenshot({path:testInfo.outputPath('station-05-r56.png')});
+  await page.locator('#unlock').click();
+  await expect(page.locator('#pass-code')).toHaveText('NIZ-5S2');
+  await expect(page.locator('#next')).toHaveAttribute('href',next);
+  if (await page.locator('#global-count').count()) await expect.poll(() => posts).toEqual([{team_name:'קבוצה',station:5}]);
 });
