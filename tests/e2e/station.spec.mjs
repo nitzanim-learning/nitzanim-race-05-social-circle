@@ -1422,3 +1422,29 @@ test('optional clear request lets a teammate respond and offers two alternatives
   if(!await summary.isVisible())await page.locator('[data-mode="circle"]').click();
   await summary.click();await start('clear').click();await next('near').click();await expect(result).toContainText('מספיק מקום לגיליון');
 });
+
+test('optional role limit accepts no without a reason or another task',async({page,context},testInfo)=>{
+  await page.emulateMedia({reducedMotion:'reduce'});await open(page);
+  const panel=page.locator('#role-limit'),summary=panel.locator(':scope > summary');
+  await page.locator('[data-mode="circle"]').click();await summary.click();
+  const why=panel.locator('#limit-why'),follow=panel.locator('#limit-follow'),note=panel.locator('#limit-note');
+  const answer=key=>panel.locator(`[data-limit-answer=${key}]`),response=key=>panel.locator(`[data-limit-follow=${key}]`);
+  const data=await page.evaluate(()=>JSON.stringify(localStorage));await expect(follow).toBeHidden();
+  if(testInfo.project.use.hasTouch)await answer('no').tap();else await answer('no').press('Enter');
+  await expect(why).toContainText('לא צריכה להסביר');await expect(follow).toBeVisible();
+  await response('pressure').click();await expect(note).toContainText('גם בלי לשאול למה');
+  await response('accept').click();await expect(note).toContainText('בלי לשבץ את נועה');
+  await answer('offer').click();await expect(note).toBeEmpty();await expect(why).toContainText('הצעה, לא תנאי');
+  await expect(response('accept')).toHaveAttribute('aria-pressed','false');
+  await response('accept').click();await expect(note).toContainText('אם ההצעה עדיין מתאימה לה');
+  await expect(page.locator('#unlock')).toBeDisabled();await expect(page.locator('#checklist input:checked')).toHaveCount(0);
+  expect(await page.evaluate(()=>JSON.stringify(localStorage))).toBe(data);expect(posts).toEqual([]);
+  const audit=await new AxeBuilder({page}).include('#role-limit').withTags(['wcag2a','wcag2aa','wcag21a','wcag21aa']).analyze();
+  expect(audit.violations.map(({id})=>id)).toEqual([]);
+  await panel.screenshot({path:testInfo.outputPath('station-05-round48.png')});
+  await summary.click();await summary.click();await expect(why).toBeEmpty();await expect(follow).toBeHidden();await expect(note).toBeEmpty();
+  await page.waitForFunction(async()=>Boolean(navigator.serviceWorker.controller&&await caches.match('./js/race-practice.js')));
+  await context.setOffline(true);await page.reload();await expect(page.locator('#station-splash')).toBeHidden();
+  if(!await summary.isVisible())await page.locator('[data-mode="circle"]').click();
+  await summary.click();await answer('no').click();await response('accept').click();await expect(note).toContainText('בלי לשבץ את נועה');
+});

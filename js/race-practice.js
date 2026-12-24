@@ -624,3 +624,32 @@ document.addEventListener('click', event => {
   panel.addEventListener('toggle',()=>{if(!panel.open)reset();});
   document.querySelectorAll('[data-mode]').forEach(button=>button.addEventListener('click',()=>{panel.open=false;reset();}));
 })();
+
+(() => {
+  const panel=document.getElementById('role-limit');
+  if(!panel)return;
+  const answers=[...panel.querySelectorAll('[data-limit-answer]')],follows=[...panel.querySelectorAll('[data-limit-follow]')];
+  const why=panel.querySelector('#limit-why'),follow=panel.querySelector('#limit-follow'),note=panel.querySelector('#limit-note');
+  const messages={no:'נועה ענתה בבירור. היא לא צריכה להסביר או להציע תפקיד אחר.',offer:'נועה אמרה לא להקראה. סידור הקלפים הוא הצעה, לא תנאי לקבלת התשובה שלה.'};
+  let answer='';
+  function mark(items,picked){items.forEach(button=>button.setAttribute('aria-pressed',String(button===picked)));}
+  function reset(){answer='';mark(answers,null);mark(follows,null);why.textContent='';follow.hidden=true;note.textContent='';}
+  function fit(el){
+    const top=document.querySelector('body > .race-return-map')?.getBoundingClientRect().top??innerHeight;
+    const shift=el.getBoundingClientRect().bottom-top+8;
+    if(shift>0)window.scrollBy({top:shift,behavior:'instant'});
+  }
+  answers.forEach(button=>button.addEventListener('click',()=>{
+    answer=button.dataset.limitAnswer;mark(answers,button);mark(follows,null);note.textContent='';why.textContent=messages[answer];follow.hidden=false;fit(follow);
+  }));
+  follows.forEach(button=>button.addEventListener('click',()=>{
+    if(!answer)return;
+    mark(follows,button);
+    if(button.dataset.limitFollow==='pressure')note.textContent='הצוות יכול לקבל את ה״לא״ גם בלי לשאול למה. אפשר להמשיך ולברר מי רוצה להקריא.';
+    else if(answer==='offer')note.textContent='אפשר לחפש מקריאה אחרת. אם סידור הקלפים עדיין נחוץ, בדקו עם נועה אם ההצעה עדיין מתאימה לה.';
+    else note.textContent='הצוות קיבל את התשובה בלי לבקש הסבר ובלי לשבץ את נועה בתפקיד אחר.';
+    fit(note);
+  }));
+  panel.addEventListener('toggle',()=>{if(!panel.open)reset();});
+  document.querySelectorAll('[data-mode]').forEach(button=>button.addEventListener('click',()=>{panel.open=false;reset();}));
+})();

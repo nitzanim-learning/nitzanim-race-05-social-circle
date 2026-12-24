@@ -264,6 +264,23 @@
           </dl>
           <p id="shared-criteria-note" role="status" aria-atomic="true"></p>
         </details>
+        <details class="more-panel" id="role-limit">
+          <summary>רשות: איך אומרות ומקבלות ״לא״?</summary>
+          <p>צוות דמיוני מחלק תפקידים במשחק קלפים. הצוות שואל את נועה אם היא רוצה להקריא את ההוראות. היא לא רוצה להקריא. בחרו מה היא תאמר. אפשר לדלג.</p>
+          <div class="limit-choices" role="group" aria-label="מה נועה יכולה לומר">
+            <button class="button outline" type="button" data-limit-answer="no" aria-pressed="false">אני לא רוצה להקריא.</button>
+            <button class="button outline" type="button" data-limit-answer="offer" aria-pressed="false">אני לא רוצה להקריא. אני יכולה לעזור לסדר את הקלפים.</button>
+          </div>
+          <p id="limit-why" role="status" aria-atomic="true"></p>
+          <div id="limit-follow" hidden>
+            <p>איך הצוות יכול להגיב?</p>
+            <div class="limit-choices" role="group" aria-label="איך הצוות מגיב לנועה">
+              <button class="button outline" type="button" data-limit-follow="accept" aria-pressed="false">הבנו. נשאל מי רוצה להקריא.</button>
+              <button class="button outline" type="button" data-limit-follow="pressure" aria-pressed="false">אבל קודם תסבירי למה את לא רוצה.</button>
+            </div>
+          </div>
+          <p id="limit-note" role="status" aria-atomic="true"></p>
+        </details>
         <details class="more-panel" id="clear-request">
           <summary>רשות: ממשפט מתוסכל לבקשה שאפשר לענות לה</summary>
           <p>צוות דמיוני מכין שלט. קופסת הצבעים עומדת במקום שבו ליה רוצה לפרוש גיליון גדול. מה ליה יכולה לומר? אפשר לדלג.</p>
