@@ -452,3 +452,29 @@ document.addEventListener('click', event => {
   panel.addEventListener('toggle',()=>{if(!panel.open)reset();});
   document.querySelectorAll('[data-mode]').forEach(button=>button.addEventListener('click',()=>{panel.open=false;reset();}));
 })();
+
+(() => {
+  const panel=document.getElementById('feedback-pair');
+  if(!panel)return;
+  const details=[...panel.querySelectorAll('[data-feedback-detail]')];
+  const next=[...panel.querySelectorAll('[data-feedback-next]')];
+  const check=panel.querySelector('#feedback-pair-check'),note=panel.querySelector('#feedback-pair-note');
+  let detail='',suggestion='';
+  function mark(group,picked){group.forEach(button=>button.setAttribute('aria-pressed',String(button===picked)));}
+  function update(){note.textContent='';check.disabled=!(detail&&suggestion);}
+  function reset(){detail='';suggestion='';mark(details,null);mark(next,null);update();}
+  details.forEach(button=>button.addEventListener('click',()=>{detail=button.dataset.feedbackDetail;mark(details,button);update();}));
+  next.forEach(button=>button.addEventListener('click',()=>{suggestion=button.dataset.feedbackNext;mark(next,button);update();}));
+  check.addEventListener('click',()=>{
+    if(!detail||!suggestion)return;
+    const nudges=[];
+    if(detail==='general')nudges.push('״יפה״ יכול לעודד. נסו גם לתאר מה רואים בטיוטה.');
+    if(suggestion==='general')nudges.push('״לשפר״ לא אומר מה לנסות. חפשו שינוי אחד שאפשר לבדוק.');
+    note.textContent=nudges.length?nudges.join(' '):'אפשר להגיד: ״אני רואה שלוש פעילויות, בלי סימון לסדר. אולי נוסיף מספר ליד כל פעילות לפי הסדר?״ אפשר גם לעבור.';
+    const top=document.querySelector('body > .race-return-map')?.getBoundingClientRect().top??innerHeight;
+    const shift=note.getBoundingClientRect().bottom-top+8;
+    if(shift>0)window.scrollBy({top:shift,behavior:'instant'});
+  });
+  panel.addEventListener('toggle',()=>{if(!panel.open)reset();});
+  document.querySelectorAll('[data-mode]').forEach(button=>button.addEventListener('click',()=>{panel.open=false;reset();}));
+})();
