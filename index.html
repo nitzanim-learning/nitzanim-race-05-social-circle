@@ -12,7 +12,7 @@
 <script src="./js/race-practice.js" defer></script>
 <script src="./js/race-assist.js"></script>
 <link rel="stylesheet" href="css/tokens.css?v=5">
-<link rel="stylesheet" href="style.css?v=25">
+<link rel="stylesheet" href="style.css?v=26">
 <link rel="stylesheet" href="css/v5.css">
 <script type="module" src="js/station-main.js"></script>
 
@@ -168,6 +168,16 @@
         <button class="button outline" type="button" data-handoff-answer="both" aria-pressed="false">״שני כרטיסים, ורק אחרי המספור.״</button>
       </div>
       <p id="handoff-note" role="status" aria-atomic="true"></p>
+    </details>
+    <details class="more-panel" id="notice-contribution">
+      <summary>רשות: מה כל אחת תרמה למשחק?</summary>
+      <p>צוות דמיוני הכין מסלול חידות. שתי חברות בצוות עזרו בדרכים שונות. בחרו פעולה וגלו איך היא עזרה לצוות.</p>
+      <p>אפשר לבדוק את שתיהן או לעבור. אין צורך להגיד משהו בקול.</p>
+      <div class="notice-actions" role="group" aria-label="שתי פעולות שעזרו לצוות">
+        <button class="button outline" type="button" data-notice-action="announce" aria-pressed="false">יעל הודיעה איפה מתחילים.</button>
+        <button class="button outline" type="button" data-notice-action="check" aria-pressed="false">רות בדקה את המעטפה והוסיפה רמז חסר.</button>
+      </div>
+      <p id="notice-result" role="status" aria-atomic="true"></p>
     </details>
   </section>
   <section class="sheet" id="play-sheet" aria-labelledby="round-label">

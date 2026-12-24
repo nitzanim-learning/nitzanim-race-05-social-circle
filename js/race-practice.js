@@ -500,3 +500,24 @@ document.addEventListener('click', event => {
   panel.addEventListener('toggle',()=>{if(!panel.open)reset();});
   document.querySelectorAll('[data-mode]').forEach(button=>button.addEventListener('click',()=>{panel.open=false;reset();}));
 })();
+
+(() => {
+  const panel=document.getElementById('notice-contribution');
+  if(!panel)return;
+  const choices=[...panel.querySelectorAll('[data-notice-action]')];
+  const note=panel.querySelector('#notice-result');
+  const replies={
+    announce:'״כשהודעת איפה מתחילים, כולן ידעו לאן לגשת כדי לפתור את החידה הראשונה.״',
+    check:'״כשהוספת את הרמז החסר, מי שפתרה את החידה קיבלה את כל המידע הדרוש.״'
+  };
+  function reset(){choices.forEach(button=>button.setAttribute('aria-pressed','false'));note.textContent='';}
+  choices.forEach(button=>button.addEventListener('click',()=>{
+    choices.forEach(choice=>choice.setAttribute('aria-pressed',String(choice===button)));
+    note.textContent=replies[button.dataset.noticeAction];
+    const top=document.querySelector('body > .race-return-map')?.getBoundingClientRect().top??innerHeight;
+    const shift=note.getBoundingClientRect().bottom-top+8;
+    if(shift>0)window.scrollBy({top:shift,behavior:'instant'});
+  }));
+  panel.addEventListener('toggle',()=>{if(!panel.open)reset();});
+  document.querySelectorAll('[data-mode]').forEach(button=>button.addEventListener('click',()=>{panel.open=false;reset();}));
+})();
