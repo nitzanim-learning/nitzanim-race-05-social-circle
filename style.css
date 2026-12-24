@@ -325,3 +325,11 @@ main .hero{padding-block:1rem}
 #role-limit button { min-height: 44px; max-width: 100%; text-align: start; }
 #role-limit button[aria-pressed='true'] { color: #fffdf4; background: #415239; border-color: #415239; }
 #role-limit [role='status']:not(:empty) { padding: .5rem .65rem; background: #eef1df; color: #263415; border-inline-start: 3px solid #5c724b; }
+
+#short-round .short-choices { display: flex; flex-wrap: wrap; gap: 6px; }
+#short-round button { min-height: 44px; max-width: 100%; text-align: start; }
+#short-round button[aria-pressed='true'] { color: #fffdf4; background: #415239; border-color: #415239; }
+#short-round-results { display: grid; gap: .4rem; margin-block: .6rem; }
+#short-round-results > div { border: 1px solid #9ba577; padding: .45rem .6rem; border-radius: .45rem; }
+#short-round-results dd { margin: .25rem 0 0; font-weight: 700; }
+#short-round-note:not(:empty) { padding: .5rem .65rem; background: #eef1df; color: #263415; border-inline-start: 3px solid #5c724b; }
