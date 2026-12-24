@@ -240,3 +240,14 @@ main .hero{padding-block:1rem}
 #team-voice-modes button[aria-pressed='true'] { color: #fffdf4; background: #415239; border-color: #415239; }
 #team-voice-tip { padding: 6px 9px; border-inline-start: 3px solid #4c6546; background: #e9ecd2; color: #293720; }
 #team-voice-tip:empty { display: none; }
+#shared-criteria { margin-block: 10px; padding-inline: 10px; color: #342c1e; }
+#shared-criteria[open] { padding-block-end: 7px; }
+#shared-criteria > summary { min-height: 44px; padding-block: 9px; }
+#shared-criteria .shared-criteria-choices { display: flex; flex-wrap: wrap; gap: 6px; }
+#shared-criteria button { min-height: 44px; }
+#shared-criteria button[aria-pressed='true'] { color: #fffdf4; background: #415239; border-color: #415239; }
+#shared-criteria-results { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(100%, 12rem),1fr)); gap: 6px; margin-block: 8px 5px; }
+#shared-criteria-results div { padding: 6px 9px; border: 1px solid #a5ac80; border-radius: 7px; background: #e9ecd2; color: #293720; }
+#shared-criteria-results dt { font-weight: 700; }
+#shared-criteria-results dd { margin: 0; }
+#shared-criteria-note:empty { display: none; }

@@ -402,3 +402,29 @@ document.addEventListener('click', event => {
   panel.addEventListener('toggle',()=>{if(!panel.open)reset();});
   document.querySelectorAll('[data-mode]').forEach(button=>button.addEventListener('click',()=>{panel.open=false;reset();}));
 })();
+
+(() => {
+  const panel=document.getElementById('shared-criteria');
+  if(!panel)return;
+  const buttons=[...panel.querySelectorAll('[data-shared-criterion]')];
+  const result=panel.querySelector('#shared-criteria-results'), note=panel.querySelector('#shared-criteria-note');
+  const paper=panel.querySelector('#criterion-paper'), board=panel.querySelector('#criterion-board');
+  const byCriterion={
+    time:['לא מתאים: קיפול הדף לוקח שתי דקות.','מתאים: השלט מהלוח מוכן בתוך דקה.','תחת תנאי הזמן, רק הלוח מתאים.'],
+    tools:['מתאים: הדף כבר על השולחן.','לא מתאים: הלוח נמצא בשולחן אחר.','תחת תנאי הציוד, רק הדף מתאים.']
+  };
+  function reset(){
+    result.hidden=true;note.textContent='';
+    buttons.forEach(button=>button.setAttribute('aria-pressed','false'));
+  }
+  buttons.forEach(button=>button.addEventListener('click',()=>{
+    buttons.forEach(choice=>choice.setAttribute('aria-pressed',String(choice===button)));
+    const [paperResult,boardResult,summary]=byCriterion[button.dataset.sharedCriterion];
+    paper.textContent=paperResult;board.textContent=boardResult;note.textContent=summary;result.hidden=false;
+    const top=document.querySelector('body > .race-return-map')?.getBoundingClientRect().top??innerHeight;
+    const shift=note.getBoundingClientRect().bottom-top+8;
+    if(shift>0)window.scrollBy({top:shift,behavior:'instant'});
+  }));
+  panel.addEventListener('toggle',()=>{if(!panel.open)reset();});
+  document.querySelectorAll('[data-mode]').forEach(button=>button.addEventListener('click',()=>{panel.open=false;reset();}));
+})();

@@ -12,7 +12,7 @@
 <script src="./js/race-practice.js" defer></script>
 <script src="./js/race-assist.js"></script>
 <link rel="stylesheet" href="css/tokens.css?v=5">
-<link rel="stylesheet" href="style.css?v=21">
+<link rel="stylesheet" href="style.css?v=22">
 <link rel="stylesheet" href="css/v5.css">
 <script type="module" src="js/station-main.js"></script>
 
@@ -210,6 +210,20 @@
             <details class="more-panel"><summary>מה משאירות מהתוכנית?</summary><p>״נשאיר את ___, כי זה עדיין עוזר ל___.״</p></details>
             <details class="more-panel"><summary>מה משנות בעקבות הטוויסט?</summary><p>״בגלל ___, נשנה את ___ כדי שגם ___ תוכל להשתתף.״</p></details>
           </div>
+        </details>
+        <details class="more-panel" id="shared-criteria">
+          <summary>רשות: השוו שתי הצעות לפי אותו כלל</summary>
+          <p>דוגמה דמיונית: צריך להכין שלט. קיפול דף שכבר על השולחן לוקח שתי דקות. להביא לוח מוכן משולחן אחר ולהשתמש בו לוקח דקה בסך הכול.</p>
+          <p>בחרו תנאי אחד ובדקו אותו בשתי ההצעות. אין הצעה אחת שמתאימה לכל תנאי.</p>
+          <div class="shared-criteria-choices" role="group" aria-label="בחרו תנאי להשוואת שתי הצעות">
+            <button class="button outline" type="button" data-shared-criterion="time" aria-pressed="false">השלט מוכן בתוך דקה</button>
+            <button class="button outline" type="button" data-shared-criterion="tools" aria-pressed="false">משתמשות רק במה שעל השולחן</button>
+          </div>
+          <dl id="shared-criteria-results" hidden>
+            <div><dt>מקפלות דף</dt><dd id="criterion-paper"></dd></div>
+            <div><dt>מביאות לוח</dt><dd id="criterion-board"></dd></div>
+          </dl>
+          <p id="shared-criteria-note" role="status" aria-atomic="true"></p>
         </details>
         <details id="puzzle-shelf" class="more-panel">
           <summary>משחקי רשות: סדר, רמזים ושאלות</summary>
