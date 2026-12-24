@@ -1321,3 +1321,29 @@ test('optional contributions name two helpful actions without ranking teammates'
   if(!await summary.isVisible())await page.locator('[data-mode="circle"]').click();
   await summary.click();await choose('check').click();await expect(note).toContainText('כשהוספת את הרמז החסר');
 });
+
+test('optional decision recap leaves an open idea unresolved without changing completion',async({page,context},testInfo)=>{
+  await page.emulateMedia({reducedMotion:'reduce'});await open(page);
+  const panel=page.locator('#decision-recap'),summary=panel.locator(':scope > summary');await expect(panel).toBeHidden();
+  await page.locator('[data-mode="circle"]').click();await page.locator('#open-wrapup').click();await summary.click();
+  const check=panel.locator('#recap-check'),note=panel.getByRole('status');
+  const choose=(item,kind)=>panel.locator(`[data-recap-card=${item}][data-recap-kind=${kind}]`);
+  const data=await page.evaluate(()=>JSON.stringify(localStorage));await expect(check).toBeDisabled();
+  if(testInfo.project.use.hasTouch)await choose('one','open').tap();else await choose('one','open').press('Enter');
+  await expect(check).toBeDisabled();await choose('two','decided').click();await check.click();
+  await expect(note).toContainText('על מה הצוות אמר שכבר הסכים');await expect(note).toContainText('עוד לא החליט להוסיף');
+  await choose('two','open').click();await expect(note).toBeEmpty();await check.click();
+  await expect(note).not.toContainText('עוד לא החליט להוסיף');
+  await choose('one','decided').click();await expect(choose('one','open')).toHaveAttribute('aria-pressed','false');await check.click();
+  await expect(note).toContainText('את רעיון המדבקות נוכל לבדוק בפעם הבאה');
+  await expect(page.locator('#unlock')).toBeDisabled();await expect(page.locator('#checklist input:checked')).toHaveCount(0);
+  expect(await page.evaluate(()=>JSON.stringify(localStorage))).toBe(data);expect(posts).toEqual([]);
+  const audit=await new AxeBuilder({page}).include('#decision-recap').withTags(['wcag2a','wcag2aa','wcag21a','wcag21aa']).analyze();
+  expect(audit.violations.map(({id})=>id)).toEqual([]);
+  await panel.screenshot({path:testInfo.outputPath('station-05-round44.png')});
+  await summary.click();await summary.click();await expect(check).toBeDisabled();await expect(note).toBeEmpty();
+  await page.waitForFunction(async()=>Boolean(navigator.serviceWorker.controller&&await caches.match('./js/race-practice.js')));
+  await context.setOffline(true);await page.reload();await expect(page.locator('#station-splash')).toBeHidden();
+  if(!await summary.isVisible())await page.locator('#open-wrapup').click();
+  await summary.click();await choose('one','decided').click();await choose('two','open').click();await check.click();await expect(note).toContainText('חידת קלפים');
+});
