@@ -739,3 +739,47 @@ document.addEventListener('click', event => {
   panel.addEventListener('toggle',()=>{if(!panel.open)reset();});
   document.querySelectorAll('[data-mode]').forEach(button=>button.addEventListener('click',()=>{panel.open=false;reset();}));
 })();
+
+(() => {
+  const panel=document.getElementById('example-ask');
+  if(!panel)return;
+  const replies=[...panel.querySelectorAll('[data-example-reply]')],guesses=[...panel.querySelectorAll('[data-example-guess]')];
+  const predict=panel.querySelector('#example-predict'),go=panel.querySelector('#example-go');
+  const track=panel.querySelector('#example-track'),note=panel.querySelector('#example-note');
+  const rows={
+    why:'״למה?״: נועם עונה ״ככה, פשוט גדול עלינו״, והשיחה נתקעת.',
+    example:'בקשה לדוגמה: נועם מספר מה קרה בטיול הקודם, והשיחה ממשיכה.'
+  };
+  const rule='בקשה לדוגמה נותנת לנועם משהו לספר, ולכן קל לו להמשיך. ״למה?״ לבדו דורש ממנו להצדיק את עצמו.';
+  function reset(){replies.forEach(b=>b.setAttribute('aria-pressed','false'));guesses.forEach(b=>b.setAttribute('aria-pressed','false'));predict.hidden=true;go.disabled=true;track.hidden=true;track.textContent='';note.textContent='';}
+  replies.forEach(button=>button.addEventListener('click',()=>{
+    replies.forEach(choice=>choice.setAttribute('aria-pressed',String(choice===button)));
+    guesses.forEach(choice=>choice.setAttribute('aria-pressed','false'));
+    predict.hidden=false;go.disabled=true;track.hidden=true;track.textContent='';note.textContent='';
+  }));
+  guesses.forEach(button=>button.addEventListener('click',()=>{
+    guesses.forEach(choice=>choice.setAttribute('aria-pressed',String(choice===button)));
+    go.disabled=false;
+  }));
+  go.addEventListener('click',()=>{
+    const reply=replies.find(b=>b.getAttribute('aria-pressed')==='true');
+    const guess=guesses.find(b=>b.getAttribute('aria-pressed')==='true');
+    if(!reply||!guess)return;
+    const chosen=reply.dataset.exampleReply;
+    track.textContent='';
+    Object.entries(rows).forEach(([key,text])=>{
+      const li=document.createElement('li');
+      li.textContent=text;
+      if(key===chosen)li.dataset.chosen='true';
+      track.append(li);
+    });
+    track.hidden=false;
+    const right=(chosen==='example'&&guess.dataset.exampleGuess==='story')||(chosen==='why'&&guess.dataset.exampleGuess==='short');
+    note.textContent=(right?'נכון. ':'לא בדיוק. ')+rule;
+    const top=document.querySelector('body > .race-return-map')?.getBoundingClientRect().top??innerHeight;
+    const shift=note.getBoundingClientRect().bottom-top+8;
+    if(shift>0)window.scrollBy({top:shift,behavior:'instant'});
+  });
+  panel.addEventListener('toggle',()=>{if(!panel.open)reset();});
+  document.querySelectorAll('[data-mode]').forEach(button=>button.addEventListener('click',()=>{panel.open=false;reset();}));
+})();
