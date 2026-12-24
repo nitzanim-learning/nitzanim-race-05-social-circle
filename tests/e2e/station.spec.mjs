@@ -1347,3 +1347,26 @@ test('optional decision recap leaves an open idea unresolved without changing co
   if(!await summary.isVisible())await page.locator('#open-wrapup').click();
   await summary.click();await choose('one','decided').click();await choose('two','open').click();await check.click();await expect(note).toContainText('חידת קלפים');
 });
+
+test('optional shared goal separates two proposals from their purpose',async({page,context},testInfo)=>{
+  await page.emulateMedia({reducedMotion:'reduce'});await open(page);
+  const panel=page.locator('#shared-goal'),summary=panel.locator(':scope > summary');
+  await page.locator('[data-mode="circle"]').click();await summary.click();
+  const choose=key=>panel.locator(`[data-shared-goal=${key}]`),note=panel.getByRole('status'),example=panel.locator('#shared-goal-example');
+  const data=await page.evaluate(()=>JSON.stringify(localStorage));await expect(example).toBeHidden();
+  if(testInfo.project.use.hasTouch)await choose('drawing').tap();else await choose('drawing').press('Enter');
+  await expect(note).toContainText('הדרך של ליה');await expect(example).toBeHidden();
+  await choose('lines').click();await expect(note).toContainText('הדרך של מאיה');await expect(choose('drawing')).toHaveAttribute('aria-pressed','false');
+  await choose('start').click();await expect(note).toContainText('המטרה של שתיהן');await expect(example).toContainText('הפכו קלף אחד');
+  await expect(choose('lines')).toHaveAttribute('aria-pressed','false');await expect(choose('start')).toHaveAttribute('aria-pressed','true');
+  await expect(page.locator('#unlock')).toBeDisabled();await expect(page.locator('#checklist input:checked')).toHaveCount(0);
+  expect(await page.evaluate(()=>JSON.stringify(localStorage))).toBe(data);expect(posts).toEqual([]);
+  const audit=await new AxeBuilder({page}).include('#shared-goal').withTags(['wcag2a','wcag2aa','wcag21a','wcag21aa']).analyze();
+  expect(audit.violations.map(({id})=>id)).toEqual([]);
+  await panel.screenshot({path:testInfo.outputPath('station-05-round45.png')});
+  await summary.click();await summary.click();await expect(note).toBeEmpty();await expect(example).toBeHidden();
+  await page.waitForFunction(async()=>Boolean(navigator.serviceWorker.controller&&await caches.match('./js/race-practice.js')));
+  await context.setOffline(true);await page.reload();await expect(page.locator('#station-splash')).toBeHidden();
+  if(!await summary.isVisible())await page.locator('[data-mode="circle"]').click();
+  await summary.click();await choose('start').click();await expect(example).toBeVisible();
+});
