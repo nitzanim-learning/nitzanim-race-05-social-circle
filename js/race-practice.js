@@ -596,3 +596,31 @@ document.addEventListener('click', event => {
   panel.addEventListener('toggle',()=>{if(!panel.open)reset();});
   document.querySelectorAll('[data-mode]').forEach(button=>button.addEventListener('click',()=>{panel.open=false;reset();}));
 })();
+
+(() => {
+  const panel=document.getElementById('clear-request');
+  if(!panel)return;
+  const starts=[...panel.querySelectorAll('[data-request-start]')],next=[...panel.querySelectorAll('[data-request-next]')];
+  const reply=panel.querySelector('#request-reply'),follow=panel.querySelector('#request-continue'),result=panel.querySelector('#request-result');
+  const replies={vague:'מאיה: ״מה צריך להזיז?״ התלונה לא אומרת מה לעשות.',clear:'מאיה: ״אני עוד משתמשת בצבעים. אפשר שהקופסה תישאר בהישג יד?״'};
+  const outcomes={near:'הצעת מקום אחר. בדקו אם הוא משאיר למאיה את הצבעים בהישג יד ולליה מספיק מקום לגיליון.',later:'הצעת זמן אחר. בדקו אם ליה יכולה לחכות עד שמאיה תסיים.'};
+  function mark(items,picked){items.forEach(button=>button.setAttribute('aria-pressed',String(button===picked)));}
+  function clearFollow(){mark(next,null);follow.hidden=true;result.textContent='';}
+  function reset(){mark(starts,null);reply.textContent='';clearFollow();}
+  function keepVisible(element){
+    const top=document.querySelector('body > .race-return-map')?.getBoundingClientRect().top??innerHeight;
+    const shift=element.getBoundingClientRect().bottom-top+8;
+    if(shift>0)window.scrollBy({top:shift,behavior:'instant'});
+  }
+  starts.forEach(button=>button.addEventListener('click',()=>{
+    const key=button.dataset.requestStart;
+    mark(starts,button);clearFollow();reply.textContent=replies[key];follow.hidden=key!=='clear';
+    keepVisible(follow.hidden?reply:follow);
+  }));
+  next.forEach(button=>button.addEventListener('click',()=>{
+    if(follow.hidden)return;
+    mark(next,button);result.textContent=outcomes[button.dataset.requestNext];keepVisible(result);
+  }));
+  panel.addEventListener('toggle',()=>{if(!panel.open)reset();});
+  document.querySelectorAll('[data-mode]').forEach(button=>button.addEventListener('click',()=>{panel.open=false;reset();}));
+})();
