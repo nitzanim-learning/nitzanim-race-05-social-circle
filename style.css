@@ -232,3 +232,11 @@ main .hero{padding-block:1rem}
 #coding-handoff button[aria-pressed='true'] { color: #fffdf4; background: #415239; border-color: #415239; }
 #coding-handoff-tip { padding: 6px 9px; border-inline-start: 3px solid #4c6546; background: #e9ecd2; color: #293720; }
 #coding-handoff-tip:empty { display: none; }
+#team-voice-modes { margin-block-start: 10px; padding-inline: 10px; color: #342c1e; }
+#team-voice-modes[open] { padding-block-end: 7px; }
+#team-voice-modes > summary { min-height: 44px; padding-block: 9px; }
+#team-voice-modes .voice-mode-choices { display: flex; flex-wrap: wrap; gap: 6px; margin-block-end: 6px; }
+#team-voice-modes button { min-height: 44px; }
+#team-voice-modes button[aria-pressed='true'] { color: #fffdf4; background: #415239; border-color: #415239; }
+#team-voice-tip { padding: 6px 9px; border-inline-start: 3px solid #4c6546; background: #e9ecd2; color: #293720; }
+#team-voice-tip:empty { display: none; }

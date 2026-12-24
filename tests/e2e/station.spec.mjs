@@ -1170,3 +1170,30 @@ test('optional coding handoff gives one spoken example without changing the fini
   if(!await summary.isVisible())await page.locator('#open-wrapup').click();
   await summary.click();await select('stuck').click();await expect(tip).toContainText('שינוי אחד בכל פעם');
 });
+
+test('optional ways to participate support speaking, pointing, paper and passing',async({page,context},testInfo)=>{
+  await page.emulateMedia({reducedMotion:'reduce'});await open(page);
+  const panel=page.locator('#team-voice-modes'), summary=panel.locator(':scope > summary');
+  await expect(panel).toBeHidden();
+  await page.locator('[data-mode="circle"]').click();await expect(summary).toBeVisible();
+  const start=page.locator('#start'), clock=page.locator('#clock');
+  const before=await clock.textContent();await expect(start).toBeEnabled();
+  const state=await page.evaluate(()=>JSON.stringify(localStorage));
+  await summary.click();const tip=panel.getByRole('status');await expect(tip).toBeHidden();
+  for(const [key,words] of [['say','משפט אחד'],['point','על אפשרות במסך'],['paper','על דף'],['pass','בלי לבקש הסבר']]){
+    const choice=panel.locator(`[data-voice-mode=${key}]`);
+    if(testInfo.project.use.hasTouch)await choice.tap();else await choice.press('Enter');
+    await expect(choice).toHaveAttribute('aria-pressed','true');await expect(tip).toContainText(words);
+    await expect(panel.locator('[aria-pressed=true]')).toHaveCount(1);
+  }
+  await expect(start).toBeEnabled();await expect(clock).toHaveText(before.trim());
+  expect(await page.evaluate(()=>JSON.stringify(localStorage))).toBe(state);expect(posts).toEqual([]);
+  const audit=await new AxeBuilder({page}).include('#team-voice-modes').withTags(['wcag2a','wcag2aa','wcag21a','wcag21aa']).analyze();
+  expect(audit.violations.map(({id})=>id)).toEqual([]);
+  await panel.screenshot({path:testInfo.outputPath('station-05-round38.png')});
+  await summary.click();await summary.click();await expect(tip).toBeHidden();
+  await page.waitForFunction(async()=>Boolean(navigator.serviceWorker.controller&&await caches.match('./js/race-practice.js')));
+  await context.setOffline(true);await page.reload();await expect(page.locator('#station-splash')).toBeHidden();
+  if(!await summary.isVisible())await page.locator('[data-mode="circle"]').click();
+  await summary.click();await panel.locator('[data-voice-mode=pass]').click();await expect(tip).toContainText('בלי לבקש הסבר');
+});
