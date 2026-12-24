@@ -284,3 +284,12 @@ main .hero{padding-block:1rem}
 #handoff-check button[aria-pressed='true'] { color: #fffdf4; background: #415239; border-color: #415239; }
 #handoff-note { padding: 6px 9px; border-inline-start: 3px solid #4c6546; background: #e9ecd2; color: #293720; }
 #handoff-note:empty { margin: 0; padding: 0; border: 0; }
+
+#notice-contribution { margin-block-start: 10px; padding-inline: 10px; color: #342c1e; }
+#notice-contribution[open] { padding-block-end: 7px; }
+#notice-contribution > summary { min-height: 44px; padding-block: 9px; }
+#notice-contribution .notice-actions { display: flex; flex-wrap: wrap; gap: 5px; }
+#notice-contribution button { min-height: 44px; text-align: start; }
+#notice-contribution button[aria-pressed='true'] { color: #fffdf4; background: #415239; border-color: #415239; }
+#notice-result { padding: 6px 9px; border-inline-start: 3px solid #4c6546; background: #e9ecd2; color: #293720; }
+#notice-result:empty { margin: 0; padding: 0; border: 0; }
