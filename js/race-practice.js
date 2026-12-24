@@ -695,3 +695,47 @@ document.addEventListener('click', event => {
   panel.addEventListener('toggle',()=>{if(!panel.open)reset();});
   document.querySelectorAll('[data-mode]').forEach(button=>button.addEventListener('click',()=>{panel.open=false;reset();}));
 })();
+
+(() => {
+  const panel=document.getElementById('clarify-ask');
+  if(!panel)return;
+  const replies=[...panel.querySelectorAll('[data-clarify-reply]')],guesses=[...panel.querySelectorAll('[data-clarify-guess]')];
+  const predict=panel.querySelector('#clarify-predict'),go=panel.querySelector('#clarify-go');
+  const track=panel.querySelector('#clarify-track'),note=panel.querySelector('#clarify-note');
+  const rows={
+    ask:'שאלת הבהרה: נועם מפרט מה מטריד אותו, והשיחה ממשיכה.',
+    advice:'עצה מיידית: נועם עונה ״נו, בסדר״ ועובר לנושא אחר.'
+  };
+  const rule='שאלת הבהרה טובה מחזירה את מה שהבנתם, ואז שואלת שאלה אחת שאי אפשר לענות עליה ב״כן״ או ״לא״.';
+  function reset(){replies.forEach(b=>b.setAttribute('aria-pressed','false'));guesses.forEach(b=>b.setAttribute('aria-pressed','false'));predict.hidden=true;go.disabled=true;track.hidden=true;track.textContent='';note.textContent='';}
+  replies.forEach(button=>button.addEventListener('click',()=>{
+    replies.forEach(choice=>choice.setAttribute('aria-pressed',String(choice===button)));
+    guesses.forEach(choice=>choice.setAttribute('aria-pressed','false'));
+    predict.hidden=false;go.disabled=true;track.hidden=true;track.textContent='';note.textContent='';
+  }));
+  guesses.forEach(button=>button.addEventListener('click',()=>{
+    guesses.forEach(choice=>choice.setAttribute('aria-pressed',String(choice===button)));
+    go.disabled=false;
+  }));
+  go.addEventListener('click',()=>{
+    const reply=replies.find(b=>b.getAttribute('aria-pressed')==='true');
+    const guess=guesses.find(b=>b.getAttribute('aria-pressed')==='true');
+    if(!reply||!guess)return;
+    const chosen=reply.dataset.clarifyReply;
+    track.textContent='';
+    Object.entries(rows).forEach(([key,text])=>{
+      const li=document.createElement('li');
+      li.textContent=text;
+      if(key===chosen)li.dataset.chosen='true';
+      track.append(li);
+    });
+    track.hidden=false;
+    const right=(chosen==='ask'&&guess.dataset.clarifyGuess==='more')||(chosen==='advice'&&guess.dataset.clarifyGuess==='stop');
+    note.textContent=(right?'נכון. ':'לא בדיוק. ')+rule;
+    const top=document.querySelector('body > .race-return-map')?.getBoundingClientRect().top??innerHeight;
+    const shift=note.getBoundingClientRect().bottom-top+8;
+    if(shift>0)window.scrollBy({top:shift,behavior:'instant'});
+  });
+  panel.addEventListener('toggle',()=>{if(!panel.open)reset();});
+  document.querySelectorAll('[data-mode]').forEach(button=>button.addEventListener('click',()=>{panel.open=false;reset();}));
+})();
