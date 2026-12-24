@@ -12,7 +12,7 @@
 <script src="./js/race-practice.js" defer></script>
 <script src="./js/race-assist.js"></script>
 <link rel="stylesheet" href="css/tokens.css?v=5">
-<link rel="stylesheet" href="style.css?v=31">
+<link rel="stylesheet" href="style.css?v=32">
 <link rel="stylesheet" href="css/v5.css">
 <script type="module" src="js/station-main.js"></script>
 
@@ -323,6 +323,24 @@
           <button class="button" type="button" id="example-go" disabled>בדקו את הניבוי</button>
           <ol id="example-track" hidden></ol>
           <p id="example-note" role="status" aria-atomic="true"></p>
+        </details>
+        <details class="more-panel" id="reason-ask">
+          <summary>רשות: אחרי הדוגמה, שואלים על הסיבה</summary>
+          <p>נועם סיפר על הטיול הקודם: ״הלכנו המון, והיה לנו רק עשר דקות לעצור.״ עכשיו אפשר לשאול על הסיבה. בחרו שאלה, נחשו מה יקרה, ואז בדקו. אפשר לדלג.</p>
+          <div class="clarify-choices" role="group" aria-label="בחירת שאלה על הסיבה">
+            <button class="button outline" type="button" data-reason-reply="part" aria-pressed="false">״מה היה החלק שהרגיש כבד שם?״</button>
+            <button class="button outline" type="button" data-reason-reply="blame" aria-pressed="false">״למה אתה חושב שהטיול גדול עלינו?״</button>
+          </div>
+          <div id="reason-predict" hidden>
+            <p>מה יקרה אחרי השאלה שבחרתם?</p>
+            <div class="clarify-choices" role="group" aria-label="ניחוש מה יקרה">
+              <button class="button outline" type="button" data-reason-guess="specific" aria-pressed="false">נועם יגיד איזה חלק בדיוק היה כבד, ואפשר יהיה לשנות אותו</button>
+              <button class="button outline" type="button" data-reason-guess="defend" aria-pressed="false">נועם יחזור על מה שאמר ויתגונן</button>
+            </div>
+          </div>
+          <button class="button" type="button" id="reason-go" disabled>בדקו את הניבוי</button>
+          <ol id="reason-track" hidden></ol>
+          <p id="reason-note" role="status" aria-atomic="true"></p>
         </details>
         <details class="more-panel" id="role-limit">
           <summary>רשות: איך אומרות ומקבלות ״לא״?</summary>

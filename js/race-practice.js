@@ -783,3 +783,48 @@ document.addEventListener('click', event => {
   panel.addEventListener('toggle',()=>{if(!panel.open)reset();});
   document.querySelectorAll('[data-mode]').forEach(button=>button.addEventListener('click',()=>{panel.open=false;reset();}));
 })();
+
+// Optional: after the example, ask about the reason without asking the person to justify themselves.
+(() => {
+  const panel=document.getElementById('reason-ask');
+  if(!panel)return;
+  const replies=[...panel.querySelectorAll('[data-reason-reply]')],guesses=[...panel.querySelectorAll('[data-reason-guess]')];
+  const predict=panel.querySelector('#reason-predict'),go=panel.querySelector('#reason-go');
+  const track=panel.querySelector('#reason-track'),note=panel.querySelector('#reason-note');
+  const rows={
+    part:'״מה היה החלק שהרגיש כבד שם?״: נועם אומר ״ההליכה הארוכה בין התחנות״, ואפשר לשנות אותה.',
+    blame:'״למה אתה חושב שהטיול גדול עלינו?״: נועם חוזר על ״כי הוא גדול עלינו״ ומתגונן.'
+  };
+  const rule='שאלה על החלק (מה) נותנת סיבה שאפשר לעבוד איתה. ״למה״ על האדם מבקש ממנו להצדיק את עצמו.';
+  function reset(){replies.forEach(b=>b.setAttribute('aria-pressed','false'));guesses.forEach(b=>b.setAttribute('aria-pressed','false'));predict.hidden=true;go.disabled=true;track.hidden=true;track.textContent='';note.textContent='';}
+  replies.forEach(button=>button.addEventListener('click',()=>{
+    replies.forEach(choice=>choice.setAttribute('aria-pressed',String(choice===button)));
+    guesses.forEach(choice=>choice.setAttribute('aria-pressed','false'));
+    predict.hidden=false;go.disabled=true;track.hidden=true;track.textContent='';note.textContent='';
+  }));
+  guesses.forEach(button=>button.addEventListener('click',()=>{
+    guesses.forEach(choice=>choice.setAttribute('aria-pressed',String(choice===button)));
+    go.disabled=false;
+  }));
+  go.addEventListener('click',()=>{
+    const reply=replies.find(b=>b.getAttribute('aria-pressed')==='true');
+    const guess=guesses.find(b=>b.getAttribute('aria-pressed')==='true');
+    if(!reply||!guess)return;
+    const chosen=reply.dataset.reasonReply;
+    track.textContent='';
+    Object.entries(rows).forEach(([key,text])=>{
+      const li=document.createElement('li');
+      li.textContent=text;
+      if(key===chosen)li.dataset.chosen='true';
+      track.append(li);
+    });
+    track.hidden=false;
+    const right=(chosen==='part'&&guess.dataset.reasonGuess==='specific')||(chosen==='blame'&&guess.dataset.reasonGuess==='defend');
+    note.textContent=(right?'נכון. ':'לא בדיוק. ')+rule;
+    const top=document.querySelector('body > .race-return-map')?.getBoundingClientRect().top??innerHeight;
+    const shift=note.getBoundingClientRect().bottom-top+8;
+    if(shift>0)window.scrollBy({top:shift,behavior:'instant'});
+  });
+  panel.addEventListener('toggle',()=>{if(!panel.open)reset();});
+  document.querySelectorAll('[data-mode]').forEach(button=>button.addEventListener('click',()=>{panel.open=false;reset();}));
+})();

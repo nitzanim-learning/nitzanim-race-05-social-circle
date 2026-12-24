@@ -1,7 +1,7 @@
 const PREFIX = 'nitzanim_v1_station05_shell_';
-const CACHE = `${PREFIX}v66`;
+const CACHE = `${PREFIX}v67`;
 const DATA = './data/social-circle.json';
-const SHELL = ['./', './index.html', './style.css?v=31', './css/tokens.css?v=5', './css/v5.css', './js/station-main.js', './js/v5-base.js', './js/v5-extras.js', './js/v5-progress.js', './data/progress-v5.json', './js/gatekeeper.js', './js/timer.js', './assets/nitzi.svg', './css/race-free-entry.css', './css/race-assist.css', './js/race-assist.js', './css/race-practice.css', './js/race-practice.js', './js/race-free-entry.js', './css/nitzanim-official.png', './assets/secular-one-hebrew.woff2', './assets/secular-one-latin.woff2'];
+const SHELL = ['./', './index.html', './style.css?v=32', './css/tokens.css?v=5', './css/v5.css', './js/station-main.js', './js/v5-base.js', './js/v5-extras.js', './js/v5-progress.js', './data/progress-v5.json', './js/gatekeeper.js', './js/timer.js', './assets/nitzi.svg', './css/race-free-entry.css', './css/race-assist.css', './js/race-assist.js', './css/race-practice.css', './js/race-practice.js', './js/race-free-entry.js', './css/nitzanim-official.png', './assets/secular-one-hebrew.woff2', './assets/secular-one-latin.woff2'];
 const absolute = path => new URL(path, self.registration.scope).href;
 const versioned = new Set(SHELL.map(absolute));
 const homePaths = new Set(['./', './index.html'].map(path => new URL(path, self.registration.scope).pathname));
