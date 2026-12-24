@@ -1225,3 +1225,27 @@ test('optional same criterion compares both proposals without changing the round
   if(!await summary.isVisible())await page.locator('[data-mode="circle"]').click();
   await summary.click();await time.click();await expect(note).toContainText('רק הלוח מתאים');
 });
+
+test('optional sign check uses a fictional next action rather than yes or no',async({page,context},testInfo)=>{
+  await page.emulateMedia({reducedMotion:'reduce'});await open(page);
+  const panel=page.locator('#sign-check'),summary=panel.locator(':scope > summary');await expect(panel).toBeHidden();
+  await page.locator('[data-mode="circle"]').click();await summary.click();
+  const reply=panel.getByRole('status'),revision=panel.locator('#sign-check-revision');await expect(revision).toBeHidden();
+  const start=page.locator('#start'),clock=page.locator('#clock');const before=await clock.textContent();
+  const data=await page.evaluate(()=>JSON.stringify(localStorage));
+  const clear=panel.locator('[data-sign-question=clear]'),action=panel.locator('[data-sign-question=action]');
+  if(testInfo.project.use.hasTouch)await clear.tap();else await clear.press('Enter');
+  await expect(reply).toContainText('עדיין אי אפשר לדעת');await expect(revision).toBeHidden();
+  await action.click();await expect(clear).toHaveAttribute('aria-pressed','false');
+  await expect(reply).toContainText('אני לא יודעת איפה להשאיר');await expect(revision).toContainText('בתיבה משמאל');
+  await expect(start).toBeEnabled();await expect(clock).toHaveText(before.trim());
+  expect(await page.evaluate(()=>JSON.stringify(localStorage))).toBe(data);expect(posts).toEqual([]);
+  const audit=await new AxeBuilder({page}).include('#sign-check').withTags(['wcag2a','wcag2aa','wcag21a','wcag21aa']).analyze();
+  expect(audit.violations.map(({id})=>id)).toEqual([]);
+  await panel.screenshot({path:testInfo.outputPath('station-05-round40.png')});
+  await summary.click();await summary.click();await expect(revision).toBeHidden();await expect(action).toHaveAttribute('aria-pressed','false');
+  await page.waitForFunction(async()=>Boolean(navigator.serviceWorker.controller&&await caches.match('./js/race-practice.js')));
+  await context.setOffline(true);await page.reload();await expect(page.locator('#station-splash')).toBeHidden();
+  if(!await summary.isVisible())await page.locator('[data-mode="circle"]').click();
+  await summary.click();await action.click();await expect(revision).toContainText('בתיבה משמאל');
+});
