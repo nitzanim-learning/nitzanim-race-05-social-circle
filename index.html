@@ -12,7 +12,7 @@
 <script src="./js/race-practice.js" defer></script>
 <script src="./js/race-assist.js"></script>
 <link rel="stylesheet" href="css/tokens.css?v=5">
-<link rel="stylesheet" href="style.css?v=32">
+<link rel="stylesheet" href="style.css?v=33">
 <link rel="stylesheet" href="css/v5.css">
 <script type="module" src="js/station-main.js"></script>
 
@@ -341,6 +341,26 @@
           <button class="button" type="button" id="reason-go" disabled>בדקו את הניבוי</button>
           <ol id="reason-track" hidden></ol>
           <p id="reason-note" role="status" aria-atomic="true"></p>
+        </details>
+        <details class="more-panel" id="chain-order">
+          <summary>רשות: שלושת הצעדים ברצף אחד</summary>
+          <p>נועם אומר: ״אני חושב שהטיול הזה גדול עלינו.״ יש שלושה צעדים בשיחה: לחזור על מה שהבנתם, לבקש דוגמה, ולשאול על הסיבה. בחרו מה בא ראשון ומה אחר כך, ואז בדקו. אפשר לדלג.</p>
+          <div class="clarify-choices" role="group" aria-label="מה הצעד הראשון">
+            <button class="button outline" type="button" data-chain-first="back" aria-pressed="false">לחזור על מה שהבנתם</button>
+            <button class="button outline" type="button" data-chain-first="example" aria-pressed="false">לבקש דוגמה</button>
+            <button class="button outline" type="button" data-chain-first="reason" aria-pressed="false">לשאול על הסיבה</button>
+          </div>
+          <div id="chain-next" hidden>
+            <p>ומה הצעד שאחריו?</p>
+            <div class="clarify-choices" role="group" aria-label="מה הצעד השני">
+              <button class="button outline" type="button" data-chain-second="back" aria-pressed="false">לחזור על מה שהבנתם</button>
+              <button class="button outline" type="button" data-chain-second="example" aria-pressed="false">לבקש דוגמה</button>
+              <button class="button outline" type="button" data-chain-second="reason" aria-pressed="false">לשאול על הסיבה</button>
+            </div>
+          </div>
+          <button class="button" type="button" id="chain-go" disabled>בדקו את הרצף</button>
+          <ol id="chain-track" hidden></ol>
+          <p id="chain-note" role="status" aria-atomic="true"></p>
         </details>
         <details class="more-panel" id="role-limit">
           <summary>רשות: איך אומרות ומקבלות ״לא״?</summary>
