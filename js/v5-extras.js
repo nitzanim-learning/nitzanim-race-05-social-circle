@@ -251,10 +251,10 @@ function setupTrivia(isDemo) {
   next.addEventListener('auxclick', event => { if (isDemo()) event.preventDefault(); });
 }
 
-export function setupExtras(isDemo) {
+export function setupExtras(isDemo, solo = false) {
   const updateTeam = () => {
     const greeting = $('team-greeting');
-    const name = raceName();
+    const name = solo ? '' : raceName();
     const text = name ? `צוות ${name}, ניצי מחכה לכן במעגל!` : 'ניצי פה איתכן. מוכנות לגלות משהו חדש?';
     if (greeting.textContent !== text) greeting.textContent = text;
     const raw = name && name === local('nitzanim_v1_hub_registered_team') && local('nitzanim_v1_start_time');

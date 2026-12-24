@@ -1,7 +1,7 @@
 (() => {
   'use strict';
   const root = document.querySelector('[data-race-entry]');
-  if (!root || window.top !== window.self) { if (root) root.hidden = true; return; }
+  if (!root || window.top !== window.self || new URLSearchParams(location.search).get('solo') === '1') { if (root) root.hidden = true; return; }
   const config = {"projectUrl": "https://dqskpereaqhyyqgpgmkz.supabase.co/", "key": "sb_publishable_a5njpQB-JT1mu4XW_8jHSw_cD2bUQ7f"};
   const prefix = 'nitzanim_v1_';
   const marker = 'hub_registered_team';
