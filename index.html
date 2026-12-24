@@ -12,7 +12,7 @@
 <script src="./js/race-practice.js" defer></script>
 <script src="./js/race-assist.js"></script>
 <link rel="stylesheet" href="css/tokens.css?v=5">
-<link rel="stylesheet" href="style.css?v=22">
+<link rel="stylesheet" href="style.css?v=23">
 <link rel="stylesheet" href="css/v5.css">
 <script type="module" src="js/station-main.js"></script>
 
@@ -224,6 +224,21 @@
             <div><dt>מביאות לוח</dt><dd id="criterion-board"></dd></div>
           </dl>
           <p id="shared-criteria-note" role="status" aria-atomic="true"></p>
+        </details>
+        <details class="more-panel" id="sign-check">
+          <summary>רשות: בדקו מה השלט אומר לעשות</summary>
+          <p>מבקרת בסיפור דמיוני צריכה להשאיר מעטפה. ליד המסדרון היא רואה שלט:</p>
+          <p class="sign-example"><strong>מעטפות</strong> <span role="img" aria-label="חץ שמאלה">←</span></p>
+          <p>בחרו שאלה שתעזור לכן לבדוק מה היא הבינה מהשלט.</p>
+          <div class="sign-choices" role="group" aria-label="שאלות לבדיקה מול המבקרת">
+            <button class="button outline" type="button" data-sign-question="clear" aria-pressed="false">השלט ברור לך?</button>
+            <button class="button outline" type="button" data-sign-question="action" aria-pressed="false">מה תעשי עם המעטפה?</button>
+          </div>
+          <p id="sign-check-reply" role="status" aria-atomic="true"></p>
+          <div id="sign-check-revision" hidden>
+            <p>השאלה גילתה מה חסר: היה ברור לאיזה כיוון ללכת, אבל לא מה לעשות שם.</p>
+            <p class="sign-example"><strong>שלט שמציין גם פעולה:</strong> השאירו את המעטפה בתיבה משמאל.</p>
+          </div>
         </details>
         <details id="puzzle-shelf" class="more-panel">
           <summary>משחקי רשות: סדר, רמזים ושאלות</summary>
