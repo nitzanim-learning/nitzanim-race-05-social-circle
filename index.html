@@ -12,7 +12,7 @@
 <script src="./js/race-practice.js" defer></script>
 <script src="./js/race-assist.js"></script>
 <link rel="stylesheet" href="css/tokens.css?v=5">
-<link rel="stylesheet" href="style.css?v=23">
+<link rel="stylesheet" href="style.css?v=24">
 <link rel="stylesheet" href="css/v5.css">
 <script type="module" src="js/station-main.js"></script>
 
@@ -139,6 +139,21 @@
         <button type="button" class="button outline" data-voice-mode="pass" aria-pressed="false">לעבור</button>
       </div>
       <p id="team-voice-tip" role="status" aria-atomic="true"></p>
+    </details>
+    <details class="more-panel" id="feedback-pair">
+      <summary>רשות: בנו תגובה שעוזרת בניסיון הבא</summary>
+      <p>צוות דמיוני הכין טיוטה ללוח פעילויות. מישהי בצוות שואלת: ״איך נדע מאיפה להתחיל?״</p>
+      <p class="feedback-draft"><strong>בטיוטה:</strong> ציור, חידה, משחק. אין מספרים או חצים.</p>
+      <fieldset><legend>בחרו משפט על הטיוטה</legend><div class="feedback-choices">
+        <button class="button outline" type="button" data-feedback-detail="general" aria-pressed="false">הטיוטה נראית יפה.</button>
+        <button class="button outline" type="button" data-feedback-detail="specific" aria-pressed="false">אני רואה שלוש פעילויות, בלי סימון לסדר.</button>
+      </div></fieldset>
+      <fieldset><legend>בחרו הצעה שאפשר לנסות</legend><div class="feedback-choices">
+        <button class="button outline" type="button" data-feedback-next="specific" aria-pressed="false">אולי נוסיף מספר ליד כל פעילות לפי הסדר?</button>
+        <button class="button outline" type="button" data-feedback-next="general" aria-pressed="false">כדאי לשפר את הלוח.</button>
+      </div></fieldset>
+      <button class="button outline" type="button" id="feedback-pair-check" disabled>בדקו את השילוב</button>
+      <p id="feedback-pair-note" role="status" aria-atomic="true"></p>
     </details>
   </section>
   <section class="sheet" id="play-sheet" aria-labelledby="round-label">

@@ -261,3 +261,14 @@ main .hero{padding-block:1rem}
 #sign-check .sign-example { width: fit-content; max-width: 100%; padding: 6px 9px; border-radius: 7px; border: 1px solid #a5ac80; background: #e9ecd2; color: #293720; }
 #sign-check-reply { margin-block: 8px 5px; padding-inline-start: 8px; border-inline-start: 3px solid #4c6546; }
 #sign-check-reply:empty, #sign-check-revision[hidden] { display: none; }
+
+#feedback-pair { margin-block-start: 10px; padding-inline: 10px; color: #342c1e; }
+#feedback-pair[open] { padding-block-end: 7px; }
+#feedback-pair > summary { min-height: 44px; padding-block: 9px; }
+#feedback-pair fieldset { min-inline-size: 0; padding: .35rem .5rem; margin: 0 0 .5rem; border: 1px solid #a5ac80; border-radius: 7px; }
+#feedback-pair legend { padding-inline: .25rem; font-weight: 700; }
+#feedback-pair .feedback-choices { display: flex; flex-wrap: wrap; gap: 6px; }
+#feedback-pair button { min-height: 44px; text-align: start; }
+#feedback-pair button[aria-pressed='true'] { color: #fffdf4; background: #415239; border-color: #415239; }
+#feedback-pair .feedback-draft, #feedback-pair-note { padding: 6px 9px; border-inline-start: 3px solid #4c6546; background: #e9ecd2; color: #293720; }
+#feedback-pair-note:empty { margin: 0; padding: 0; border: 0; }
