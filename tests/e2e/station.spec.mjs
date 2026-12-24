@@ -1497,3 +1497,34 @@ test('optional say-back reply checks the plan before work starts',async({page,co
   if(!await summary.isVisible())await page.locator('[data-mode="circle"]').click();
   await summary.click();await reply('echo').click();await expect(note).toContainText('בלי עבודה כפולה');
 });
+
+test('optional clarifying question checks what keeps the talk going',async({page,context},testInfo)=>{
+  await page.emulateMedia({reducedMotion:'reduce'});await open(page);
+  const panel=page.locator('#clarify-ask'),summary=panel.locator(':scope > summary');
+  await page.locator('[data-mode="circle"]').click();await summary.click();
+  const note=panel.getByRole('status'),predict=panel.locator('#clarify-predict'),track=panel.locator('#clarify-track'),go=panel.locator('#clarify-go');
+  const reply=key=>panel.locator(`[data-clarify-reply=${key}]`),guess=key=>panel.locator(`[data-clarify-guess=${key}]`);
+  const data=await page.evaluate(()=>JSON.stringify(localStorage));
+  await expect(predict).toBeHidden();await expect(track).toBeHidden();
+  if(testInfo.project.use.hasTouch)await reply('ask').tap();else await reply('ask').press('Enter');
+  await expect(predict).toBeVisible();await expect(go).toBeDisabled();
+  if(testInfo.project.use.hasTouch)await guess('more').tap();else await guess('more').press('Enter');
+  await go.click();
+  await expect(track.locator('li')).toHaveCount(2);
+  await expect(track.locator('li').first()).toContainText('שאלת הבהרה');
+  await expect(track.locator('li').nth(1)).toContainText('עצה מיידית');
+  await expect(track.locator('li').first()).toHaveAttribute('data-chosen','true');
+  await expect(note).toContainText('נכון');
+  await reply('advice').click();await expect(track).toBeHidden();await expect(go).toBeDisabled();
+  await guess('more').click();await go.click();await expect(note).toContainText('לא בדיוק');
+  await expect(page.locator('#unlock')).toBeDisabled();await expect(page.locator('#checklist input:checked')).toHaveCount(0);
+  expect(await page.evaluate(()=>JSON.stringify(localStorage))).toBe(data);expect(posts).toEqual([]);
+  const audit=await new AxeBuilder({page}).include('#clarify-ask').withTags(['wcag2a','wcag2aa','wcag21a','wcag21aa']).analyze();
+  expect(audit.violations.map(({id})=>id)).toEqual([]);
+  await panel.screenshot({path:testInfo.outputPath('station-05-round51.png')});
+  await summary.click();await summary.click();await expect(note).toBeEmpty();await expect(track).toBeHidden();
+  await page.waitForFunction(async()=>Boolean(navigator.serviceWorker.controller&&await caches.match('./js/race-practice.js')));
+  await context.setOffline(true);await page.reload();await expect(page.locator('#station-splash')).toBeHidden();
+  if(!await summary.isVisible())await page.locator('[data-mode="circle"]').click();
+  await summary.click();await reply('ask').click();await guess('more').click();await go.click();await expect(note).toContainText('נכון');
+});
