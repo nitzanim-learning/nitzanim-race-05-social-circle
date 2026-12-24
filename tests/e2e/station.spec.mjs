@@ -1249,3 +1249,29 @@ test('optional sign check uses a fictional next action rather than yes or no',as
   if(!await summary.isVisible())await page.locator('[data-mode="circle"]').click();
   await summary.click();await action.click();await expect(revision).toContainText('בתיבה משמאל');
 });
+
+test('optional feedback pair joins an observation with an actionable suggestion',async({page,context},testInfo)=>{
+  await page.emulateMedia({reducedMotion:'reduce'});await open(page);await page.locator('[data-mode="circle"]').click();
+  const panel=page.locator('#feedback-pair'),summary=panel.locator(':scope > summary');await summary.click();
+  const note=panel.locator('#feedback-pair-note'),check=panel.locator('#feedback-pair-check');await expect(check).toBeDisabled();
+  const d=mode=>panel.locator(`[data-feedback-detail=${mode}]`),n=mode=>panel.locator(`[data-feedback-next=${mode}]`);
+  const data=await page.evaluate(()=>JSON.stringify(localStorage));
+  const initial=await page.locator('#clock').textContent();
+  if(testInfo.project.use.hasTouch)await n('general').tap();else await n('general').press('Enter');
+  await expect(check).toBeDisabled();await d('general').click();await check.click();
+  await expect(note).toContainText('יכול לעודד');await expect(note).toContainText('שינוי אחד שאפשר לבדוק');
+  await d('specific').click();await expect(note).toBeEmpty();await check.click();
+  await expect(note).not.toContainText('יכול לעודד');await expect(note).toContainText('שינוי אחד שאפשר לבדוק');
+  await n('specific').click();await expect(n('general')).toHaveAttribute('aria-pressed','false');await check.click();
+  await expect(note).toContainText('בלי סימון לסדר');await expect(note).toContainText('נוסיף מספר');
+  await expect(page.locator('#start')).toBeEnabled();await expect(page.locator('#clock')).toHaveText(initial.trim());
+  expect(await page.evaluate(()=>JSON.stringify(localStorage))).toBe(data);expect(posts).toEqual([]);
+  const audit=await new AxeBuilder({page}).include('#feedback-pair').withTags(['wcag2a','wcag2aa','wcag21a','wcag21aa']).analyze();
+  expect(audit.violations.map(({id})=>id)).toEqual([]);
+  await panel.screenshot({path:testInfo.outputPath('station-05-round41.png')});
+  await summary.click();await summary.click();await expect(check).toBeDisabled();await expect(note).toBeEmpty();
+  await page.waitForFunction(async()=>Boolean(navigator.serviceWorker.controller&&await caches.match('./js/race-practice.js')));
+  await context.setOffline(true);await page.reload();await expect(page.locator('#station-splash')).toBeHidden();
+  if(!await summary.isVisible())await page.locator('[data-mode="circle"]').click();
+  await summary.click();await d('specific').click();await n('specific').click();await check.click();await expect(note).toContainText('נוסיף מספר');
+});
