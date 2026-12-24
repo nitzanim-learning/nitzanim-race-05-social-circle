@@ -547,3 +547,26 @@ document.addEventListener('click', event => {
   panel.addEventListener('toggle',()=>{if(!panel.open)reset();});
   document.getElementById('back-to-round')?.addEventListener('click',()=>{panel.open=false;reset();});
 })();
+
+(() => {
+  const panel=document.getElementById('shared-goal');
+  if(!panel)return;
+  const choices=[...panel.querySelectorAll('[data-shared-goal]')];
+  const note=panel.querySelector('#shared-goal-note'),example=panel.querySelector('#shared-goal-example');
+  const replies={
+    drawing:'ציור הוא הדרך של ליה. בשביל מה ליה ומאיה מציעות להשאיר משהו?',
+    lines:'שלוש שורות הן הדרך של מאיה. מה שתי ההצעות אמורות לאפשר?',
+    start:'זו המטרה של שתיהן. ציור ושלוש שורות הן שתי דרכים להגיע אליה.'
+  };
+  function reset(){choices.forEach(button=>button.setAttribute('aria-pressed','false'));note.textContent='';example.hidden=true;}
+  choices.forEach(button=>button.addEventListener('click',()=>{
+    const key=button.dataset.sharedGoal;
+    choices.forEach(choice=>choice.setAttribute('aria-pressed',String(choice===button)));
+    note.textContent=replies[key];example.hidden=key!=='start';
+    const top=document.querySelector('body > .race-return-map')?.getBoundingClientRect().top??innerHeight;
+    const shift=(example.hidden?note:example).getBoundingClientRect().bottom-top+8;
+    if(shift>0)window.scrollBy({top:shift,behavior:'instant'});
+  }));
+  panel.addEventListener('toggle',()=>{if(!panel.open)reset();});
+  document.querySelectorAll('[data-mode]').forEach(button=>button.addEventListener('click',()=>{panel.open=false;reset();}));
+})();
