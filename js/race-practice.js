@@ -828,3 +828,51 @@ document.addEventListener('click', event => {
   panel.addEventListener('toggle',()=>{if(!panel.open)reset();});
   document.querySelectorAll('[data-mode]').forEach(button=>button.addEventListener('click',()=>{panel.open=false;reset();}));
 })();
+// Optional: the three follow-ups as one ordered chain.
+(() => {
+  const panel=document.getElementById('chain-order');
+  if(!panel)return;
+  const first=[...panel.querySelectorAll('[data-chain-first]')],second=[...panel.querySelectorAll('[data-chain-second]')];
+  const next=panel.querySelector('#chain-next'),go=panel.querySelector('#chain-go');
+  const track=panel.querySelector('#chain-track'),note=panel.querySelector('#chain-note');
+  const order=['back','example','reason'];
+  const rows={
+    back:'קודם חוזרים: ״אז אתה חושש שהטיול גדול עלינו.״',
+    example:'אחר כך מבקשים דוגמה: ״אפשר דוגמה למשהו שקרה שכבר הרגיש ככה?״',
+    reason:'ואז שואלים על הסיבה: ״מה היה החלק שהרגיש כבד שם?״'
+  };
+  const rule='החזרה מראה שהבנתם. הדוגמה נותנת לנועם מה לספר. שאלת הסיבה באה אחרי שיש על מה לדבר.';
+  function reset(){first.forEach(b=>b.setAttribute('aria-pressed','false'));second.forEach(b=>b.setAttribute('aria-pressed','false'));next.hidden=true;go.disabled=true;track.hidden=true;track.textContent='';note.textContent='';}
+  first.forEach(button=>button.addEventListener('click',()=>{
+    first.forEach(choice=>choice.setAttribute('aria-pressed',String(choice===button)));
+    second.forEach(choice=>choice.setAttribute('aria-pressed','false'));
+    next.hidden=false;go.disabled=true;track.hidden=true;track.textContent='';note.textContent='';
+  }));
+  second.forEach(button=>button.addEventListener('click',()=>{
+    const picked=first.find(b=>b.getAttribute('aria-pressed')==='true')?.dataset.chainFirst;
+    if(button.dataset.chainSecond===picked){note.textContent='כל צעד פעם אחת. בחרו צעד אחר.';go.disabled=true;return;}
+    second.forEach(choice=>choice.setAttribute('aria-pressed',String(choice===button)));
+    go.disabled=false;note.textContent='';
+  }));
+  go.addEventListener('click',()=>{
+    const one=first.find(b=>b.getAttribute('aria-pressed')==='true')?.dataset.chainFirst;
+    const two=second.find(b=>b.getAttribute('aria-pressed')==='true')?.dataset.chainSecond;
+    if(!one||!two)return;
+    const picked=[one,two],shown=[...order];
+    track.textContent='';
+    shown.forEach((key,index)=>{
+      const li=document.createElement('li');
+      li.textContent=(index+1)+'. '+rows[key];
+      if(picked[index]===key)li.dataset.chosen='true';
+      track.append(li);
+    });
+    track.hidden=false;
+    const right=one===order[0]&&two===order[1];
+    note.textContent=(right?'נכון. ':'לא בדיוק. ')+rule;
+    const top=document.querySelector('body > .race-return-map')?.getBoundingClientRect().top??innerHeight;
+    const shift=note.getBoundingClientRect().bottom-top+8;
+    if(shift>0)window.scrollBy({top:shift,behavior:'instant'});
+  });
+  panel.addEventListener('toggle',()=>{if(!panel.open)reset();});
+  document.querySelectorAll('[data-mode]').forEach(button=>button.addEventListener('click',()=>{panel.open=false;reset();}));
+})();
