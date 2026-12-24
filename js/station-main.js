@@ -5,6 +5,7 @@ import { noMotion, setupWheel, setupExtras, feedbackPulse } from './v5-extras.js
 import { setupProgress, reportProgress } from './v5-progress.js';
 
 const $ = id => document.getElementById(id);
+const solo = new URLSearchParams(location.search).get('solo') === '1';
 const buttons = [...document.querySelectorAll('[data-mode]')];
 const checks = [...document.querySelectorAll('[data-check]')];
 const roles = [...document.querySelectorAll('.role-grid details')];
@@ -31,7 +32,7 @@ function storageFailure() {
   }
 }
 const read = key => { try { return localStorage.getItem(KEY_PREFIX + key); } catch { storageFailure(); return null; } };
-let demo = false;
+let demo = solo;
 let demoSnapshot;
 const write = (key, value) => { if (demo) return; try { localStorage.setItem(KEY_PREFIX + key, value); } catch { storageFailure(); } };
 const newId = () => {
@@ -40,10 +41,10 @@ const newId = () => {
   return id;
 };
 const initial = () => ({ mode:null, timer:null, checks:[false,false,false], pass:null, roles:[false,false,false], layout:null, deck:[], card:null, cardSnapshot:null, round:1, pressure:[], builder:Array(6).fill('') });
-const requestedId = new URLSearchParams(location.search).get('teamId')?.toUpperCase();
-const previousId = read('active_team');
+const requestedId = solo ? null : new URLSearchParams(location.search).get('teamId')?.toUpperCase();
+const previousId = solo ? null : read('active_team');
 let team = validTeam(requestedId) ? requestedId : validTeam(previousId) ? previousId : newId();
-let state = readTeam(team);
+let state = solo ? initial() : readTeam(team);
 let view = null;
 const peerEnabled = Boolean($('peer-discovery'));
 const peerPrompts = Object.freeze([
@@ -78,7 +79,7 @@ function readPeer(id) {
     };
   } catch { return defaultPeer(); }
 }
-let peer = peerEnabled ? readPeer(team) : defaultPeer();
+let peer = peerEnabled && !solo ? readPeer(team) : defaultPeer();
 function savePeer() { write(`peer_${team}`, JSON.stringify(peer)); }
 function validInsight(value) { return [...value.normalize('NFKC').matchAll(/\p{L}/gu)].length >= 3; }
 function readyInsight() { return validInsight(peer.insights[0]); }
@@ -773,7 +774,7 @@ function render() {
   updateDiagram(); updateBuilder(); updateCard(); renderPeer(); updateClock(); renderPass();
 }
 function renderPass(focus = false) {
-  $('practice-05').hidden = demo || !state.pass;
+  $('practice-05').hidden = (demo && !solo) || !state.pass;
   showPass({result:$('result'),code:$('pass-code'),message:$('result-message'),method:state.pass,focus});
 }
 function pass(method) {
@@ -886,8 +887,15 @@ document.addEventListener('visibilitychange', () => {
   save(); updateClock();
 });
 window.addEventListener('pagehide', save);
+if (solo) {
+  for (const id of ['solo-banner','solo-roles','solo-architect','solo-circle','solo-wrapup']) $(id).hidden = false;
+  $('change-team').hidden = true;
+  $('staff-logo').disabled = true;
+  $('staff-help').hidden = true;
+}
 setupV4();
-setupWheel(dealPeerCard); settleWheel(); setupExtras(() => demo); setupProgress(() => demo);
+setupWheel(dealPeerCard); settleWheel(); setupExtras(() => demo, solo); setupProgress(() => demo);
+if (solo) $('progress-note').hidden = true;
 matchMedia('(prefers-reduced-motion: reduce)').addEventListener('change', () => {
   if (!noMotion()) return;
   document.getAnimations().forEach(animation => animation.cancel());
