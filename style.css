@@ -320,3 +320,8 @@ main .hero{padding-block:1rem}
 #clear-request button { min-height: 44px; max-width: 100%; text-align: start; }
 #clear-request button[aria-pressed='true'] { color: #fffdf4; background: #415239; border-color: #415239; }
 #clear-request [role='status']:not(:empty) { padding: .5rem .65rem; background: #eef1df; color: #263415; border-inline-start: 3px solid #5c724b; }
+
+#role-limit .limit-choices { display: flex; flex-wrap: wrap; gap: 6px; }
+#role-limit button { min-height: 44px; max-width: 100%; text-align: start; }
+#role-limit button[aria-pressed='true'] { color: #fffdf4; background: #415239; border-color: #415239; }
+#role-limit [role='status']:not(:empty) { padding: .5rem .65rem; background: #eef1df; color: #263415; border-inline-start: 3px solid #5c724b; }
