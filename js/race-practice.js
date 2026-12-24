@@ -653,3 +653,25 @@ document.addEventListener('click', event => {
   panel.addEventListener('toggle',()=>{if(!panel.open)reset();});
   document.querySelectorAll('[data-mode]').forEach(button=>button.addEventListener('click',()=>{panel.open=false;reset();}));
 })();
+
+(() => {
+  const panel=document.getElementById('short-round');
+  if(!panel)return;
+  const choices=[...panel.querySelectorAll('[data-short-rule]')];
+  const a=panel.querySelector('#short-round-a'),b=panel.querySelector('#short-round-b'),note=panel.querySelector('#short-round-note');
+  const rules={
+    time:['לא מתאים: שלוש דקות זה יותר משתיים.','מתאים: דקה אחת היא פחות משתיים.','לפי מספר הדקות, רק סבב ב׳ קצר כאן. אם זו הכוונה, אמרו ״נסיים בתוך שתי דקות״.'],
+    turn:['מתאים: לכל משתתפת היה תור אחד.','לא מתאים: חלק קיבלו שני תורות.','לפי מספר התורות, רק סבב א׳ קצר כאן. אם זו הכוונה, אמרו ״עד תור אחד לכל משתתפת, ואפשר גם לעבור״.']
+  };
+  function reset(){choices.forEach(button=>button.setAttribute('aria-pressed','false'));[a,b].forEach(el=>{el.hidden=true;el.textContent='';});note.textContent='';}
+  choices.forEach(button=>button.addEventListener('click',()=>{
+    choices.forEach(choice=>choice.setAttribute('aria-pressed',String(choice===button)));
+    const [textA,textB,summary]=rules[button.dataset.shortRule];
+    a.textContent=textA;b.textContent=textB;a.hidden=false;b.hidden=false;note.textContent=summary;
+    const top=document.querySelector('body > .race-return-map')?.getBoundingClientRect().top??innerHeight;
+    const shift=note.getBoundingClientRect().bottom-top+8;
+    if(shift>0)window.scrollBy({top:shift,behavior:'instant'});
+  }));
+  panel.addEventListener('toggle',()=>{if(!panel.open)reset();});
+  document.querySelectorAll('[data-mode]').forEach(button=>button.addEventListener('click',()=>{panel.open=false;reset();}));
+})();
