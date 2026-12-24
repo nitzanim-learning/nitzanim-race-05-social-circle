@@ -1473,3 +1473,27 @@ test('optional short round applies two meanings to the same examples',async({pag
   if(!await summary.isVisible())await page.locator('[data-mode="circle"]').click();
   await summary.click();await rule('time').click();await expect(note).toContainText('רק סבב ב׳');
 });
+
+test('optional say-back reply checks the plan before work starts',async({page,context},testInfo)=>{
+  await page.emulateMedia({reducedMotion:'reduce'});await open(page);
+  const panel=page.locator('#say-back'),summary=panel.locator(':scope > summary');
+  await page.locator('[data-mode="circle"]').click();await summary.click();
+  const note=panel.getByRole('status'),plan=panel.locator('#say-plan');
+  const reply=key=>panel.locator(`[data-say-reply=${key}]`);
+  const data=await page.evaluate(()=>JSON.stringify(localStorage));await expect(plan).toBeHidden();
+  if(testInfo.project.use.hasTouch)await reply('echo').tap();else await reply('echo').press('Enter');
+  await expect(note).toContainText('התכוונה לערימה הכחולה הקטנה');await expect(plan).toBeVisible();
+  await expect(reply('echo')).toHaveAttribute('aria-pressed','true');
+  await reply('ok').click();await expect(note).toContainText('סידר את הקלפים פעמיים');
+  await expect(reply('echo')).toHaveAttribute('aria-pressed','false');
+  await expect(page.locator('#unlock')).toBeDisabled();await expect(page.locator('#checklist input:checked')).toHaveCount(0);
+  expect(await page.evaluate(()=>JSON.stringify(localStorage))).toBe(data);expect(posts).toEqual([]);
+  const audit=await new AxeBuilder({page}).include('#say-back').withTags(['wcag2a','wcag2aa','wcag21a','wcag21aa']).analyze();
+  expect(audit.violations.map(({id})=>id)).toEqual([]);
+  await panel.screenshot({path:testInfo.outputPath('station-05-round50.png')});
+  await summary.click();await summary.click();await expect(note).toBeEmpty();await expect(plan).toBeHidden();
+  await page.waitForFunction(async()=>Boolean(navigator.serviceWorker.controller&&await caches.match('./js/race-practice.js')));
+  await context.setOffline(true);await page.reload();await expect(page.locator('#station-splash')).toBeHidden();
+  if(!await summary.isVisible())await page.locator('[data-mode="circle"]').click();
+  await summary.click();await reply('echo').click();await expect(note).toContainText('בלי עבודה כפולה');
+});
