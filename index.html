@@ -115,7 +115,7 @@
     <h2 id="choose-heading" tabindex="-1">מה עושים עכשיו</h2>
     <p class="next-action">בחרו פעילות אחת.</p><p>עד 10 דקות בתחנה: שני סבבים, משפט אחד לסיכום וקוד מעבר.</p>
     <div class="mode-grid">
-      <button type="button" class="mode" data-mode="architect" aria-pressed="false"><strong>אדריכליות בעיניים עצומות</strong><span class="mode-gear">דף ועט או לוח בטלפון</span><span>כ־2 דקות לסבב · 4 דקות בסך הכול</span><span data-mode-state hidden>נבחר</span></button>
+      <button type="button" class="mode" data-mode="architect" aria-pressed="false"><strong>מציירות לפי הוראות</strong><span class="mode-gear">דף ועט או לוח בטלפון</span><span>כ־2 דקות לסבב · 4 דקות בסך הכול</span><span id="architect-choice-rule">רק האדריכלית רואה את התרשים. לא מכסות עיניים ולא זזות ממקום למקום.</span><span data-mode-state hidden>נבחר</span></button>
       <button type="button" class="mode mode-olive" data-mode="circle" aria-pressed="false"><strong>מעגל ההחלטות</strong><span class="mode-gear">צריך רק טלפון</span><span>כדקה וחצי לסבב · 3 דקות בסך הכול</span><span data-mode-state hidden>נבחר</span></button>
     </div>
   </section>
@@ -126,7 +126,7 @@
     <div class="section-title"><span class="folio" aria-hidden="true">01</span><div><h2 id="roles-heading" tabindex="-1">חלקו תפקידים</h2><p>בחרו מי מובילה, מי מתעדת ומי שומרת זמן. כל אחת יכולה לבחור איך להשתתף או לעבור. בצוות קטן אפשר לשלב תפקידים.</p></div></div>
     <div class="role-grid">
       <details id="role-lead"><summary><span class="role-icon" aria-hidden="true">◎</span> מובילת סבב</summary><p>פותחת את הסבב, מזמינה את מי שעוד לא דיברה ומזכירה שמותר לעבור.</p></details>
-      <details id="role-note"><summary><span class="role-icon" aria-hidden="true">✎</span> מתעדת</summary><p>מסכמת רעיון אחד שהצוות בחר. במסלול האדריכליות אפשר לכתוב על הדף. בלי שמות או פרטים אישיים.</p></details>
+      <details id="role-note"><summary><span class="role-icon" aria-hidden="true">✎</span> מתעדת</summary><p>מסכמת רעיון אחד שהצוות בחר. במסלול הציור אפשר לכתוב על הדף. בלי שמות או פרטים אישיים.</p></details>
       <details id="role-time"><summary><span class="role-icon" aria-hidden="true">◷</span> שומרת זמן</summary><p>מפעילה את הטיימר כשכולן מוכנות. מזכירה להחליף תפקידים בין הסבבים וקוראת את שאלת הסיום.</p></details>
     </div>
   </section>
@@ -142,7 +142,7 @@
         <details class="more-panel"><summary>עוד על הסבב</summary><p id="round-instruction"></p></details>
       </div>
       <div id="architect" hidden>
-        <h3>אדריכליות בעיניים עצומות</h3>
+        <h3>מציירות לפי הוראות</h3>
         <p class="activity-intro safety-note">לא מכסות עיניים ולא זזות ממקום למקום. רק האדריכלית רואה את המסך עד ההשוואה בסוף.</p>
         <div class="diagram-wrap"><svg id="diagram" viewBox="0 0 360 245" role="img" aria-label="תרשים הבנייה" hidden></svg><p id="diagram-note">אדריכלית, הפני את המסך אלייך ופתחי את התרשים. תארי אותו בלי להראות.</p></div>
         <details class="more-panel" id="diagram-text" hidden><summary>תראו לי את התרשים במילים</summary><p>לעיני האדריכלית בלבד עד שלב ההשוואה.</p><ol id="diagram-text-cells"></ol></details>
@@ -905,7 +905,7 @@
 <section class="print-backup" aria-labelledby="print-title">
   <h1 id="print-title">05 · מעגל האמון והקול</h1><p><strong>גיבוי נייר · מרוץ יום הנערה של ניצנים</strong></p>
   <p>בחרו מובילת סבב, מתעדת ושומרת זמן. תנו לכולן אפשרות לדבר או לעבור. בסבב השני העבירו כל תפקיד לחברה אחרת.</p>
-  <h2>בחרו מסלול אחד</h2><ol><li><strong>אדריכליות בעיניים עצומות · 4 דקות:</strong> האדריכלית מציירת 6 צורות על דף בלי להראות אותו. היא מתארת אותן, והשאר מציירות לפי ההנחיות בלי להציץ. לא מכסות עיניים ולא זזות ממקום למקום. אחרי החלפת התפקידים חוזרות על ההנחיה במילים שלכן ומשוות לציור.</li><li><strong>מעגל ההחלטות · 3 דקות:</strong> לארבע נערות יש שני מחשבים. איך תחלקו את הזמן כדי שכולן יכתבו קוד? החליפו תפקידים והוסיפו טוויסט: אחת הנערות צריכה לעזוב בעוד עשר דקות. עדכנו את ההחלטה. נשארות בתרחיש הדמיוני, בלי פרטים אישיים.</li></ol>
+  <h2>בחרו מסלול אחד</h2><ol><li><strong>מציירות לפי הוראות · 4 דקות:</strong> האדריכלית מציירת 6 צורות על דף בלי להראות אותו. היא מתארת אותן, והשאר מציירות לפי ההנחיות בלי להציץ. לא מכסות עיניים ולא זזות ממקום למקום. אחרי החלפת התפקידים חוזרות על ההנחיה במילים שלכן ומשוות לציור.</li><li><strong>מעגל ההחלטות · 3 דקות:</strong> לארבע נערות יש שני מחשבים. איך תחלקו את הזמן כדי שכולן יכתבו קוד? החליפו תפקידים והוסיפו טוויסט: אחת הנערות צריכה לעזוב בעוד עשר דקות. עדכנו את ההחלטה. נשארות בתרחיש הדמיוני, בלי פרטים אישיים.</li></ol>
   <h2>משפט אחד בלי שמות</h2><p>כתבו דבר אחד שעזר לכן לעבוד יחד.</p><ol class="print-lines"><li></li></ol>
   <h2>סוגרות מעגל</h2><p>מה מישהי אמרה או עשתה שעזר לכן לבנות או להחליט? איך תשתמשו בזה בפעם הבאה שתכתבו קוד יחד?</p><p>אפשר להשלים בקול: ״בפעם הבאה ש___, ננסה ___״.</p><p>☐ החלפנו תפקידים. &nbsp; ☐ נתנו מקום לכולן. &nbsp; ☐ שיפרנו או השווינו וענינו על שאלת השיח.</p><p><strong>הראו למדריכה את המשפט ואת האישורים. עברו הלאה רק באישורה.</strong></p>
 </section>
