@@ -766,7 +766,10 @@ function render() {
   $('activity').hidden = !state.mode;
   $('diagram-new').disabled = hasRounds && Boolean(state.timer || state.pass);
   $('diagram-lock').hidden = !$('diagram-new').disabled;
-  ['architect','circle'].forEach(id => { $(id).hidden = state.mode !== id; });
+  ['architect','circle'].forEach(id => {
+    $(id).hidden = state.mode !== id;
+    $(`${id}-extras`).hidden = state.mode !== id;
+  });
   updateDiagram(); updateBuilder(); updateCard(); renderPeer(); updateClock(); renderPass();
 }
 function renderPass(focus = false) {
