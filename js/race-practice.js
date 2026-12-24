@@ -428,3 +428,27 @@ document.addEventListener('click', event => {
   panel.addEventListener('toggle',()=>{if(!panel.open)reset();});
   document.querySelectorAll('[data-mode]').forEach(button=>button.addEventListener('click',()=>{panel.open=false;reset();}));
 })();
+
+(() => {
+  const panel=document.getElementById('sign-check');
+  if(!panel)return;
+  const buttons=[...panel.querySelectorAll('[data-sign-question]')];
+  const reply=panel.querySelector('#sign-check-reply'),revision=panel.querySelector('#sign-check-revision');
+  function reset(){
+    reply.textContent='';revision.hidden=true;
+    buttons.forEach(button=>button.setAttribute('aria-pressed','false'));
+  }
+  buttons.forEach(button=>button.addEventListener('click',()=>{
+    const action=button.dataset.signQuestion==='action';
+    buttons.forEach(choice=>choice.setAttribute('aria-pressed',String(choice===button)));
+    reply.textContent=action
+      ? 'המבקרת: ״הייתי הולכת שמאלה. אני לא יודעת איפה להשאיר את המעטפה.״'
+      : 'המבקרת: ״כן, השלט ברור.״ מהתשובה עדיין אי אפשר לדעת מה היא תעשה עם המעטפה.';
+    revision.hidden=!action;
+    const top=document.querySelector('body > .race-return-map')?.getBoundingClientRect().top??innerHeight;
+    const shift=(action?revision:reply).getBoundingClientRect().bottom-top+8;
+    if(shift>0)window.scrollBy({top:shift,behavior:'instant'});
+  }));
+  panel.addEventListener('toggle',()=>{if(!panel.open)reset();});
+  document.querySelectorAll('[data-mode]').forEach(button=>button.addEventListener('click',()=>{panel.open=false;reset();}));
+})();
