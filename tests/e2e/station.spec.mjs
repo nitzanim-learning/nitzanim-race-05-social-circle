@@ -1703,6 +1703,10 @@ test('short race route finishes after one takeaway without opening any extras', 
   await expect(page.locator('#pass-code')).toHaveText('NIZ-5S2');
   await expect(page.locator('#next')).toHaveAttribute('href',next);
   if (await page.locator('#global-count').count()) await expect.poll(() => posts).toEqual([{team_name:'קבוצה',station:5}]);
+  await page.route(next,route=>route.fulfill({body:'Direct map destination'}));
+  await page.getByRole('link',{name:'חזרה מיד למפת המרוץ'}).click();
+  await expect(page).toHaveURL(next);
+  await expect(page.locator('body')).toHaveText('Direct map destination');
 });
 
 test('required clock and finish stay above the one optional shelf on both routes', async ({page},testInfo) => {
@@ -1782,6 +1786,14 @@ test('one participant can finish either solo route without changing a saved grou
     for(const check of await page.locator('[data-check]').all()) await check.check();
     await page.locator('#unlock').click();
     await expect(page.locator('#pass-code')).toHaveText('NIZ-5S2');
+    const direct=page.getByRole('link',{name:'חזרה מיד למפת המרוץ'}), optional=page.locator('#next');
+    await expect(direct).toBeVisible();
+    await expect(optional).toHaveAccessibleName('טריוויה קצרה ואז למפה (רשות)');
+    expect(await direct.evaluate((link, id) => Boolean(link.compareDocumentPosition(document.getElementById(id)) & Node.DOCUMENT_POSITION_FOLLOWING), 'next')).toBe(true);
+    await page.clock.fastForward(3200);
+    await expect(page.locator('#station-toast')).toBeEmpty();
+    await direct.locator('..').evaluate(node=>node.scrollIntoView({block:'center',behavior:'instant'}));
+    await direct.locator('..').screenshot({path:testInfo.outputPath(`r62-${mode}-exit.png`)});
     await expect(page.locator('#practice-05')).toBeVisible();
     if(mode==='circle') {
       const practice=page.locator('#practice-05'), repeat=practice.locator('#practice-revoice');
