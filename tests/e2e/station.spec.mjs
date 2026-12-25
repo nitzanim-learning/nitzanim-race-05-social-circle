@@ -1773,6 +1773,10 @@ test('one participant can finish either solo route without changing a saved grou
     await page.clock.fastForward(mode==='architect' ? 120000 : 90000);
     await page.locator('#open-wrapup').click();
     await expect(page.locator('#solo-wrapup')).toBeVisible();
+    await expect(page.getByLabel('כתבו משפט אחד: מה עזר לכן לעבוד יחד?')).toBeVisible();
+    await expect(page.locator('#synergy-help')).toContainText('חזרנו על ההוראה לפני שציירנו');
+    await expect(page.locator('#wrapup .next-action')).toHaveText('ענו על שאלת הסיום בלי לכתוב תשובה נוספת.');
+    await page.locator('#peer-discovery').screenshot({path:testInfo.outputPath(`station05-r60-recap-${mode}.png`)});
     await expect(page.locator('#unlock')).toBeDisabled();
     await page.locator('#insight-1').fill('השוויתי רעיונות לפני הבחירה');
     for(const check of await page.locator('[data-check]').all()) await check.check();
