@@ -678,7 +678,13 @@ function updateRound(time, duration) {
   button.hidden = second || Boolean(state.pass);
   button.disabled = !state.timer || time < ROTATE_MS;
   $('rotate-note').hidden = button.hidden;
-  text('rotate-note', !state.timer ? 'הפעילו את הטיימר. ההחלפה תיפתח אחרי 30 שניות.' : time < ROTATE_MS ? 'חכו עד שיעברו 30 שניות מתחילת הסבב.' : time < duration / 2 ? 'בסיום הסבב, העבירו כל תפקיד לחברה הבאה בכיוון השעון.' : 'עבר חצי מהזמן. העבירו כל תפקיד לחברה הבאה בכיוון השעון.');
+  if (solo) text('rotate-roles', 'עברו לתפקיד השני והתחילו סבב שני');
+  const handoff = solo ? 'עברו לתפקיד השני.' : 'העבירו כל תפקיד לחברה הבאה בכיוון השעון.';
+  const recommended = `מומלץ להחליף כשהשעון מראה ${clockText(duration / 2)}.`;
+  text('rotate-note', !state.timer ? 'הפעילו את הטיימר. ההחלפה תיפתח אחרי 30 שניות.'
+    : time < ROTATE_MS ? 'חכו עד שיעברו 30 שניות מתחילת הסבב.'
+    : time < duration / 2 ? `אפשר להחליף כבר עכשיו. ${recommended}`
+    : time < duration ? `עברה מחצית הזמן. ${handoff}` : handoff);
 }
 function text(id, value) { if ($(id).textContent !== value) $(id).textContent = value; }
 function updateClock() {
@@ -693,7 +699,7 @@ function updateClock() {
     : 'החפיסה לא נטענה. אפשר להמשיך עם כרטיס הגיבוי.');
   $('start').hidden = !state.mode || activityStarted || Boolean(state.pass);
   $('start').disabled = state.mode === 'circle' && deckStatus === 'loading';
-  text('clock-status', !activityStarted ? ($('start').disabled ? 'טוענות את כרטיסי ההחלטות…' : 'כשכולן מוכנות, הפעילו את השעון פעם אחת לשני הסבבים.') : time < duration ? (state.mode === 'architect' && state.round === 2 && (duration - time) <= 60_000 ? 'דקה אחרונה. פתחו והשוו לתרשים.' : hasRounds && state.round === 1 && time >= duration / 2 ? 'עברה מחצית הזמן. העבירו תפקידים והתחילו סבב שני.' : 'הפעילות בעיצומה. הטלפון יכול לנוח.') : 'הזמן נגמר. סגרו את הפעילות יחד.');
+  text('clock-status', !activityStarted ? ($('start').disabled ? 'טוענות את כרטיסי ההחלטות…' : 'כשכולן מוכנות, הפעילו את השעון פעם אחת לשני הסבבים.') : time < duration ? (state.mode === 'architect' && state.round === 2 && (duration - time) <= 60_000 ? 'דקה אחרונה. פתחו והשוו לתרשים.' : hasRounds && state.round === 1 && time >= duration / 2 ? (solo ? 'עברה מחצית הזמן. עברו לתפקיד השני.' : 'עברה מחצית הזמן. העבירו תפקידים והתחילו סבב שני.') : 'הפעילות בעיצומה. הטלפון יכול לנוח.') : 'הזמן נגמר. סגרו את הפעילות יחד.');
   updateRound(time, duration);
   $('checklist').disabled = !activityStarted || Boolean(state.pass);
   $('unlock').hidden = Boolean(state.pass);

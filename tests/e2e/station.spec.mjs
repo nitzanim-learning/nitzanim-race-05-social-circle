@@ -1805,3 +1805,28 @@ test('one participant can finish either solo route without changing a saved grou
   await expect(page.locator('#race-clock')).toBeVisible();
   expect(new URL(page.url()).searchParams.has('solo')).toBe(false);
 });
+
+
+test('role switch distinguishes first availability from the suggested halfway time', async ({page},testInfo) => {
+  await page.clock.install();
+  for (const [route,solo,half,ms] of [['architect',true,'02:00',120000], ['circle',false,'01:30',90000]]) {
+    await page.goto(solo ? '?solo=1' : path);
+    await expect(page.locator('#race-loading')).toBeHidden();
+    await page.locator(`[data-mode=${route}]`).click();
+    if (route==='circle') await page.locator('#draw').click();
+    const rotate=page.locator('#rotate-roles'), hint=page.locator('#rotate-note');
+    await expect(rotate).toBeDisabled();
+    if (solo) await expect(rotate).toHaveText('עברו לתפקיד השני והתחילו סבב שני');
+    await page.locator('#start').click();
+    await page.clock.fastForward(30000);
+    await expect(rotate).toBeEnabled();
+    await expect(hint).toHaveText(`אפשר להחליף כבר עכשיו. מומלץ להחליף כשהשעון מראה ${half}.`);
+    await hint.screenshot({path:testInfo.outputPath(`r61-${route}-handoff.png`)});
+    await page.clock.fastForward(ms-30000);
+    await expect(hint).toContainText(solo ? 'עברו לתפקיד השני.' : 'העבירו כל תפקיד לחברה הבאה');
+    await rotate.click();
+    await expect(rotate).toBeHidden();
+    await expect(hint).toBeHidden();
+    await expect(page.locator('#round-label')).toContainText('סבב שני');
+  }
+});
