@@ -5,7 +5,8 @@ const facilitatorPin = '7096';
 const time = 'V4TEST';
 const path = `?teamId=${time}`;
 const completionKey = 'nitzanim_v1_station05_complete';
-const next = 'https://nitzanim-learning.github.io/nitzanim-race-hub/';
+const hub = 'https://nitzanim-learning.github.io/nitzanim-race-hub/';
+const next = `${hub}#stations-heading`;
 let failures;
 let posts;
 const progress = 'https://dqskpereaqhyyqgpgmkz.supabase.co/rest/v1/race_progress';
@@ -357,7 +358,8 @@ test('V5 real release sends nickname once and trivia returns to the race map', a
   test.skip(!await page.locator('#staff-menu').count(), 'V5 assets staged only');
   const original = await page.locator('#next').getAttribute('href');
   const target = new URL(original,page.url()).href;
-  await context.route(target, route => route.fulfill({body:'Original destination reached'}));
+  expect(target).toBe(next);
+  await context.route(hub, route => route.fulfill({body:'Original destination reached'}));
   await longPress(page);
   await page.locator('#staff-pin').fill(facilitatorPin);
   await page.locator('#staff-form button[type="submit"]').click();
@@ -1703,10 +1705,10 @@ test('short race route finishes after one takeaway without opening any extras', 
   await expect(page.locator('#pass-code')).toHaveText('NIZ-5S2');
   await expect(page.locator('#next')).toHaveAttribute('href',next);
   if (await page.locator('#global-count').count()) await expect.poll(() => posts).toEqual([{team_name:'קבוצה',station:5}]);
-  await page.route(next,route=>route.fulfill({body:'Direct map destination'}));
+  await page.route(hub,route=>route.fulfill({contentType:'text/html',body:'<!doctype html><h1>Race home</h1><div style="height:1400px"></div><h2 id="stations-heading">Direct map destination</h2><div style="height:1000px"></div>'}));
   await page.getByRole('link',{name:'חזרה מיד למפת המרוץ'}).click();
   await expect(page).toHaveURL(next);
-  await expect(page.locator('body')).toHaveText('Direct map destination');
+  await expect(page.getByRole('heading',{name:'Direct map destination'})).toBeInViewport();
 });
 
 test('required clock and finish stay above the one optional shelf on both routes', async ({page},testInfo) => {
