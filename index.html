@@ -17,19 +17,6 @@
 <script type="module" src="js/station-main.js"></script>
 
 <style>
-  .race-finish-link {
-    display: inline-flex;
-    max-inline-size: 100%;
-    min-block-size: 44px;
-    align-items: center;
-    margin-inline-start: .5rem;
-    padding-inline: .35rem;
-    color: var(--olive);
-    text-decoration: underline;
-    text-underline-offset: .22em;
-    font-weight: 700;
-    vertical-align: middle;
-  }
   .race-finish-link { display: none; }
   body:has(#pass-code:not([hidden]):not(:empty)) .race-finish-link { display: inline-flex; }
   body:has(#demo-banner:not([hidden])) .race-finish-link { display: none; }
@@ -631,7 +618,7 @@
       <li><b>הראו למדריכה</b> את קוד המעבר: <strong dir="ltr" id="pass-code" tabindex="-1"></strong></li>
       <li><div class="victory-note"><img src="assets/nitzi.svg" alt="" width="48" height="48"><p>שמרו את האות לסוף</p><span class="hidden-letter" aria-label="האות הנסתרת: יוד">י</span></div></li>
     </ul>
-    <a id="next" class="button" href="https://nitzanim-learning.github.io/nitzanim-race-hub/" data-race-next>למפת המרוץ <span aria-hidden="true">←</span></a> <a class="race-finish-link" href="https://nitzanim-learning.github.io/nitzanim-race-hub/">למפת המרוץ בלי טריוויה</a>
+    <div class="actions" aria-label="בחירה איך להמשיך למפה"><a class="button race-finish-link" href="https://nitzanim-learning.github.io/nitzanim-race-hub/">חזרה מיד למפת המרוץ <span aria-hidden="true">←</span></a><a id="next" class="button outline" href="https://nitzanim-learning.github.io/nitzanim-race-hub/" data-race-next>טריוויה קצרה ואז למפה (רשות)</a></div>
 
 <details class="race-practice" id="practice-05" data-station-practice="5" hidden>
   <summary>בונוס לתרגול בלבד (רשות): תור להקשיב</summary>
